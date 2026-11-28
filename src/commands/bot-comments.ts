@@ -9,7 +9,7 @@ import {
   REMOTE_WRITE,
   renderAnswer,
   withQuery,
-} from "@wirecat/cli-core/cli"
+} from "@wirecat/cli-core"
 import { Command, Option } from "commander"
 import { plainJson } from "../bot/transport.js"
 import { botContext } from "./bot-context.js"

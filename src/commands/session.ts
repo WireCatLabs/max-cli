@@ -1,9 +1,9 @@
 import { CliError } from "@wirecat/cli-base"
 import { annotate, customizeSharedCommand } from "@wirecat/cli-base/commands"
-import { loginQr } from "@wirecat/cli-core"
 import {
   answerStdinOption,
   itemOf,
+  loginQr,
   logsInOrOut,
   messengerSessionCommands,
   REMOTE_WRITE,
@@ -12,7 +12,7 @@ import {
   sharedCommandTemplate,
   signInSteps,
   snakeKeys,
-} from "@wirecat/cli-core/cli"
+} from "@wirecat/cli-core"
 import { Argument, Command, Option } from "commander"
 import { MAX_APP } from "../app.js"
 import { type MaxClientOptions, refuseWhilePaused } from "../client.js"

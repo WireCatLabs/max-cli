@@ -1,5 +1,5 @@
 import { type QueryRegistry, queryError, queryFieldsOf } from "@wirecat/cli-base/query"
-import { queryTerms } from "@wirecat/cli-core/cli"
+import { queryTerms } from "@wirecat/cli-core"
 import * as v from "valibot"
 
 export const botMember = v.looseObject({

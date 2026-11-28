@@ -9,7 +9,7 @@ import {
   renderAnswer,
   typedQuery,
   withQuery,
-} from "@wirecat/cli-core/cli"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { checkBody } from "../bot/input.js"
 import { plainJson } from "../bot/transport.js"

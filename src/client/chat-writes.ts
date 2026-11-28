@@ -1,6 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import type { GroupSettings, Id, Message, ReadMark } from "@wirecat/cli-core"
-import type { ChatAction, Upload as SharedUpload } from "@wirecat/cli-core/sends"
+import type { ChatAction, GroupSettings, Id, Message, ReadMark, Upload as SharedUpload } from "@wirecat/cli-core"
 import { SETTING_FLAGS, toGroupCard } from "../domain/map.js"
 import type { wireClient } from "../generated/client.generated.js"
 import { asId, type Payload } from "../protocol/frame.js"

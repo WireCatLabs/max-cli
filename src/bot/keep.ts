@@ -1,12 +1,13 @@
 import { CliError } from "@wirecat/cli-base"
-import type { Chat, Message } from "@wirecat/cli-core"
 import {
   type AccountKey,
+  type Chat,
   type IngestedVia,
+  type Message,
   type MessageStore,
   openStore,
   type PersonFacts,
-} from "@wirecat/cli-core/store"
+} from "@wirecat/cli-core"
 import type { ChatRegistry } from "./registry.js"
 
 /** How a bot's messages are told apart from a personal account's in the shared store and its locators. */

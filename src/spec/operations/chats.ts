@@ -1,4 +1,4 @@
-import type { ChatAction } from "@wirecat/cli-core/sends"
+import type { ChatAction } from "@wirecat/cli-core"
 import * as v from "valibot"
 import { defineOperation } from "../define.js"
 import { ambiguous, chatOf, countOf, messageOf, peopleOf } from "../guards.js"

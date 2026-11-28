@@ -1,4 +1,4 @@
-import type { SendKind } from "@wirecat/cli-core/sends"
+import type { SendKind } from "@wirecat/cli-core"
 
 /**
  * How a bot write is journaled. A write missing here and from `UNJOURNALED_WRITES` is refused, so

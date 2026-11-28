@@ -1,8 +1,15 @@
 import { AsyncLocalStorage } from "node:async_hooks"
 import { CliError } from "@wirecat/cli-base"
 import { metaOf } from "@wirecat/cli-base/commands"
-import { type ConfigIssue, unknownPermissionIssues } from "@wirecat/cli-core/cli"
-import { type Asker, keyForCommand, levelFor, readKeysForCommand, skipFlagFor } from "@wirecat/cli-core/sends"
+import {
+  type Asker,
+  type ConfigIssue,
+  keyForCommand,
+  levelFor,
+  readKeysForCommand,
+  skipFlagFor,
+  unknownPermissionIssues,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { MAX_APP } from "./app.js"
 import { BOT_KEYS } from "./bot/permissions.js"

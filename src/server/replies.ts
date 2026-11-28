@@ -1,17 +1,23 @@
 import { CliError } from "@wirecat/cli-base"
-import type { ChatKind, Id, Message, MessageHit } from "@wirecat/cli-core"
 import {
+  type ChatKind,
+  guardedWrite,
+  type Id,
+  levelFor,
+  type Message,
+  type MessageHit,
+  type MessageStore,
   NO_RULES,
   openRequestTask,
+  openStore,
   type Replied,
   repliesPathFor,
   repliesStatePathFor,
   replyRenderer,
   replyTo,
+  type SendGuard,
   senderFacts,
-} from "@wirecat/cli-core/cli"
-import { guardedWrite, levelFor, type SendGuard } from "@wirecat/cli-core/sends"
-import { type MessageStore, openStore } from "@wirecat/cli-core/store"
+} from "@wirecat/cli-core"
 import { MAX_APP } from "../app.js"
 import type { MaxClient } from "../client.js"
 import { resolveSettings } from "../config.js"

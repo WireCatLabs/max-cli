@@ -178,43 +178,43 @@ max account update [options]
 
 **Example:** `max personal account update --first-name Alex`
 
-### `max account sessions`
+### `max account devices`
 
 where else this account is logged in — not `max session`, which is this tool's own login
 
-#### `max account sessions list`
+#### `max account devices list`
 
 every device and app logged in to this account; nothing is ended
 
 ```sh
-max account sessions list [query]
+max account devices list [query]
 ```
 
 | Аргумент | | Что это |
 |---|---|---|
 | `query` | необязательный | field:value terms; this list filters by none yet. |
 
-**Returns:** account session — current, client, device, location, last_active_at, created_at; every field: max commands info account sessions list
+**Returns:** account session — current, client, device, location, last_active_at, created_at; every field: max commands info account devices list
 
-**Example:** `max personal account sessions list`
+**Example:** `max personal account devices list`
 
-#### `max account sessions end`
+#### `max account devices end`
 
 log out every other device, your phone included; this one stays
 
 **Меняет что-то вне этого компьютера: в MAX или во внешнем сервисе.**
 
 ```sh
-max account sessions end [options]
+max account devices end [options]
 ```
 
 | Опция | Что делает |
 |---|---|
-| `--others` | every session but this one. |
+| `--others` | every device but this one. |
 
-**Returns:** ended account sessions — operation_id, sessions; every field: max commands info account sessions end
+**Returns:** ended account sessions — operation_id, sessions; every field: max commands info account devices end
 
-**Example:** `max personal account sessions end --others`
+**Example:** `max personal account devices end --others`
 
 ### `max account remove`
 
@@ -3594,7 +3594,7 @@ max projects evidence <project> [options]
 
 ### `max projects status`
 
-per chat confirmed as the project's (and its child projects'), from what the store holds: the last message, who replies next, open questions both ways, promises, amounts with their direction, payments recorded, how long each --context-query has been quiet on their side, and how much of the chat is held. Amounts, directions and promises found by words are marked pattern: read the cited message before trusting one. Others' questions in a group with no role, and others' word-found promises in a group, are counted on the chat's row as unlisted, not listed. Only this profile's account is read; the other linked chats are named, and memo projects status reads them
+per chat confirmed as the project's (and its child projects'), from what the store holds: the last message, who replies next, open questions both ways, promises, amounts with their direction, payments recorded, how long each --context-query has been quiet on their side, and how much of the chat is held. Amounts, directions and promises found by words are marked pattern: read the cited message before trusting one. Others' questions in a group with no role, and others' word-found promises in a group, are counted on the chat's row as unlisted, not listed. Only this profile's account is read; the other linked chats are named, and wcat projects status reads them
 
 ```sh
 max projects status <project> [options]
@@ -4570,11 +4570,11 @@ max metadata sync [options]
 
 ## `max search`
 
-find things by text: one resource when you know it (messages, notes), or search all across messages and notes; for mail, the separate memo CLI: memo search mail
+find things by text: one resource when you know it (messages, notes), or search all across messages and notes; for mail, wcat: wcat search mail
 
 ### `max search all`
 
-search messenger messages and notes in the local store, and by default the messenger's server for messages too (notes and events are local only; --backend archive or --offline keeps it to the local store), calendar events when the store holds a calendar, and meeting transcripts, chat and summaries when it holds a meeting account — best match first; not mail (the separate memo CLI searches it: memo search mail), tasks, people, memories or projects. Use it when you do not know where something was written; search messages or notes reads one kind with all its fields
+search messenger messages and notes in the local store, and by default the messenger's server for messages too (notes and events are local only; --backend archive or --offline keeps it to the local store), calendar events when the store holds a calendar, and meeting transcripts, chat and summaries when it holds a meeting account — best match first; not mail (wcat searches it: wcat search mail), tasks, people, memories or projects. Use it when you do not know where something was written; search messages or notes reads one kind with all its fields
 
 ```sh
 max search all <query> [options]
@@ -4642,7 +4642,7 @@ max search messages [query] [options]
 
 ### `max search notes`
 
-search the notes — written in memo, or imported from a notes folder — by words and, with the local text model, by meaning; each hit says which found it and what it links to
+search the notes — written in wcat, or imported from a notes folder — by words and, with the local text model, by meaning; each hit says which found it and what it links to
 
 ```sh
 max search notes <query> [options]
@@ -4650,11 +4650,11 @@ max search notes <query> [options]
 
 | Аргумент | | Что это |
 |---|---|---|
-| `query` | обязательный | strict Lucene query: words, "phrases", AND/OR/NOT, tag:, source:internal (written in memo) or source:file (from a notes folder) and date ranges. |
+| `query` | обязательный | strict Lucene query: words, "phrases", AND/OR/NOT, tag:, source:internal (written in wcat) or source:file (from a notes folder) and date ranges. |
 
 | Опция | Что делает |
 |---|---|
-| `--source <accounts>` | only these notes accounts, separated by commas: notes:internal for notes written in memo, notes:<folder id> as a hit shows it, notes, documents or group:<name>. |
+| `--source <accounts>` | only these notes accounts, separated by commas: notes:internal for notes written in wcat, notes:<folder id> as a hit shows it, notes, documents or group:<name>. |
 | `--filter <query>` | a query every hit must also match, found by words or by meaning. |
 | `--limit <n>` | how many. |
 | `--page <n>` | which page, starting at 1. |
@@ -6950,7 +6950,7 @@ max bot watch [options]
 | `--events` | also edits, deletions, buttons pressed and people coming and going; every line names its event. |
 | `--types <types>` | only these update types, comma-separated, in the messenger's words. |
 | `--public-url <url>` | receive by webhook at your tunnel's https address instead of polling, e.g. https://<name>.ts.net. |
-| `--port <port>` | the local port behind the tunnel for --public-url (default 8766). |
+| `--port <port>` | the local port behind the tunnel for --public-url (default 9466). |
 
 **Example:** `max sales bot watch --jsonl`, `max sales bot watch --events`
 

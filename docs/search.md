@@ -8,8 +8,8 @@
 скачанное сообщение ([локальная копия](archive.md)). Запросы за вас пишет ИИ-агент; весь язык — в
 [справке по языку запросов](query-language.md). Покрытие (`coverage`) в ответе говорит, что поиск мог
 увидеть: сколько чатов и сообщений сохранено и какие чаты ни разу не скачаны или отстали, — так настоящее
-«не найдено» отличается от пробела в истории. Почту ищет [memo](https://github.com/WireCatLabs/cli-memo):
-`memo search mail`.
+«не найдено» отличается от пробела в истории. Почту ищет [`wcat`](https://github.com/WireCatLabs/wirecat):
+`wcat search mail`.
 
 **На этой странице:**
 
@@ -68,8 +68,8 @@ AST, `--exact` и `--newest` сохраняют строгую семантик�
 |---|---|
 | Искать сообщения мессенджеров; в одном чате (без `--discover`) — и на сервере MAX | `max personal search messages '<запрос>'` |
 | Искать шире, и в заметках тоже | `max personal search all '<запрос>'` |
-| Искать почту | `memo search mail '<запрос>'` — у `max` этой команды нет |
-| Искать заметки из memo или из папки | `max personal search notes '<запрос>'` |
+| Искать почту | `wcat search mail '<запрос>'` — у `max` этой команды нет |
+| Искать заметки из `files`: написанные или взятые из папки | `max personal search notes '<запрос>'` |
 | Найти обсуждение по тому, о чём оно было | `max personal search conversations '<вопрос>'` ([поиск по темам](topic-search.md)) |
 | Посчитать совпадения по чатам, людям, дням или часам | `max personal stats messages show '<запрос>'` |
 | Сохранить поиск и запускать его снова | `max personal searches create`, `max personal search messages --saved <имя>` |
@@ -83,11 +83,11 @@ max personal search messages 'договор chat:Друзья'     # тольк
 ```
 
 ```sh
-memo search mail 'счёт'                                  # почта — это memo
+wcat search mail 'счёт'                                  # почта — это wcat
 ```
 
 ```sh
-max personal search notes 'бюджет source:internal'       # только заметки, написанные в memo
+max personal search notes 'бюджет source:internal'       # только заметки, написанные в files
 ```
 
 ```sh
@@ -96,10 +96,10 @@ max personal search conversations 'переезд на дачу'      # разг
 
 `search all` у каждой находки пишет, что это — сообщение (`msg:…`) или заметка (`note:…`).
 Почту `max` не ищет: ни `search messages`, ни `search all`. В `search messages` `NOT has:attachment`, `has:voice` и `has:file` в запросе
-оставляют только текст, голосовые или файлы; `source:internal` и `source:file` в запросе `search notes` — заметки из memo или из папки. Если поле не подходит — например, `chat:`/`from:` для заметок — `search all`
+оставляют только текст, голосовые или файлы; `source:internal` и `source:file` в запросе `search notes` — заметки, написанные в `files` или взятые `files` из папки. Если поле не подходит — например, `chat:`/`from:` для заметок — `search all`
 пропускает этот источник и объясняет почему.
 
-Заметки попадают в архив через memo: `memo sync --only notes`. Без них `search all` ищет только сообщения.
+Заметки попадают в архив через `files`: `files sync`. Без них `search all` ищет только сообщения.
 
 Дальше на этой странице — поиск сообщений, `max personal search messages`. Без `--discover` поиск в одном чате спрашивает ещё и
 сервер MAX ([ниже](#поиск-на-сервере-max---backend)).

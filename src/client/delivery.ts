@@ -1,6 +1,5 @@
 import { CliError, type SleepLike } from "@wirecat/cli-base"
-import type { Id, Message } from "@wirecat/cli-core"
-import { withAttempt } from "@wirecat/cli-core/cli"
+import { type Id, type Message, withAttempt } from "@wirecat/cli-core"
 import { namesFrom, toMessage } from "../domain/map.js"
 import type { wireClient } from "../generated/client.generated.js"
 import { type Markup, parseMarkdown } from "../markdown.js"

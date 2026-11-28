@@ -1,17 +1,24 @@
 import { CliError, singleLine } from "@wirecat/cli-base"
-import type { Account, Chat, Contact, Member, Message, Poll, WindowedMessage } from "@wirecat/cli-core"
-import { observedCounters } from "@wirecat/cli-core"
-import type {
-  MessageEditing,
-  MessagePins,
-  MessagePolls,
-  MessageReactions,
-  MessengerAdapter,
-  ReadState,
-  SendOptions,
-  ServerReads,
-} from "@wirecat/cli-core/cli"
-import { type Upload, uploadBlob } from "@wirecat/cli-core/sends"
+import {
+  type Account,
+  type Chat,
+  type Contact,
+  type Member,
+  type Message,
+  type MessageEditing,
+  type MessagePins,
+  type MessagePolls,
+  type MessageReactions,
+  type MessengerAdapter,
+  observedCounters,
+  type Poll,
+  type ReadState,
+  type SendOptions,
+  type ServerReads,
+  type Upload,
+  uploadBlob,
+  type WindowedMessage,
+} from "@wirecat/cli-core"
 import type { MaxClient } from "../client.js"
 import { httpOnly, LARGEST_VOICE, type Reach, streamBytes } from "../download.js"
 import { formatMarkdown, toNativeMarkup } from "../format-markdown.js"

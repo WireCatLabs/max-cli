@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs"
 import { captureStreams, memoryKeyring } from "@wirecat/cli-base"
-import { checkGuide, listRuns, runsDirFor } from "@wirecat/cli-core/cli"
+import { checkGuide, listRuns, runsDirFor } from "@wirecat/cli-core"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { MAX_APP } from "./app.js"
 import type { Environment } from "./commands/context.js"
@@ -352,7 +352,7 @@ describe("the program", () => {
     const index = (await runWith(["search", "--help"])).stdout
     for (const resource of ["all", "messages", "notes", "conversations"])
       expect(index).toMatch(new RegExp(`^\\s+${resource}\\b`, "m"))
-    expect(index).toContain("memo search mail")
+    expect(index).toContain("wcat search mail")
 
     const search = await runWith(["search", "messages", "--help"])
     expect(search.stdout).toContain("chat: narrows it to one chat")

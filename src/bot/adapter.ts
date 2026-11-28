@@ -1,16 +1,18 @@
 import { CliError, type SleepLike } from "@wirecat/cli-base"
 import type { FetchLike } from "@wirecat/cli-base/http"
-import type { AdminRight, Markup, Message } from "@wirecat/cli-core"
-import type {
-  BotAction,
-  BotAdapter,
-  BotChatAdmin,
-  BotChatRef,
-  BotEvent,
-  BotWebhook,
-  EventSink,
-} from "@wirecat/cli-core/cli"
-import { uploadBlob } from "@wirecat/cli-core/sends"
+import {
+  type AdminRight,
+  type BotAction,
+  type BotAdapter,
+  type BotChatAdmin,
+  type BotChatRef,
+  type BotEvent,
+  type BotWebhook,
+  type EventSink,
+  type Markup,
+  type Message,
+  uploadBlob,
+} from "@wirecat/cli-core"
 import { formatMarkdown, toHtml } from "../format-markdown.js"
 import { type BotApiClient, botOperations } from "./client.js"
 import { checkBody } from "./input.js"

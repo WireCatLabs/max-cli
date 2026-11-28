@@ -11,7 +11,7 @@ import {
   runtime,
   sharedCommandTemplate,
   snakeKeys,
-} from "@wirecat/cli-core/cli"
+} from "@wirecat/cli-core"
 import { Command, Option } from "commander"
 import { MAX_APP } from "../app.js"
 import { SHELL_OVERRIDES } from "../contract-overrides.js"

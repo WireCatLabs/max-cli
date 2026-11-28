@@ -1,6 +1,11 @@
 import { CliError } from "@wirecat/cli-base"
-import type { Contact, Id, Message, QuotedMessage } from "@wirecat/cli-core"
-import { pickPerson as pickStoredPerson } from "@wirecat/cli-core"
+import {
+  type Contact,
+  type Id,
+  type Message,
+  pickPerson as pickStoredPerson,
+  type QuotedMessage,
+} from "@wirecat/cli-core"
 import { toChat, toContact } from "../domain/map.js"
 import type { wireClient } from "../generated/client.generated.js"
 import type { Payload } from "../protocol/frame.js"

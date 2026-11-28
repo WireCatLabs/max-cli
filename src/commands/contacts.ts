@@ -8,7 +8,7 @@ import {
   secretInput,
   contactsCommand as sharedContactsCommand,
   snakeKeys,
-} from "@wirecat/cli-core/cli"
+} from "@wirecat/cli-core"
 import { Argument, Command } from "commander"
 import { SHELL_OVERRIDES } from "../contract-overrides.js"
 import { maxMessenger, sharedSubcommand } from "../messenger.js"

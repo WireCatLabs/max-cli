@@ -4,7 +4,8 @@ import type { AddressInfo } from "node:net"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { captureStreams, memoryKeyring } from "@wirecat/cli-base"
-import { openStore } from "@wirecat/cli-core/store"
+import { openStore } from "@wirecat/cli-core"
+import { placeEngines } from "@wirecat/cli-core/testing"
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
 import { Opcode } from "./generated/opcodes.generated.js"
 import { type RunOptions, run } from "./program.js"
@@ -23,6 +24,7 @@ let server: Server
 let audioUrl: string
 let audioFetched = 0
 beforeAll(async () => {
+  placeEngines(process.env, ["sherpa-onnx", "ogg-opus-decoder"])
   server = createServer((_request, response) => {
     audioFetched++
     response.writeHead(200, { "content-type": "audio/ogg" })

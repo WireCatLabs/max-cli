@@ -1,6 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import type { Contact, Id, Reactions } from "@wirecat/cli-core"
-import { type ChatAction, currentOperation } from "@wirecat/cli-core/sends"
+import { type ChatAction, type Contact, currentOperation, type Id, type Reactions } from "@wirecat/cli-core"
 import { toContact, toGroupCard, toReactions } from "../domain/map.js"
 import type { wireClient } from "../generated/client.generated.js"
 import type { Payload } from "../protocol/frame.js"

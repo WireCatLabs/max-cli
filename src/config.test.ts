@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { levelFor } from "@wirecat/cli-core/sends"
+import { levelFor } from "@wirecat/cli-core"
 import { beforeEach, describe, expect, it } from "vitest"
 import { changeSetting, configuredProfiles, resolveSettings } from "./config.js"
 

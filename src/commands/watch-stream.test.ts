@@ -1,5 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import { provide } from "@wirecat/cli-core/cli"
+import { provide } from "@wirecat/cli-core"
 import { Command } from "commander"
 import { beforeEach, expect, it, vi } from "vitest"
 import type { ServerEvent } from "../server/server.js"

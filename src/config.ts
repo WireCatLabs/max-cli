@@ -1,6 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import { type AISettings, type ConfigIssue, first, settingsFor } from "@wirecat/cli-core/cli"
-import type { Level } from "@wirecat/cli-core/sends"
+import { type AISettings, type ConfigIssue, first, type Level, settingsFor } from "@wirecat/cli-core"
 import * as v from "valibot"
 import { MAX_APP } from "./app.js"
 import { knownProfiles } from "./diagnose.js"

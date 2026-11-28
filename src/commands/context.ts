@@ -1,17 +1,17 @@
 import { existsSync } from "node:fs"
 import type { Renderer, RenderFormat, RetryConfig, SleepLike, Streams } from "@wirecat/cli-base"
 import type { FetchLike } from "@wirecat/cli-base/http"
-import type { ServerSystem } from "@wirecat/cli-core/background"
 import {
   type BaseEnvironment,
   type Closeable,
   inputPolicy,
+  levelFor,
   recorded,
+  type ServerSystem,
   environmentOf as sharedEnvironmentOf,
   withAbort,
   withDeadline,
-} from "@wirecat/cli-core/cli"
-import { levelFor } from "@wirecat/cli-core/sends"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { MAX_APP } from "../app.js"
 import type { BotTokenStore } from "../bot/auth.js"

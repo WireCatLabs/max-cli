@@ -1,5 +1,5 @@
 import { annotate } from "@wirecat/cli-base/commands"
-import { itemOf, REMOTE_WRITE, renderAnswer } from "@wirecat/cli-core/cli"
+import { itemOf, REMOTE_WRITE, renderAnswer } from "@wirecat/cli-core"
 import { Command, Option } from "commander"
 import { UPLOAD_TYPES, type UploadType } from "../bot/uploads.js"
 import { refuseProtected } from "../upload.js"

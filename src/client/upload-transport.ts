@@ -1,5 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import { type Upload as SharedUpload, uploadBlob } from "@wirecat/cli-core/sends"
+import { type Upload as SharedUpload, uploadBlob } from "@wirecat/cli-core"
 import type { wireClient } from "../generated/client.generated.js"
 import type { Payload } from "../protocol/frame.js"
 import { isImage, openUpload, uploadFile, uploadMedia, uploadPhoto } from "../upload.js"

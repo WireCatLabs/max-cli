@@ -12,7 +12,7 @@ import {
   sendGuard,
   recipientsPathFor as sharedRecipientsPath,
   sendsPathFor as sharedSendsPath,
-} from "@wirecat/cli-core/sends"
+} from "@wirecat/cli-core"
 import { MAX_APP } from "./app.js"
 import type { Settings } from "./config.js"
 import { approvePermission } from "./permissions.js"

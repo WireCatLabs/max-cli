@@ -180,7 +180,7 @@ max sales bot api get-updates --limit 10                # любой метод 
 
 `max` хранит прочитанное в той же локальной базе, что и другие инструменты WireCat, например Telegram и Google
 Календарь. `max personal search all` ищет сразу в сообщениях, заметках и расшифровках встреч. У почты свой поиск в
-memo. `max personal contacts link` записывает, что два аккаунта это один человек.
+`wcat`. `max personal contacts link` записывает, что два аккаунта это один человек.
 
 Подробнее: [WireCat](https://wirecat.dev/ru)
 

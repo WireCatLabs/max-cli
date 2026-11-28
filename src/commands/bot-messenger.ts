@@ -1,6 +1,13 @@
-import type { BotMcp, BotMessenger, GlobalFlags, ResolveOptions, RunBotCommand, Settings } from "@wirecat/cli-core/cli"
-import { asFirstWord } from "@wirecat/cli-core/cli"
-import { keyForWrite } from "@wirecat/cli-core/sends"
+import {
+  asFirstWord,
+  type BotMcp,
+  type BotMessenger,
+  type GlobalFlags,
+  keyForWrite,
+  type ResolveOptions,
+  type RunBotCommand,
+  type Settings,
+} from "@wirecat/cli-core"
 import { MAX_APP } from "../app.js"
 import { BOT_ADMIN_RIGHTS, maxBotAdapter } from "../bot/adapter.js"
 import { BotTokenStore } from "../bot/auth.js"

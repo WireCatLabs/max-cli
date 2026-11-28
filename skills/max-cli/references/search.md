@@ -29,7 +29,7 @@ Id ниже и в командах выдуманные — подставить
 Drive и прочие источники — только когда владелец сам попросил искать шире: тогда `max personal search all`
 (у каждой находки её вид: `message`, `note`, `document`; `--source drive:<профиль>` выбирает профиль Drive).
 `max personal chats documents list CHAT_ID` показывает документы из сохранённых ссылок чата. Почта — не здесь:
-`memo search mail`. Уже: `search notes`, `search conversations` (по смыслу); весь поиск — под `max personal search`.
+`wcat search mail`. Уже: `search notes`, `search conversations` (по смыслу); весь поиск — под `max personal search`.
 
 Для вопроса обычными словами или неточной формулировки используй
 `max personal search messages '<вопрос>' --discover` или MCP `discover: true`. Это локальный поиск без

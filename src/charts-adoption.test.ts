@@ -2,8 +2,8 @@ import { readFileSync, statSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { captureStreams, memoryKeyring } from "@wirecat/cli-base"
-import { rememberAccount } from "@wirecat/cli-core/cli"
-import { openStore } from "@wirecat/cli-core/store"
+import { openStore, rememberAccount } from "@wirecat/cli-core"
+import { placeEngines } from "@wirecat/cli-core/testing"
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { MAX_APP } from "./app.js"
 import { run } from "./program.js"
@@ -17,6 +17,7 @@ const connect = vi.fn(() => {
 })
 
 beforeAll(async () => {
+  placeEngines(process.env, ["@resvg/resvg-js"])
   rememberAccount(MAX_APP, profile, account.account, process.env)
   const store = await openStore()
   try {

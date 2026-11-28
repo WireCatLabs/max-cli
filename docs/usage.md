@@ -143,7 +143,7 @@ max session list                # все профили на этом компь
 ```
 
 ```sh
-max personal account sessions list       # где ещё выполнен вход
+max personal account devices list       # где ещё выполнен вход
 ```
 
 Выйти из MAX и забыть сессию на этой машине:
@@ -1062,7 +1062,7 @@ max personal calls list                              # звонки, новые 
 ```
 
 ```sh
-max personal account sessions end --others --yes     # выйти везде, кроме этого сеанса — и на телефоне
+max personal account devices end --others --yes     # выйти везде, кроме этого сеанса — и на телефоне
 ```
 
 ```sh
@@ -1107,7 +1107,7 @@ max personal chats folders order "Офис" "Семья"      # после «В�
 `account update` в JSON отвечает `{item: {operation_id, account}}`: карточка содержит `id`, `name`,
 `username` (для MAX — `null`) и замаскированный `phone`. Описание после изменения можно
 прочитать через `account show`. Фото профиля принимается в JPG, JPEG, PNG или WebP.
-`account sessions end --others --yes` возвращает `{item: {operation_id, sessions}}` — сеансы,
+`account devices end --others --yes` возвращает `{item: {operation_id, sessions}}` — сеансы,
 которые остались. Если завершение прошло, а сохранение нового токена или чтение оставшихся
 сеансов не удалось, команда сообщает ошибку, но журнал отмечает уже выполненное действие.
 

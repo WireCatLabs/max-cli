@@ -2,9 +2,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { Readable } from "node:stream"
 import { captureStreams, memoryKeyring, resolvePaths } from "@wirecat/cli-base"
-import { listRuns, runsDirFor } from "@wirecat/cli-core/cli"
-import { SendJournal } from "@wirecat/cli-core/sends"
-import { storePath } from "@wirecat/cli-core/store"
+import { listRuns, runsDirFor, SendJournal, storePath } from "@wirecat/cli-core"
 import { describe, expect, it } from "vitest"
 import { MAX_APP } from "./app.js"
 import type { Environment } from "./commands/context.js"
@@ -703,7 +701,7 @@ describe("folders", () => {
 describe("sessions", () => {
   it("`list` shows every session and ends none", async () => {
     const { environment, sent } = account()
-    const listed = await runWith(["account", "sessions", "list"], environment)
+    const listed = await runWith(["account", "devices", "list"], environment)
 
     expect(listed.code).toBe(0)
     expect(sent(Opcode.SESSIONS_INFO)).toHaveLength(1)
@@ -719,12 +717,12 @@ describe("sessions", () => {
 
   it("`end --others` without --yes sends nothing, and `end` without --others neither", async () => {
     const { environment, sent } = account()
-    const refused = await runWith(["account", "sessions", "end", "--others"], environment)
-    const unnamed = await runWith(["account", "sessions", "end", "--yes"], environment)
+    const refused = await runWith(["account", "devices", "end", "--others"], environment)
+    const unnamed = await runWith(["account", "devices", "end", "--yes"], environment)
 
     expect(JSON.parse(refused.stderr).error).toMatchObject({
       code: "confirmation_required",
-      details: { permission: "account.sessions.end" },
+      details: { permission: "account.devices.end" },
     })
     expect(JSON.parse(unnamed.stderr).error).toMatchObject({ code: "validation_error" })
     expect(unnamed.stderr).toContain("--others")
@@ -734,7 +732,7 @@ describe("sessions", () => {
 
   it("`end --others --yes` keeps a token MAX hands back, prints none, and lists what is left", async () => {
     const { environment, sent, stores } = account({ [Opcode.SESSIONS_CLOSE]: { token: "a-new-token" } })
-    const ended = await runWith(["account", "sessions", "end", "--others", "--yes"], environment)
+    const ended = await runWith(["account", "devices", "end", "--others", "--yes"], environment)
 
     expect(ended.code).toBe(0)
     expect(sent(Opcode.SESSIONS_CLOSE)).toEqual([{}])
@@ -754,7 +752,7 @@ describe("sessions", () => {
       answers: { [Opcode.SESSION_INIT]: {}, [Opcode.LOGIN]: {}, [Opcode.SESSIONS_CLOSE]: {} },
       refuse: { [Opcode.SESSIONS_INFO]: "login.token" },
     })
-    const ended = await runWith(["account", "sessions", "end", "--others", "--yes"], {
+    const ended = await runWith(["account", "devices", "end", "--others", "--yes"], {
       ...max.environment,
       connection: () => new Connection({ createSocket: refusing.createSocket, timeoutMs: 50 }),
     })
@@ -773,7 +771,7 @@ describe("sessions", () => {
       refuse: { [Opcode.SESSIONS_CLOSE]: "action.denied" },
     })
     const profile = "a-end-failed"
-    const result = await runWith([profile, "account", "sessions", "end", "--others", "--yes"], {
+    const result = await runWith([profile, "account", "devices", "end", "--others", "--yes"], {
       ...base.environment,
       connection: () => new Connection({ createSocket: max.createSocket, timeoutMs: 50 }),
     })
@@ -785,7 +783,7 @@ describe("sessions", () => {
 
   it("journals an applied closure when saving its replacement token fails", async () => {
     const { environment, sent } = account({ [Opcode.SESSIONS_CLOSE]: { token: "replacement-token" } })
-    const result = await runWith(["a-end-save", "account", "sessions", "end", "--others", "--yes"], {
+    const result = await runWith(["a-end-save", "account", "devices", "end", "--others", "--yes"], {
       ...environment,
       store: (profile) => {
         const store = environment.store?.(profile)
@@ -811,7 +809,7 @@ describe("sessions", () => {
     if (flag === "readonly")
       expect((await runWith([profile, "config", "set", "permissions.account", "readonly"])).code).toBe(0)
     const result = await runWith(
-      [profile, "account", "sessions", "end", "--others", "--yes", ...(flag === "offline" ? ["--offline"] : [])],
+      [profile, "account", "devices", "end", "--others", "--yes", ...(flag === "offline" ? ["--offline"] : [])],
       environment,
     )
     expect(result.code).not.toBe(0)

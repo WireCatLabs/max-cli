@@ -3,10 +3,16 @@ import { createServer, type Server } from "node:net"
 import { dirname, join } from "node:path"
 import { decode, ExtData } from "@msgpack/msgpack"
 import { CliError, captureStreams, exitCodeFor, memoryKeyring, resolvePaths } from "@wirecat/cli-base"
-import { thisMachine, unitScope } from "@wirecat/cli-core/background"
-import { rememberAccount, repliesPathFor } from "@wirecat/cli-core/cli"
-import { guardedWrite, RecipientList, SendJournal } from "@wirecat/cli-core/sends"
-import { openStore } from "@wirecat/cli-core/store"
+import {
+  guardedWrite,
+  openStore,
+  RecipientList,
+  rememberAccount,
+  repliesPathFor,
+  SendJournal,
+  thisMachine,
+  unitScope,
+} from "@wirecat/cli-core"
 import { Command } from "commander"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { MAX_APP } from "../app.js"

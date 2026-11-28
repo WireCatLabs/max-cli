@@ -1,7 +1,5 @@
 import { captureStreams, memoryKeyring } from "@wirecat/cli-base"
-import type { Message } from "@wirecat/cli-core"
-import { rememberAccount } from "@wirecat/cli-core/cli"
-import { openStore } from "@wirecat/cli-core/store"
+import { type Message, openStore, rememberAccount } from "@wirecat/cli-core"
 import { describe, expect, it } from "vitest"
 import { MAX_APP } from "../app.js"
 import { run } from "../program.js"

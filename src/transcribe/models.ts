@@ -1,6 +1,6 @@
-import { orderedModels } from "@wirecat/cli-core/speech"
+import { orderedModels } from "@wirecat/cli-core"
 
-export { findModel, type ModelFile, type SpeechModel, speechModel, VAD } from "@wirecat/cli-core/speech"
+export { findModel, type ModelFile, type SpeechModel, speechModel, VAD } from "@wirecat/cli-core"
 
 export const DEFAULT_MODEL = "gigaam-v3"
 export const SPEECH_MODELS = [DEFAULT_MODEL, "gigaam-v3-ctc", "parakeet-v3"]

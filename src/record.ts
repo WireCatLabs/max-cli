@@ -1,5 +1,14 @@
-import type { Chat, Contact, Id, Member, PeopleLookup } from "@wirecat/cli-core"
-import { type AccountKey, type MessageStore, openStore, type PersonFacts } from "@wirecat/cli-core/store"
+import {
+  type AccountKey,
+  type Chat,
+  type Contact,
+  type Id,
+  type Member,
+  type MessageStore,
+  openStore,
+  type PeopleLookup,
+  type PersonFacts,
+} from "@wirecat/cli-core"
 
 const MARKER = "login.marker"
 

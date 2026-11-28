@@ -9,8 +9,14 @@ import {
 } from "@wirecat/cli-base"
 import type { ManifestOperation } from "@wirecat/cli-base/codegen/runtime"
 import { type FetchLike, hostFetch, providerWaitMs, statusToCode } from "@wirecat/cli-base/http"
-import { type DiagnosticEvent, providerErrorKey, type RequestEvent, withTimeLimit } from "@wirecat/cli-core/cli"
-import { guardedWrite, newOperationId } from "@wirecat/cli-core/sends"
+import {
+  type DiagnosticEvent,
+  guardedWrite,
+  newOperationId,
+  providerErrorKey,
+  type RequestEvent,
+  withTimeLimit,
+} from "@wirecat/cli-core"
 import { isLosslessNumber, isSafeNumber, parse, stringify } from "lossless-json"
 import { VERSION } from "../version.js"
 import { botFetch } from "./trust.js"
