@@ -3,6 +3,7 @@
 #
 #   bin/release           # publishes from GitHub Actions (.github/workflows/release.yml)
 #   bin/release --local   # publishes from this machine: the keyring entry NPM_KEYRING_ACCOUNT names, else npm's login
+#   bin/release --no-install   # publishes, tags and releases, but leaves the global `max` as it is
 #
 # Steps 3–7 of docs_ai/releasing.md. Run on a clean, up-to-date `main`, after the release skill and the owner's yes
 # for this version in the conversation (WC-REL-10). When npm already has that version, or a higher one, it merges the
@@ -11,11 +12,13 @@
 # version's section in the release's pull request. The npm token is never printed — not on success, not in an error.
 set -eu
 
-usage() { echo "usage: bin/release [--local]" >&2; exit 2; }
+usage() { echo "usage: bin/release [--local] [--no-install]" >&2; exit 2; }
 mode=ci
+global=1
 for arg; do
   case "$arg" in
     --local) mode=local ;;
+    --no-install) global="" ;;
     *) usage ;;
   esac
 done
@@ -145,7 +148,9 @@ echo "== checks for $version =="
 pnpm install --frozen-lockfile
 pnpm release:check
 
+# A max on a newer cli-core moves the shared store at its first command, which locks out the CLIs still on the old one.
 install() {
+  [ -n "$global" ] || { echo "== not installing: --no-install ==" ; return 0; }
   echo "== installing =="
   pnpm add -g "@wirecat/max-cli@$version"
   cd /tmp && max -V
