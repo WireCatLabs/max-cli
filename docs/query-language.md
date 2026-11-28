@@ -19,7 +19,7 @@
 [техническая спецификация](https://github.com/WireCatLabs/cli-core/blob/main/docs/search/query-language-spec.md)
 описывает грамматику и компилятор.
 
-Почту `max` не ищет: это `memo search mail`.
+Почту `max` не ищет: это `wcat search mail`.
 
 **На этой странице:**
 
