@@ -247,4 +247,4 @@ Run `max --help` for the commands, or `max nonsense account show` if "nonsense" 
 
 - [Прочитайте первые чаты](usage.md)
 - [Настройки и порядок, в котором они применяются](configuration.md)
-- [Что попадает на диск, а что не попадает никогда](security.md)
+- [Безопасность MAX: что попадает на диск и в сеть](security.md)
