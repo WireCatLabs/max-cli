@@ -200,7 +200,7 @@ memo. `max personal contacts link` записывает, что два акка�
 
 Подробнее: [ограничения и ожидания](https://wirecat.dev/ru/docs/max/limits) · [вывод для скриптов](https://wirecat.dev/ru/docs/max/cli-contract)
 
-## Настройки и права
+## Настройки и разрешения
 
 У каждого аккаунта (профиля) свои настройки, например в какие чаты можно писать агенту и сколько сообщений в час.
 
@@ -209,13 +209,13 @@ max personal config set permissions.messages readonly   # этот профил�
 max personal config set permissions.messages.send ask   # спрашивать перед отправкой
 ```
 
-Подробнее: [права](https://wirecat.dev/ru/docs/max/permissions) · [профили](https://wirecat.dev/ru/docs/max/profiles) ·
+Подробнее: [разрешения](https://wirecat.dev/ru/docs/max/permissions) · [профили](https://wirecat.dev/ru/docs/max/profiles) ·
 [настройки](https://wirecat.dev/ru/docs/max/configuration)
 
 ## Безопасность
 
 Токен входа хранится в системном хранилище паролей. Локальная копия доступна только вашему пользователю. Перед каждой
-отправкой, в том числе через MCP, `max` проверяет права профиля и пишет строку в журнал, без текста сообщения. Чужой
+отправкой, в том числе через MCP, `max` проверяет разрешения профиля и пишет строку в журнал, без текста сообщения. Чужой
 текст не управляет вашим терминалом или агентом.
 
 Подробнее: [безопасность](https://wirecat.dev/ru/docs/max/security) · Сообщить об уязвимости:
