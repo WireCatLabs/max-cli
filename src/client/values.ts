@@ -1,7 +1,14 @@
 import { CliError } from "@wirecat/cli-base"
-import type { Chat, ChatKind, Id, Message, Page } from "@wirecat/cli-core"
-import { providerErrorKey } from "@wirecat/cli-core/cli"
-import type { ChatAction, Upload as SharedUpload } from "@wirecat/cli-core/sends"
+import {
+  type Chat,
+  type ChatAction,
+  type ChatKind,
+  type Id,
+  type Message,
+  type Page,
+  providerErrorKey,
+  type Upload as SharedUpload,
+} from "@wirecat/cli-core"
 import { shownTime } from "../output.js"
 import { ProtocolError } from "../protocol/connection.js"
 import type { Payload } from "../protocol/frame.js"

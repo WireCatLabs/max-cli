@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
-import { httpTokenFile } from "@wirecat/cli-core/cli"
+import { httpTokenFile } from "@wirecat/cli-core"
 import { describe, expect, it } from "vitest"
 import { MAX_APP } from "../app.js"
 import { resolveSettings } from "../config.js"

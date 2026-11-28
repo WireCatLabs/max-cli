@@ -1,12 +1,12 @@
 import { join } from "node:path"
 import { resolvePaths } from "@wirecat/cli-base"
 import { skillHint as sharedSkillHint } from "@wirecat/cli-base/skill"
-import { appUpdate } from "@wirecat/cli-core/update"
+import { appUpdate } from "@wirecat/cli-core"
 import { resolveSettings } from "./config.js"
 import { SKILL_APP } from "./skill.js"
 import { VERSION } from "./version.js"
 
-export type { UpdateEnvironment } from "@wirecat/cli-core/update"
+export type { UpdateEnvironment } from "@wirecat/cli-core"
 
 export const PACKAGE = "@wirecat/max-cli"
 

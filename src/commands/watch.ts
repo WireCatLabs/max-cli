@@ -1,17 +1,18 @@
 import { CliError } from "@wirecat/cli-base"
 import { annotate, customizeSharedCommand } from "@wirecat/cli-base/commands"
 import { timezoneOf } from "@wirecat/cli-base/query"
-import { type MessageHit, renderMessages } from "@wirecat/cli-core"
 import {
+  type AccountKey,
   environmentOf,
   jsonlRecords,
   listOf,
+  type MessageHit,
   messageItem,
   REMOTE_READ,
+  renderMessages,
   watchCommand as sharedWatchCommand,
   snakeKeys,
-} from "@wirecat/cli-core/cli"
-import type { AccountKey } from "@wirecat/cli-core/store"
+} from "@wirecat/cli-core"
 import { Command } from "commander"
 import { MAX_APP } from "../app.js"
 import { SHELL_OVERRIDES } from "../contract-overrides.js"

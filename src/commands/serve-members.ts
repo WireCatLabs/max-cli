@@ -1,7 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import { memberFetches } from "@wirecat/cli-core/cli"
-import { chatsService, onlineDeps } from "@wirecat/cli-core/services"
-import { type MessageStore, openStore } from "@wirecat/cli-core/store"
+import { chatsService, type MessageStore, memberFetches, onlineDeps, openStore } from "@wirecat/cli-core"
 import { maxAdapter } from "../adapter/max-adapter.js"
 import type { MaxClient } from "../client.js"
 import { resolveSettings } from "../config.js"

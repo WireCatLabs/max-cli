@@ -12,6 +12,7 @@ import {
   imagesCommand,
   inboxCommand,
   inSection,
+  levelFor,
   MEMO_SCENARIOS,
   mcpCommand,
   mentionsCommand,
@@ -33,8 +34,7 @@ import {
   statsCommand,
   tagsCommand,
   tasksCommand,
-} from "@wirecat/cli-core/cli"
-import { levelFor } from "@wirecat/cli-core/sends"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { MAX_APP } from "./app.js"
 import { accountCommand } from "./commands/account.js"

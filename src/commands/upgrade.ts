@@ -1,4 +1,4 @@
-import { outputFor, upgradeCommand as sharedUpgradeCommand } from "@wirecat/cli-core/cli"
+import { outputFor, upgradeCommand as sharedUpgradeCommand } from "@wirecat/cli-core"
 import { MAX_APP } from "../app.js"
 import { installer, latest, PACKAGE, runUpdate } from "../update.js"
 import { environmentOf } from "./context.js"

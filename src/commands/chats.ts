@@ -1,5 +1,5 @@
 import { annotate, customizeSharedCommand } from "@wirecat/cli-base/commands"
-import { markReadCommand, overrideSharedContract, chatsCommand as sharedChatsCommand } from "@wirecat/cli-core/cli"
+import { markReadCommand, overrideSharedContract, chatsCommand as sharedChatsCommand } from "@wirecat/cli-core"
 import { Command } from "commander"
 import { SHELL_OVERRIDES } from "../contract-overrides.js"
 import { maxMessenger, sharedSubcommand } from "../messenger.js"

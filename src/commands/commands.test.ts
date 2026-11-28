@@ -60,7 +60,7 @@ describe("max commands", () => {
       "session end",
       "setup",
       "account update",
-      "account sessions end",
+      "account devices end",
       "account remove",
       "account privacy set",
       "chats join",

@@ -1,5 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import { MAX_BUFFERED_UPLOAD_BYTES } from "@wirecat/cli-core/sends"
+import { MAX_BUFFERED_UPLOAD_BYTES } from "@wirecat/cli-core"
 import { isImage, isVideo, openUpload } from "../upload.js"
 import { voiceOf } from "../voice.js"
 import type { Upload } from "./types.js"

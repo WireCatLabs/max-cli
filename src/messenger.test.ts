@@ -2,9 +2,14 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { memoryKeyring } from "@wirecat/cli-base"
-import { type DiagnosticEvent, provide } from "@wirecat/cli-core/cli"
-import type { SendEntry, SendGuard } from "@wirecat/cli-core/sends"
-import { guardedWrite, SendJournal } from "@wirecat/cli-core/sends"
+import {
+  type DiagnosticEvent,
+  guardedWrite,
+  provide,
+  type SendEntry,
+  type SendGuard,
+  SendJournal,
+} from "@wirecat/cli-core"
 import { Command } from "commander"
 import { describe, expect, it } from "vitest"
 import type { Environment } from "./commands/context.js"

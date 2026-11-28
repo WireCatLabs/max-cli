@@ -1,5 +1,5 @@
 import type { SleepLike } from "@wirecat/cli-base"
-import type { DiagnosticEvent } from "@wirecat/cli-core/cli"
+import type { DiagnosticEvent } from "@wirecat/cli-core"
 import type { Wire } from "../protocol/connection.js"
 import type { MaxRecord } from "../record.js"
 import type { SessionStore } from "../session/store.js"

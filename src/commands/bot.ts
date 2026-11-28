@@ -8,7 +8,7 @@ import {
   REMOTE_READ,
   renderAnswer,
   botCommand as sharedBotCommand,
-} from "@wirecat/cli-core/cli"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { botOperations } from "../bot/client.js"
 import { checkBody, checkParameter } from "../bot/input.js"

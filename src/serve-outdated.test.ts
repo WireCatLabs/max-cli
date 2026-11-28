@@ -3,7 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { DatabaseSync } from "node:sqlite"
 import { captureStreams, memoryKeyring } from "@wirecat/cli-base"
-import { openStore } from "@wirecat/cli-core/store"
+import { openStore } from "@wirecat/cli-core"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { Opcode } from "./generated/opcodes.generated.js"
 import { run } from "./program.js"
@@ -17,8 +17,8 @@ const fixture = vi.hoisted(() => ({
   server: undefined as MaxServer | undefined,
 }))
 
-vi.mock("@wirecat/cli-core/cli", async (original) => {
-  const actual = await original<typeof import("@wirecat/cli-core/cli")>()
+vi.mock("@wirecat/cli-core", async (original) => {
+  const actual = await original<typeof import("@wirecat/cli-core")>()
   return {
     ...actual,
     watchOutdated: (options: Parameters<typeof actual.watchOutdated>[0]) =>

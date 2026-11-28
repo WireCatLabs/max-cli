@@ -19,7 +19,7 @@ import { writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { COMMANDS_PAGE_LABELS, commandsPage, describeOptions, describeProgram } from "@wirecat/cli-base/commands"
-import { commandHelpMarkdown } from "@wirecat/cli-core/cli"
+import { commandHelpMarkdown } from "@wirecat/cli-core"
 import type { Command } from "commander"
 
 /** `docs/commands.md` for this program; `scripts/generate.test.ts` checks the committed one. */

@@ -1,4 +1,4 @@
-import { type DoctorCheck, snakeKeys } from "@wirecat/cli-core/cli"
+import { type DoctorCheck, snakeKeys } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { BotTokenStore } from "./bot/auth.js"
 import { BotApiClient } from "./bot/client.js"

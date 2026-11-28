@@ -1,4 +1,4 @@
-import { callsCommand as sharedCallsCommand } from "@wirecat/cli-core/cli"
+import { callsCommand as sharedCallsCommand } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { maxMessenger } from "../messenger.js"
 

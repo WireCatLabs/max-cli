@@ -192,7 +192,7 @@ max config show --json     # то же одним объектом
 | `allow` | действие выполняется без вопроса |
 
 **Ключ — это путь команды**: `messages`, `messages.delete`, `messages.send`, `reactions`,
-`chats.members`, `contacts`, `account.sessions.end`. Он начинается с ресурса — `messages`,
+`chats.members`, `contacts`, `account.devices.end`. Он начинается с ресурса — `messages`,
 `reactions`, `polls`, `topics`, `chats`, `contacts`, `account`, `bot`, `conversations`, `tags`,
 `mentions`, `search`, `searches`, `tasks`, `replies`, `attachments`, `stats`, `store` или `metadata`. У `calls` и `stickers` есть только чтение, и ключа разрешения у них нет: `config set`
 отвечает кодом 2. У бота ключи
@@ -222,7 +222,7 @@ max config show --json     # то же одним объектом
 
 **По умолчанию разрешено всё, кроме нескольких изменений, которые трудно отменить.** Спрашивают: `messages.delete`,
 `bot.messages.delete`, `chats.delete`, `chats.clear`, `topics.enable`, `topics.delete` и
-`account.sessions.end`. Автоответы не отправляют, пока вы не разрешите: `replies.send` — `deny`.
+`account.devices.end`. Автоответы не отправляют, пока вы не разрешите: `replies.send` — `deny`.
 
 ```sh
 max personal config set permissions.messages.delete allow     # удалять без вопроса

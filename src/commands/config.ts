@@ -11,7 +11,7 @@ import {
   configCommand as sharedConfigCommand,
   snakeKeys,
   storeSettings,
-} from "@wirecat/cli-core/cli"
+} from "@wirecat/cli-core"
 import { Command } from "commander"
 import { MAX_APP } from "../app.js"
 import {

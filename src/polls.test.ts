@@ -1,6 +1,5 @@
 import { captureStreams, memoryKeyring } from "@wirecat/cli-base"
-import { pollLines } from "@wirecat/cli-core"
-import { SendJournal } from "@wirecat/cli-core/sends"
+import { pollLines, SendJournal } from "@wirecat/cli-core"
 import { describe, expect, it } from "vitest"
 import type { Environment } from "./commands/context.js"
 import { toPoll } from "./domain/map.js"

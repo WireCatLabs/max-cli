@@ -2,16 +2,16 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { CliError } from "@wirecat/cli-base"
 import type { ManifestOperation } from "@wirecat/cli-base/codegen/runtime"
-import { readOnlyRefusal } from "@wirecat/cli-core/cli"
 import {
   guardedWrite,
   newOperationId,
   newSendId,
   RecipientList,
+  readOnlyRefusal,
   SendJournal,
   type SendKind,
   sendGuard,
-} from "@wirecat/cli-core/sends"
+} from "@wirecat/cli-core"
 import { MAX_APP } from "../app.js"
 import { botOperations } from "../bot/client.js"
 import { BOT_JOURNAL_KINDS, BOT_KEYS, UNJOURNALED_WRITES } from "../bot/permissions.js"
@@ -128,7 +128,7 @@ export const guardedCall = async (context: Context, target: ManifestOperation, i
   assertAllowed(target, context.settings)
   if (target.effect === "read") return client.call(target, input)
   const key = BOT_KEYS[target.id]
-  if (key && (await import("@wirecat/cli-core/sends")).levelFor(context.settings.permissions, key).level === "ask")
+  if (key && (await import("@wirecat/cli-core")).levelFor(context.settings.permissions, key).level === "ask")
     await context.askPermission(key, { chatId: null })
   const kind = BOT_JOURNAL_KINDS[target.id]
   if (!kind) {

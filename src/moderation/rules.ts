@@ -1,5 +1,10 @@
-import { defaultRules, type GroupRules, ModerationRules, moderationPathFor as sharedPath } from "@wirecat/cli-core"
-import { LEVELS } from "@wirecat/cli-core/sends"
+import {
+  defaultRules,
+  type GroupRules,
+  LEVELS,
+  ModerationRules,
+  moderationPathFor as sharedPath,
+} from "@wirecat/cli-core"
 import { MAX_APP } from "../app.js"
 
 export { defaultRules, type GroupRules, ModerationRules }

@@ -1,5 +1,5 @@
 import { CliError, resolvePaths } from "@wirecat/cli-base"
-import type { AccountRemoval } from "@wirecat/cli-core/cli"
+import type { AccountRemoval } from "@wirecat/cli-core"
 import { MAX_APP } from "../app.js"
 import { MaxClient } from "../client.js"
 import { asFirstWord } from "../profile.js"

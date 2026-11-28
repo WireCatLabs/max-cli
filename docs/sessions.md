@@ -133,13 +133,13 @@ MAX_TOKEN="$(cat /path/to/token)" max personal chats list --json
 
 ## Проверить и выйти
 
-Не путайте `max personal session` и `max personal account sessions`. `max personal session` — вход самого `max`;
-`max personal account sessions` перечисляет все остальные устройства и приложения, вошедшие в ваш аккаунт.
+Не путайте `max personal session` и `max personal account devices`. `max personal session` — вход самого `max`;
+`max personal account devices` перечисляет все остальные устройства и приложения, вошедшие в ваш аккаунт.
 
 ```sh
 max personal account show             # под кем выполнен вход: id, имя, последние четыре цифры телефона
 max session list             # все профили на этом компьютере и аккаунт каждого
-max personal account sessions list    # все устройства и приложения, вошедшие в аккаунт; ничего не завершает
+max personal account devices list    # все устройства и приложения, вошедшие в аккаунт; ничего не завершает
 max personal session end              # выйти из MAX и забыть токен на этой машине
 ```
 

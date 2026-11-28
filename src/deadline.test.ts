@@ -1,4 +1,4 @@
-import { withDeadline } from "@wirecat/cli-core/cli"
+import { withDeadline } from "@wirecat/cli-core"
 import { describe, expect, it } from "vitest"
 
 const never = () => new Promise<never>(() => {})

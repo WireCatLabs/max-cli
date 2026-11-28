@@ -1,7 +1,6 @@
 import { CliError } from "@wirecat/cli-base"
 import type { ManifestOperation } from "@wirecat/cli-base/codegen/runtime"
-import type { Chat, Message } from "@wirecat/cli-core"
-import type { PersonFacts } from "@wirecat/cli-core/store"
+import type { Chat, Message, PersonFacts } from "@wirecat/cli-core"
 import * as v from "valibot"
 import { operations } from "./generated/manifest.js"
 import { BotInfo, Chat as ChatSchema, Message as MessageSchema } from "./generated/schemas.js"

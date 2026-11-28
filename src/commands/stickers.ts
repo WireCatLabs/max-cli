@@ -1,4 +1,4 @@
-import { stickersCommand as sharedStickersCommand } from "@wirecat/cli-core/cli"
+import { stickersCommand as sharedStickersCommand } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { maxMessenger } from "../messenger.js"
 

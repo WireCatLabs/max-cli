@@ -10,7 +10,7 @@ import {
   sendCommand,
   messagesCommand as sharedMessagesCommand,
   unpinCommand,
-} from "@wirecat/cli-core/cli"
+} from "@wirecat/cli-core"
 import { Command } from "commander"
 import { SHELL_OVERRIDES } from "../contract-overrides.js"
 import { maxMessenger, sharedSubcommand } from "../messenger.js"

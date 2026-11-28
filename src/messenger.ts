@@ -1,7 +1,15 @@
-import type { GlobalFlags, Messenger, ResolveOptions, Settings } from "@wirecat/cli-core/cli"
-import { AI_SETTING_KEYS } from "@wirecat/cli-core/cli"
-import { type Asker, type GuardRequest, keyForWrite, type SendGuard } from "@wirecat/cli-core/sends"
-import { moderationService } from "@wirecat/cli-core/services"
+import {
+  AI_SETTING_KEYS,
+  type Asker,
+  type GlobalFlags,
+  type GuardRequest,
+  keyForWrite,
+  type Messenger,
+  moderationService,
+  type ResolveOptions,
+  type SendGuard,
+  type Settings,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { type MaxAdapter, maxAdapter } from "./adapter/max-adapter.js"
 import { MAX_APP } from "./app.js"

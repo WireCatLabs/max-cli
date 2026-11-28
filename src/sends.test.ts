@@ -1,13 +1,7 @@
 import { mkdtempSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import {
-  type GuardRequest,
-  RecipientList,
-  type SendGuardOptions,
-  SendJournal,
-  sendGuard,
-} from "@wirecat/cli-core/sends"
+import { type GuardRequest, RecipientList, type SendGuardOptions, SendJournal, sendGuard } from "@wirecat/cli-core"
 import { describe, expect, it, vi } from "vitest"
 import { overServer } from "./messenger.js"
 import { operating } from "./sends.js"

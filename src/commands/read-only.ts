@@ -1,4 +1,4 @@
-import { refuseUnderReadOnly } from "@wirecat/cli-core/cli"
+import { refuseUnderReadOnly } from "@wirecat/cli-core"
 import type { Command } from "commander"
 
 const STORE_WRITES = [["reset"], ["restore"], ["clear"], ["migrate"], ["decrypt"], ["repair"], ["copies", "delete"]]

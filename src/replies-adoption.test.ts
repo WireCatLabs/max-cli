@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 import { captureStreams } from "@wirecat/cli-base"
-import { repliesPathFor, snakeKeys } from "@wirecat/cli-core/cli"
+import { repliesPathFor, snakeKeys } from "@wirecat/cli-core"
 import { describe, expect, it, vi } from "vitest"
 import { MAX_APP } from "./app.js"
 import { run } from "./program.js"

@@ -1,16 +1,18 @@
 import { writeFileSync } from "node:fs"
 import { CliError } from "@wirecat/cli-base"
 import { annotate, customizeSharedCommand } from "@wirecat/cli-base/commands"
-import { holdLock, lockPath, releaseLock } from "@wirecat/cli-core/background"
 import {
+  holdLock,
+  lockPath,
   outdatedReason,
   ownPackageRoot,
   parseDuration,
   REMOTE_WRITE,
+  releaseLock,
   serveCommand as sharedServeCommand,
+  storePath,
   watchOutdated,
-} from "@wirecat/cli-core/cli"
-import { storePath } from "@wirecat/cli-core/store"
+} from "@wirecat/cli-core"
 import { Command, Option } from "commander"
 import { MAX_APP } from "../app.js"
 import { SHELL_OVERRIDES } from "../contract-overrides.js"

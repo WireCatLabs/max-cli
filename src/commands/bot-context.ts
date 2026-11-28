@@ -1,7 +1,6 @@
 import { CliError } from "@wirecat/cli-base"
 import type { ManifestOperation } from "@wirecat/cli-base/codegen/runtime"
-import { type EventSink, type Recording, startRecording, timeLimit, useAsProcessRun } from "@wirecat/cli-core/cli"
-import { levelFor } from "@wirecat/cli-core/sends"
+import { type EventSink, levelFor, type Recording, startRecording, timeLimit, useAsProcessRun } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { MAX_APP } from "../app.js"
 import { BotTokenStore } from "../bot/auth.js"

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 import { type CommandInfo, describeProgram } from "@wirecat/cli-base/commands"
-import { changesAuthorityAt } from "@wirecat/cli-core/cli"
+import { changesAuthorityAt } from "@wirecat/cli-core"
 import { toolsFromCommands } from "@wirecat/cli-core/mcp"
 import { ownCatalogue } from "@wirecat/cli-core/testing"
 import { expect, it } from "vitest"
@@ -28,7 +28,7 @@ it("**keeps the writes that act on the owner's real account writes**, though cli
     authority: changesAuthorityAt(program),
   })
   const writes = new Map(tools.map((tool) => [tool.command, tool.writes]))
-  for (const command of ["messages send", "messages delete", "chats mark-read", "chats leave", "account sessions end"])
+  for (const command of ["messages send", "messages delete", "chats mark-read", "chats leave", "account devices end"])
     expect(writes.get(command), command).toBe(true)
   for (const command of ["messages list", "chats list", "search messages"])
     expect(writes.get(command), command).toBe(false)

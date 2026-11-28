@@ -1,4 +1,4 @@
-import { modelsCommand as sharedModelsCommand } from "@wirecat/cli-core/cli"
+import { modelsCommand as sharedModelsCommand } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { maxMessenger } from "../messenger.js"
 

@@ -1,7 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname } from "node:path"
-import { provide } from "@wirecat/cli-core/cli"
-import { levelFor } from "@wirecat/cli-core/sends"
+import { levelFor, provide } from "@wirecat/cli-core"
 import { Command } from "commander"
 import { describe, expect, it, vi } from "vitest"
 import * as nativeServer from "../server/server-connection.js"

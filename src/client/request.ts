@@ -1,4 +1,4 @@
-import { currentAttempt, type DiagnosticEvent } from "@wirecat/cli-core/cli"
+import { currentAttempt, type DiagnosticEvent } from "@wirecat/cli-core"
 import type { Wire } from "../protocol/connection.js"
 import type { Payload } from "../protocol/frame.js"
 import { buildRequest, checkResponse, type Operation, type RequestOf } from "../spec/index.js"

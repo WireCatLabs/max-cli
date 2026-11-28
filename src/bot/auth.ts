@@ -1,5 +1,5 @@
 import type { KeyringStore } from "@wirecat/cli-base"
-import { BotTokenStore as SharedBotTokenStore } from "@wirecat/cli-core/cli"
+import { BotTokenStore as SharedBotTokenStore } from "@wirecat/cli-core"
 import { MAX_APP } from "../app.js"
 
 export interface BotTokenStoreOptions {
