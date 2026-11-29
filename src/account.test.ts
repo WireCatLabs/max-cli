@@ -153,11 +153,14 @@ describe("contacts", () => {
     const { environment } = acquaintances()
     const byName = await runWith(["a-order", "contacts", "list", "--order", "name"], environment)
     const found = await runWith(["a-order", "contacts", "list", "name:rook"], environment)
-    const short = await runWith(["a-order", "contacts", "list", "name:ro"], environment)
+    const short = await runWith(["a-order", "contacts", "list", "name:br"], environment)
+    const inside = await runWith(["a-order", "contacts", "list", "name:ro"], environment)
 
     expect(idsOf(byName.stdout)).toEqual(["32", "33", "31"])
     expect(JSON.parse(found.stdout).items).toMatchObject([{ id: "33", name: "Bob Brook" }])
-    expect(JSON.parse(short.stderr).error.code).toBe("validation_error")
+    // Since cli-core 3.3 one or two letters match the start of a word of the name, not its middle.
+    expect(idsOf(short.stdout)).toEqual(["33"])
+    expect(idsOf(inside.stdout)).toEqual([])
   })
 
   it("`sync` takes everything into the shared store too, so the next shared read goes on from there", async () => {
