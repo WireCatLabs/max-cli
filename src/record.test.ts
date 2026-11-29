@@ -5,6 +5,7 @@ import { memoryKeyring } from "@wirecat/cli-base"
 import { openStore } from "@wirecat/cli-core"
 import { describe, expect, it } from "vitest"
 import { MaxClient } from "./client.js"
+import { toContact } from "./domain/map.js"
 import { Opcode } from "./generated/opcodes.generated.js"
 import { Connection } from "./protocol/connection.js"
 import { maxRecord } from "./record.js"
@@ -135,6 +136,22 @@ describe("the record", () => {
       await expect(client.contacts.rename("Foreign Name", "Renamed")).rejects.toMatchObject({ code: "not_found" })
       expect(await client.contacts.rename("Someone", "Renamed")).toMatchObject({ id: "10000002", name: null })
     })
+  })
+
+  it("keeps a bot contact's flag on its identity, and leaves a human's unknown", async () => {
+    const { env } = setUp()
+    const record = maxRecord({ account: () => ME, env })
+    await record.remember([
+      toContact({ id: 10000003, names: [{ name: "Test Bot", type: "FULL_NAME" }], options: ["ONEME", "BOT"] }),
+      toContact({ id: 10000002, names: [{ name: "Someone Else", type: "FULL_NAME" }], options: ["ONEME"] }),
+    ])
+    await record.close()
+
+    const store = await openStore({ env })
+    const flagOf = async (id: string) =>
+      (await store.people.personOf({ provider: "max", id }))?.identities.find((one) => one.id === id)?.isBot
+    expect([await flagOf("10000003"), await flagOf("10000002")]).toEqual([true, null])
+    await store.close()
   })
 
   it("a full sync clears the shared marker and reports people counts without a cache", async () => {
