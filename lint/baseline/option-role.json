@@ -1,4 +1,5 @@
 [
+  "messages sync --query",
   "projects evidence --include-proposed",
   "projects evidence --purposes",
   "projects status --purposes",
