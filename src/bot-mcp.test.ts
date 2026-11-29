@@ -179,7 +179,9 @@ describe("max bot mcp", () => {
     })
 
     const { client } = await connect({ permissions: { "bot.api": "allow" } })
-    expect(await client.describe("api get-my-info")).toMatchObject({ availability: { available: true } })
+    const opened = await client.describe("api get-my-info")
+    expect(opened).toMatchObject({ command: "api get-my-info" })
+    expect(opened?.availability).toBeUndefined()
     expect((await call(client, "api get-my-info")).body).toMatchObject({ item: { user_id: 900 } })
     expect(calls).toContainEqual(expect.objectContaining({ method: "GET", url: "/me" }))
   })
@@ -242,7 +244,7 @@ describe("max bot mcp", () => {
   it("offers all_bots and bots on the three copy readers only when readOtherBots allows it", async () => {
     const schema = async (readOtherBots: boolean | string[]) => {
       const { client } = await connect({ readOtherBots })
-      return (await client.describe("contacts show"))?.arguments.properties ?? {}
+      return (await client.describe("contacts show"))?.arguments?.properties ?? {}
     }
     expect(Object.keys(await schema(false))).not.toContain("all_bots")
     expect(Object.keys(await schema(["other"]))).toEqual(expect.arrayContaining(["all_bots", "bots"]))
