@@ -90,7 +90,6 @@
     "probe:search-ops": "pnpm build && node --experimental-strip-types scripts/probe-search-ops.ts",
     "probe:keyboard": "pnpm build && node --experimental-strip-types scripts/probe-keyboard.ts",
     "probe:bot:me": "pnpm build && node --experimental-strip-types scripts/probe-bot-me.ts",
-    "postinstall": "node install/postinstall.mjs",
     "check:agent-docs": "pnpm build && node --experimental-strip-types scripts/sandboxed.ts node --experimental-strip-types scripts/check-agent-docs.ts",
     "standards:check": "node config/wirecat/check.mjs",
     "docs:lint": "markdownlint-cli2",

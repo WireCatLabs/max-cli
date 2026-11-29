@@ -23,12 +23,11 @@ export const PACKED = [
   "LICENSE",
   "skills/max-cli/",
   "scenarios/",
-  "install/postinstall.mjs",
   "install/windows.ps1",
   "contracts/wirecat.json",
 ]
 export const PACKED_SAID =
-  "dist/, package.json, README.md, LICENSE, the agent skill, the scenarios, installation entrypoints and the WireCat manifest"
+  "dist/, package.json, README.md, LICENSE, the agent skill, the scenarios, the Windows installer and the WireCat manifest"
 
 const GENERATED = new Set(["docs/commands.md", "docs/dev/protocol.md"])
 

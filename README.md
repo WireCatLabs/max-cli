@@ -71,7 +71,7 @@
 ## Быстрый старт
 
 ```sh
-npm install -g @wirecat/max-cli    # или: bun add -g @wirecat/max-cli
+pnpm add -g @wirecat/max-cli       # или: npm install -g @wirecat/max-cli
 max personal setup                 # вход по QR-коду и навык для агента
 max personal inbox                 # непрочитанное во всех чатах, ничего не отмечая
 ```

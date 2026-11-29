@@ -45,7 +45,7 @@ Codex, Cursor или Gemini CLI). Она работает с двумя веща
 ## Начать
 
 ```sh
-npm install -g @wirecat/max-cli
+pnpm add -g @wirecat/max-cli   # или: npm install -g @wirecat/max-cli
 max personal setup                 # QR-вход и навык агента
 max personal inbox                 # непрочитанные сообщения других людей во всех чатах
 max personal chats list --limit 5  # пять последних чатов
