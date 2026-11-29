@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { namesFrom, toChat, toGroupMember, toMessage, toProfile, toProfileFacts, toSeen } from "./map.js"
+import { namesFrom, toChat, toContact, toGroupMember, toMessage, toProfile, toProfileFacts, toSeen } from "./map.js"
 
 /**
  * Field names are from a real MAX response, observed 2026-09-19; every **value** here is invented.
@@ -300,6 +300,14 @@ describe("toSeen", () => {
     expect(toSeen({ seen: 1789776000, status: 1 })).toBe("online")
     expect(toSeen({})).toBeUndefined()
     expect(toSeen(undefined)).toBeUndefined()
+  })
+})
+
+describe("toContact", () => {
+  it("marks a bot by its options, and adds nothing for anyone else", () => {
+    expect(toContact({ id: 7, options: ["ONEME", "BOT"] }).isBot).toBe(true)
+    expect(toContact({ id: 7, options: ["ONEME"] })).not.toHaveProperty("isBot")
+    expect(toContact({ id: 7 })).not.toHaveProperty("isBot")
   })
 })
 

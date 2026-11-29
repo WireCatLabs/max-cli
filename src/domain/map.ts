@@ -164,13 +164,17 @@ const toQuoted = (raw: Payload, chatId: Id, lookup: NameLookup): QuotedMessage =
   }
 }
 
+/** A contact `options` marks with `BOT`; only `true` is kept, so a human's unknown flag stays unknown in the store. */
+export type MaxContact = Contact & { isBot?: true }
+
 /** `lastMessagedAt` is always `null` here: MAX puts it on the chat, and only the store has both. */
-export const toContact = (raw: Payload): Contact => ({
+export const toContact = (raw: Payload): MaxContact => ({
   id: asId(raw.id) ?? "",
   name: displayName(raw.names) ?? text(raw.name),
   username: text(raw.link),
   description: text(raw.description),
   lastMessagedAt: null,
+  ...(Array.isArray(raw.options) && raw.options.includes("BOT") ? { isBot: true as const } : {}),
 })
 
 /**

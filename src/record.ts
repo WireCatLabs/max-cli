@@ -169,4 +169,10 @@ export const maxRecord = ({ account, env }: { account: () => Id | undefined; env
   }
 }
 
-const factsOf = ({ id, name, username, description }: Contact): PersonFacts => ({ id, name, username, description })
+const factsOf = ({ id, name, username, description, isBot }: Contact & { isBot?: true }): PersonFacts => ({
+  id,
+  name,
+  username,
+  description,
+  ...(isBot ? { isBot } : {}),
+})
