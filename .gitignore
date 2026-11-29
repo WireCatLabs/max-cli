@@ -1,6 +1,7 @@
 node_modules/
 dist/
 coverage/
+.rumdl_cache/
 *.tsbuildinfo
 *.log
 
