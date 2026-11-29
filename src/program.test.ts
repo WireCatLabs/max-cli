@@ -374,7 +374,7 @@ describe("the program", () => {
     expect(max.sent).toHaveLength(sent)
   })
 
-  it("`search messages` with no chat asks MAX's server once, with opcode 68, and keeps the message hit", async () => {
+  it("`search messages` with no chat asks MAX's server once, with opcode 68, and stores the hit only on sync --query", async () => {
     const { max, environment } = acquaintedMax({
       [Opcode.MSG_SEARCH_GLOBAL]: {
         result: [
@@ -404,11 +404,12 @@ describe("the program", () => {
     const hit = { ref: "msg:max/10000001/222/116762160362699001", excerpt: "invoice due" }
     expect(JSON.parse(found.stdout)).toMatchObject({ items: [{ ...hit, found_in: "server" }] })
 
-    const kept = await runWith(
-      ["t-search-global", "search", "messages", "invoice", "--backend", "archive", "--json"],
-      environment,
-    )
-    expect(JSON.parse(kept.stdout)).toMatchObject({ items: [hit] })
+    const archive = ["t-search-global", "search", "messages", "invoice", "--backend", "archive", "--json"]
+    expect(JSON.parse((await runWith(archive, environment)).stdout).items).toEqual([])
+
+    const synced = await runWith(["t-search-global", "messages", "sync", "--query", "invoice", "--json"], environment)
+    expect(synced.code, synced.stderr).toBe(0)
+    expect(JSON.parse((await runWith(archive, environment)).stdout)).toMatchObject({ items: [hit] })
   })
 
   it("**refuses `--timeout` without a unit**, because the neighbouring setting is milliseconds", async () => {

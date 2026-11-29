@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**932 ✅ · 251 ⛔ · 0 ❌** — 387 commands, 796 options.
+**933 ✅ · 251 ⛔ · 0 ❌** — 387 commands, 797 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -219,6 +219,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `messages sync` | `--with-muted` | ⛔ | cli-core src/cli/messenger/backfill.test.ts |
 | `messages sync` | `--background` | ⛔ | starts a detached `max` that outlives the test; cli-core src/cli/messenger/backfill.test.ts drives it with spawnJob, live P6 |
 | `messages sync` | `--dry-run` | ✅ |  |
+| `messages sync` | `--query` | ✅ |  |
 | `messages transcribe` |  | ✅ |  |
 | `messages transcribe` | `--model` | ✅ |  |
 | `messages send` |  | ✅ |  |
