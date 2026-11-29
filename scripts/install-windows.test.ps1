@@ -8,7 +8,6 @@ $env:MAX_CONFIG_DIR = Join-Path $testRoot 'config'
 $env:MAX_STATE_DIR = Join-Path $testRoot 'state'
 $env:MAX_CACHE_DIR = Join-Path $testRoot 'cache'
 $env:MESSAGING_STORE = Join-Path $testRoot 'messages.db'
-$env:MAX_INSTALL_AGENT = 'all'
 $env:MAX_NO_UPDATE_CHECK = '1'
 $node = (Get-Command node | Select-Object -First 1).Source
 $powershell = (Get-Command powershell.exe | Select-Object -First 1).Source
@@ -19,9 +18,13 @@ $key.SetValue('Path', $sentinel, [Microsoft.Win32.RegistryValueKind]::ExpandStri
 $key.Dispose()
 if (Get-Command max -ErrorAction SilentlyContinue) { throw 'Expected max to be absent before install.' }
 
-# The actual packed npm lifecycle hook must persist PATH and install skills without login.
-& npm.cmd install --global --prefix $prefix --allow-scripts=@wirecat/max-cli --foreground-scripts $Tarball
+# The package has no lifecycle hook: the installer repairs PATH and the CLI installs its skill, without login.
+& npm.cmd install --global --prefix $prefix $Tarball
 if ($LASTEXITCODE -ne 0) { throw 'Packed global npm install failed.' }
+& (Join-Path $PSScriptRoot '../install/windows.ps1') -RepairOnly -Prefix $prefix -NodeDirectory $nodeDirectory -Json | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'PATH repair failed.' }
+& (Join-Path $prefix 'max.cmd') skill install --for all --json | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Skill install failed.' }
 $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment')
 $userPath = [string] $key.GetValue('Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
 $kind = $key.GetValueKind('Path')
