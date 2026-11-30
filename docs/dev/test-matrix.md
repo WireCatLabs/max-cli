@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**933 ✅ · 251 ⛔ · 0 ❌** — 387 commands, 797 options.
+**933 ✅ · 252 ⛔ · 0 ❌** — 387 commands, 798 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -683,6 +683,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `search all` | `--limit` | ✅ |  |
 | `search all` | `--page` | ✅ |  |
 | `search all` | `--exact` | ✅ |  |
+| `search all` | `--quick` | ⛔ | cli-core's search all; its search-all-quick tests drive it, and the flag only narrows the shared search |
 | `search all` | `--timezone` | ✅ |  |
 | `search all` | `--backend` | ⛔ | cli-core src/cli/messenger/messenger.test.ts covers archive (never connects), server and both for search all |
 | `search all` | `--server-time` | ⛔ | cli-core src/cli/messenger/messenger.test.ts bounds the server step; search all passes it unchanged |

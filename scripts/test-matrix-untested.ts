@@ -1,5 +1,6 @@
 import { MEDIA_ARCHIVE_UNTESTED } from "./test-matrix-media-archive.ts"
 import { PROJECTS_UNTESTED } from "./test-matrix-projects.ts"
+import { SEARCH_ALL_UNTESTED } from "./test-matrix-search-all.ts"
 import { SHARED_0563_UNTESTED } from "./test-matrix-shared-0563.ts"
 import { SHARED_0599_UNTESTED } from "./test-matrix-shared-0599.ts"
 import { SHARED_0609_UNTESTED } from "./test-matrix-shared-0609.ts"
@@ -19,6 +20,7 @@ export interface Untested {
 }
 
 export const UNTESTED: Untested[] = [
+  ...SEARCH_ALL_UNTESTED,
   ...SHARED_0624_UNTESTED,
   ...SHARED_0563_UNTESTED,
   ...SHARED_0599_UNTESTED,
@@ -380,17 +382,6 @@ export const UNTESTED: Untested[] = [
     option: "--saved",
     reason:
       "cli-core src/cli/messenger/searches.test.ts covers saved query execution and src/services/searches.test.ts validates shared query parameters",
-  },
-  {
-    command: "search all",
-    option: "--backend",
-    reason:
-      "cli-core src/cli/messenger/messenger.test.ts covers archive (never connects), server and both for search all",
-  },
-  {
-    command: "search all",
-    option: "--server-time",
-    reason: "cli-core src/cli/messenger/messenger.test.ts bounds the server step; search all passes it unchanged",
   },
   {
     command: "store reset",
