@@ -48,7 +48,7 @@ beforeAll(async () => {
     { via: "himalaya" },
   )
   await db.notes.addNote({ title: "Billing notes", text: "the invoice is paid by the 25th" })
-  await db.searchIndex.fillSearchIndex()
+  await db.searchIndex.upkeep()
 })
 afterAll(async () => {
   await db.close()

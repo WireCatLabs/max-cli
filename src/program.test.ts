@@ -724,7 +724,10 @@ describe("the program", () => {
         ["t-search", "search", "messages", "lat", "--backend", "archive", "--json"],
         environment,
       )
-      expect(JSON.parse(strict.stdout).items.map((message: { excerpt: string }) => message.excerpt)).toEqual(["later"])
+      expect(JSON.parse(strict.stdout).items.map((message: { excerpt: string }) => message.excerpt)).toEqual([
+        "later",
+        "latest",
+      ])
     })
 
     it("`search messages --newest` orders hits newest first, and `--context` brings the messages around each", async () => {
