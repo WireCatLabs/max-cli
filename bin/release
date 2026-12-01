@@ -4,6 +4,7 @@
 #   bin/release           # publishes from GitHub Actions (.github/workflows/release.yml)
 #   bin/release --local   # publishes from this machine: the keyring entry NPM_KEYRING_ACCOUNT names, else npm's login
 #   bin/release --no-install   # publishes, tags and releases, but leaves the global `max` as it is
+#   bin/release --minor   # raises the minor even when the changelog needs only a patch (WC-REL-7)
 #
 # Steps 3–7 of docs_ai/releasing.md. Run on a clean, up-to-date `main`, after the release skill and the owner's yes
 # for this version in the conversation (WC-REL-10). When npm already has that version, or a higher one, it merges the
@@ -12,12 +13,14 @@
 # version's section in the release's pull request. The npm token is never printed — not on success, not in an error.
 set -eu
 
-usage() { echo "usage: bin/release [--local] [--no-install]" >&2; exit 2; }
+usage() { echo "usage: bin/release [--local] [--no-install] [--minor]" >&2; exit 2; }
 mode=ci
 global=1
+minor=""
 for arg; do
   case "$arg" in
     --local) mode=local ;;
+    --minor) minor=--minor ;;
     --no-install) global="" ;;
     *) usage ;;
   esac
@@ -108,10 +111,11 @@ rerun_if_changed "$@"
 # Two sessions preparing the same number is normal; the second takes the next free one (2026-09-29).
 latest=$(npm view @wirecat/max-cli version --prefer-online 2>/dev/null || true)
 versions=$(npm view @wirecat/max-cli versions --json --prefer-online 2>/dev/null || true)
-next=$(node scripts/next-version.mjs "$version" "$latest" "$versions")
+# A patch, unless the changelog or the changes/ fragments hold a break, or --minor (WC-REL-7).
+next=$(node scripts/next-version.mjs "$version" "$latest" "$versions" . $minor)
 fragments=$(find changes -maxdepth 1 -type f -name '*.md' ! -name README.md 2>/dev/null | wc -l)
 if [ "$next" != "$version" ]; then
-  if published; then why="$version is already on npm"; else why="$version is not above npm's latest $latest"; fi
+  if published; then why="$version is already on npm"; else why="$version is not the next version over npm's $latest"; fi
   echo "$why — publishing $next instead"
   # A version npm already has keeps its section; «Не выпущено» becomes the new version. Otherwise the
   # prepared section that another session's release took moves to the next number.
