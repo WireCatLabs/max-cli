@@ -312,9 +312,13 @@ describe("max commands", () => {
   })
 
   it("shows a person a flat table instead of the tree", async () => {
-    const { code, stdout } = await commands(["commands"], true)
-    expect(code).toBe(0)
-    expect(stdout.join("\n")).toContain("max messages send <chat> [text] [options]")
-    expect(stdout.join("\n")).not.toContain('"commands"')
+    const index = await commands(["commands"], true)
+    expect(index.code).toBe(0)
+    expect(index.stdout.join("\n")).toContain("One group's commands: max commands <group as listed>")
+    expect(index.stdout.join("\n")).not.toContain('"commands"')
+    const group = await commands(["commands", "messages"], true)
+    expect(group.code).toBe(0)
+    expect(group.stdout.join("\n")).toContain("max messages send <chat> [text] [options]")
+    expect(group.stdout.join("\n")).not.toContain('"commands"')
   })
 })

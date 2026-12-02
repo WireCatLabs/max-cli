@@ -194,7 +194,7 @@ max account devices list [query]
 |---|---|---|
 | `query` | необязательный | field:value terms; this list filters by none yet. |
 
-**Returns:** account session — current, client, device, location, last_active_at, created_at; every field: max commands info account devices list
+**Returns:** account session — current, client, device, location, last_active_at, last_active_at_local, created_at, created_at_local; every field: max commands info account devices list
 
 **Example:** `max personal account devices list`
 
@@ -294,7 +294,7 @@ max calls list [query] [options]
 |---|---|
 | `--limit <n>` | how many to show. |
 
-**Returns:** call record — id, chat_id, caller_id, direction, outcome, kind, at, duration_seconds; every field: max commands info calls list
+**Returns:** call record — id, chat_id, caller_id, direction, outcome, kind, at, duration_seconds, and 1 more; every field: max commands info calls list
 
 **Example:** `max personal calls list`
 
@@ -344,7 +344,7 @@ max chats list [query] [options]
 | `--page <n>` | which page, starting at 1. |
 | `--all` | every row, no paging. |
 
-**Returns:** chat — ref, id, title, kind, unread_count, last_message_at, participants_count, provider, and 14 more; every field: max commands info chats list
+**Returns:** chat — ref, id, title, kind, unread_count, last_message_at, participants_count, provider, and 16 more; every field: max commands info chats list
 
 **Next usually:** `max chats show <chat>`, `max chats events <chat> [query]`, `max chats media <chat>`
 
@@ -362,7 +362,7 @@ max chats show <chat>
 |---|---|---|
 | `chat` | обязательный | a chat: its id, or part of its title. |
 
-**Returns:** chat — ref, id, title, kind, unread_count, last_message_at, participants_count, provider, and 14 more; every field: max commands info chats show
+**Returns:** chat — ref, id, title, kind, unread_count, last_message_at, participants_count, provider, and 16 more; every field: max commands info chats show
 
 **Next usually:** `max chats events <chat> [query]`, `max chats media <chat>`, `max chats documents list <chat> [query]`
 
@@ -390,7 +390,7 @@ max chats documents list <chat> [query] [options]
 | `--limit <n>` | how many to show. |
 | `--page <n>` | which page, starting at 1. |
 
-**Returns:** document link — ref, url, document_id, title, in_store, sent_at, sender; every field: max commands info chats documents list
+**Returns:** document link — ref, url, document_id, title, in_store, sent_at, sender, sent_at_local; every field: max commands info chats documents list
 
 **Example:** `max personal chats documents list CHAT_ID --limit 20`
 
@@ -407,7 +407,7 @@ max chats events <chat> [query]
 | `chat` | обязательный | a chat: its id, or part of its title. |
 | `query` | необязательный | field:value terms that narrow the list — the fields are below. |
 
-**Returns:** chat event — chat_id, time, type, people, message_id, by, title, before; every field: max commands info chats events
+**Returns:** chat event — chat_id, time, type, people, time_local, message_id, by, title, and 1 more; every field: max commands info chats events
 
 **Example:** `max personal chats events "Book club"`
 
@@ -463,7 +463,7 @@ max chats mark-read <chat> [options]
 |---|---|
 | `--until-id <id>` | only up to this message id; the newest by default. |
 
-**Returns:** chat read — operation_id, chat_id, until, thread_id; every field: max commands info chats mark-read
+**Returns:** chat read — operation_id, chat_id, until, until_local, thread_id; every field: max commands info chats mark-read
 
 **Example:** `max personal chats mark-read Team`
 
@@ -531,7 +531,7 @@ max chats members list <chat> [query] [options]
 | `--page <n>` | which page, starting at 1. |
 | `--all` | every row, no paging. |
 
-**Returns:** member — id, name, username, role, last_seen_at, registered_at, joined_at, invited_by, and 7 more; every field: max commands info chats members list
+**Returns:** member — id, name, username, role, last_seen_at, last_seen_at_local, registered_at, registered_at_local, and 10 more; every field: max commands info chats members list
 
 **Next usually:** `max contacts show <person>`, `max contacts notes list <person> [query]`, `max contacts notes show <person> <id>`
 
@@ -555,7 +555,7 @@ max chats members check <chat> [query] [options]
 | `--max-pages <pages>` | at most this many pages of 200 members, a pause between them (default: 10). |
 | `--deep <n>` | also check the top n in full — profile, photos and everything they wrote — one person a second; the public ban lists cover Telegram only, so nothing is sent. |
 
-**Returns:** member — id, name, username, role, last_seen_at, registered_at, joined_at, invited_by, and 7 more; every field: max commands info chats members check
+**Returns:** member — id, name, username, role, last_seen_at, last_seen_at_local, registered_at, registered_at_local, and 10 more; every field: max commands info chats members check
 
 **Next usually:** `max contacts show <person>`, `max contacts notes list <person> [query]`, `max contacts notes show <person> <id>`
 
@@ -574,7 +574,7 @@ max chats members history <chat> [query]
 | `chat` | обязательный | a chat: its id, or part of its title. |
 | `query` | необязательный | field:value terms that narrow the list — the fields are below. |
 
-**Returns:** chat event — chat_id, time, type, people, message_id, by, title, before; every field: max commands info chats members history
+**Returns:** chat event — chat_id, time, type, people, time_local, message_id, by, title, and 1 more; every field: max commands info chats members history
 
 **Example:** `max personal chats members history "Book club"`
 
@@ -659,7 +659,7 @@ max chats tracking list [query]
 |---|---|---|
 | `query` | необязательный | field:value terms that narrow the list — the fields are below. |
 
-**Returns:** tracked chat — chat_id, title, tracked_at, last_count; every field: max commands info chats tracking list
+**Returns:** tracked chat — chat_id, title, tracked_at, last_count, tracked_at_local; every field: max commands info chats tracking list
 
 **Example:** `max personal chats tracking list`
 
@@ -675,7 +675,7 @@ max chats tracking show <chat>
 |---|---|---|
 | `chat` | обязательный | a chat: its id, or part of its title. |
 
-**Returns:** tracked chat history — chat_id, tracked_at, counts; every field: max commands info chats tracking show
+**Returns:** tracked chat history — chat_id, tracked_at, counts, tracked_at_local; every field: max commands info chats tracking show
 
 **Example:** `max personal chats tracking show "Book club"`
 
@@ -850,7 +850,7 @@ max chats requests list <chat> [query] [options]
 | `--limit <n>` | how many to show. |
 | `--page <n>` | which page, starting at 1. |
 
-**Returns:** join request — person_id, name, username, requested_at, about; every field: max commands info chats requests list
+**Returns:** join request — person_id, name, username, requested_at, requested_at_local, about; every field: max commands info chats requests list
 
 **Example:** `max personal chats requests list "Book club"`
 
@@ -1144,7 +1144,7 @@ max chats mute <chat> [options]
 |---|---|
 | `--until <time>` | only until then: 2026-09-25T09:00 (local time), or 30m, 2h, 7d from now. |
 
-**Returns:** chat muting — operation_id, chat_id, muted_until; every field: max commands info chats mute
+**Returns:** chat muting — operation_id, chat_id, muted_until, muted_until_local; every field: max commands info chats mute
 
 **Example:** `max personal chats mute "Book club"`, `max personal chats mute "Book club" --until 2h`
 
@@ -1162,7 +1162,7 @@ max chats unmute <chat>
 |---|---|---|
 | `chat` | обязательный | a chat: its id, or part of its title. |
 
-**Returns:** chat muting — operation_id, chat_id, muted_until; every field: max commands info chats unmute
+**Returns:** chat muting — operation_id, chat_id, muted_until, muted_until_local; every field: max commands info chats unmute
 
 **Example:** `max personal chats unmute "Book club"`
 
@@ -1273,7 +1273,7 @@ max contacts list [query] [options]
 | `--all` | every row, no paging. |
 | `--order <recent\|name>` | newest conversation first, or alphabetical. По умолчанию: `recent`. |
 
-**Returns:** contact — ref, id, name, username, description, last_messaged_at, alias, display_name, and 15 more; every field: max commands info contacts list
+**Returns:** contact — ref, id, name, username, description, last_messaged_at, alias, display_name, and 16 more; every field: max commands info contacts list
 
 **Next usually:** `max contacts show <person>`, `max contacts context <person>`, `max contacts prepare <person>`
 
@@ -1296,7 +1296,7 @@ max contacts show <person> [options]
 | `--with-notes` | include your private notes, subject to contacts.notes.list permission. |
 | `--hide-phone` | leave the phone number out. |
 
-**Returns:** contact — ref, id, name, username, description, last_messaged_at, alias, display_name, and 15 more; every field: max commands info contacts show
+**Returns:** contact — ref, id, name, username, description, last_messaged_at, alias, display_name, and 16 more; every field: max commands info contacts show
 
 **Next usually:** `max contacts context <person>`, `max contacts prepare <person>`, `max contacts events <person> [query]`
 
@@ -1360,7 +1360,7 @@ max contacts notes list <person> [query]
 | `person` | обязательный | the person's id, reference or known name. |
 | `query` | необязательный | field:value terms; this list filters by none yet. |
 
-**Returns:** contact note — id, contact, text, revision, created_at, updated_at; every field: max commands info contacts notes list
+**Returns:** contact note — id, contact, text, revision, created_at, updated_at, created_at_local, updated_at_local; every field: max commands info contacts notes list
 
 **Example:** `max personal contacts notes list "Alex Example"`
 
@@ -1377,7 +1377,7 @@ max contacts notes show <person> <id>
 | `person` | обязательный | the person's id, reference or known name. |
 | `id` | обязательный | the note id from contacts notes list. |
 
-**Returns:** contact note — id, contact, text, revision, created_at, updated_at; every field: max commands info contacts notes show
+**Returns:** contact note — id, contact, text, revision, created_at, updated_at, created_at_local, updated_at_local; every field: max commands info contacts notes show
 
 **Example:** `max personal contacts notes show "Alex Example" 1`
 
@@ -1399,7 +1399,7 @@ max contacts notes add <person> [options]
 |---|---|
 | `--text-file <path>` | read note text from a file; omitted or - reads stdin. |
 
-**Returns:** contact note — id, contact, text, revision, created_at, updated_at; every field: max commands info contacts notes add
+**Returns:** contact note — id, contact, text, revision, created_at, updated_at, created_at_local, updated_at_local; every field: max commands info contacts notes add
 
 **Example:** `max personal contacts notes add "Alex Example" --text-file ./note.txt`
 
@@ -1423,7 +1423,7 @@ max contacts notes edit <person> <id> [options]
 | `--text-file <path>` | read note text from a file; omitted or - reads stdin. |
 | `--revision <n>` | the revision you read before editing. |
 
-**Returns:** contact note — id, contact, text, revision, created_at, updated_at; every field: max commands info contacts notes edit
+**Returns:** contact note — id, contact, text, revision, created_at, updated_at, created_at_local, updated_at_local; every field: max commands info contacts notes edit
 
 **Example:** `max personal contacts notes edit "Alex Example" 1 --revision 1 --text-file ./note.txt`
 
@@ -1648,7 +1648,7 @@ max contacts events <person> [query] [options]
 | `--limit <n>` | at most this many; 50 if not given. |
 | `--cursor <cursor>` | go on from where the last page stopped; page.next gives it, with the same filters. |
 
-**Returns:** contact activity — at, subject, subject_id, role, scope, provider, account, chat_id, and 2 more; every field: max commands info contacts events
+**Returns:** contact activity — at, subject, subject_id, role, scope, provider, account, chat_id, and 3 more; every field: max commands info contacts events
 
 **Example:** `max personal contacts events "Alex Example" --limit 10`
 
@@ -1668,7 +1668,7 @@ max contacts check <person> [options]
 |---|---|
 | `--no-registries` | do not ask the public ban lists; nothing about them leaves this machine. |
 
-**Returns:** contact check — person, score, reasons, registries, unknown, checked_at; every field: max commands info contacts check
+**Returns:** contact check — person, score, reasons, registries, unknown, checked_at, checked_at_local; every field: max commands info contacts check
 
 **Example:** `max personal contacts check "Alex Example"`
 
@@ -1741,7 +1741,7 @@ max messages list <chat> [query] [options]
 | `--transcribe` | turn voice messages not heard yet into text — by the messenger where it can, else by a model on this machine; can take minutes. |
 | `--model <model>` | which downloaded speech model hears them, with --transcribe; `models list` shows them. |
 
-**Returns:** message — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 31 more; every field: max commands info messages list
+**Returns:** message — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 34 more; every field: max commands info messages list
 
 **Next usually:** `max messages links <chat> <message>`, `max messages transcribe <chat> <message>`, `max stats messages evidence <message>`
 
@@ -1760,7 +1760,7 @@ max messages show <chat> [message]
 | `chat` | обязательный | a chat: its id, or part of its title; or a msg: locator, with no message id after it. |
 | `message` | необязательный | the message id. |
 
-**Returns:** message — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 31 more; every field: max commands info messages show
+**Returns:** message — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 34 more; every field: max commands info messages show
 
 **Next usually:** `max messages links <chat> <message>`, `max messages transcribe <chat> <message>`, `max stats messages evidence <message>`
 
@@ -1789,7 +1789,7 @@ max messages context <chat> [message] [options]
 | `--before-n <n>` | how many before it. По умолчанию: `5`. |
 | `--after-n <n>` | how many after it. По умолчанию: `5`. |
 
-**Returns:** message context — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 42 more; every field: max commands info messages context
+**Returns:** message context — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 46 more; every field: max commands info messages context
 
 **Example:** `max personal messages context "Book club" 101 --before-n 3 --after-n 3`
 
@@ -1966,7 +1966,7 @@ max messages send <chat> [text] [options]
 | `--at-time <time>` | let the messenger send it later, even with this machine off: 2026-09-25T09:00 (local time), or 30m, 2h, 1d from now. |
 | `--sticker <id>` | send this sticker, alone; `stickers list` finds its id. |
 
-**Returns:** message write — operation_id, message, messages, scheduled_for; every field: max commands info messages send
+**Returns:** message write — operation_id, message, messages, scheduled_for, scheduled_for_local; every field: max commands info messages send
 
 **Example:** `max personal messages send "Book club" "The meeting starts at 10."`
 
@@ -2018,7 +2018,7 @@ max messages scheduled edit <chat> <scheduled-id> [text] [options]
 | `--at-time <time>` | send it at this time instead: 2026-09-25T09:00 (local time), or 30m, 2h, 1d from now. |
 | `--md` | read this messenger's Markdown; see its formatting guide for supported syntax. |
 
-**Returns:** message write — operation_id, message, messages, scheduled_for; every field: max commands info messages scheduled edit
+**Returns:** message write — operation_id, message, messages, scheduled_for, scheduled_for_local; every field: max commands info messages scheduled edit
 
 **Example:** `max personal messages scheduled edit "Book club" 3 "The meeting starts at 11."`, `max personal messages scheduled edit "Book club" 3 --at-time 2026-12-01T09:00`
 
@@ -2061,7 +2061,7 @@ max messages edit <chat> <message> [text] [options]
 |---|---|
 | `--md` | read this messenger's Markdown; see its formatting guide for supported syntax. |
 
-**Returns:** message write — operation_id, message, messages, scheduled_for; every field: max commands info messages edit
+**Returns:** message write — operation_id, message, messages, scheduled_for, scheduled_for_local; every field: max commands info messages edit
 
 **Example:** `max personal messages edit "Book club" 101 "The meeting starts at 11."`
 
@@ -2111,7 +2111,7 @@ max messages forward <chat> <message> [options]
 | `--send-as <id>` | post as one of the identities `chats send-as` lists for the --to chat; required where the chat posts as someone else by default. |
 | `--operation-id <id>` | repeat a forward whose outcome was unknown, without risking a second copy. |
 
-**Returns:** message write — operation_id, message, messages, scheduled_for; every field: max commands info messages forward
+**Returns:** message write — operation_id, message, messages, scheduled_for, scheduled_for_local; every field: max commands info messages forward
 
 **Example:** `max personal messages forward "Book club" 101 --to "Project room"`
 
@@ -2191,7 +2191,7 @@ max store status [chat]
 |---|---|---|
 | `chat` | необязательный | a chat: its id, or part of its title. |
 
-**Returns:** store chat status — chat_id, title, kind, messages, oldest_at, newest_at, last_stored_at, held; every field: max commands info store status
+**Returns:** store chat status — chat_id, title, kind, messages, oldest_at, newest_at, last_stored_at, held, and 3 more; every field: max commands info store status
 
 **Example:** `max personal store status "Book club"`
 
@@ -2207,7 +2207,7 @@ over this account's searchable chats of every kind, channels included: fetched (
 max store chats status
 ```
 
-**Returns:** chat coverage — chats, fetched, partial, never, oldest_message_at; every field: max commands info store chats status
+**Returns:** chat coverage — chats, fetched, partial, never, oldest_message_at, oldest_message_at_local; every field: max commands info store chats status
 
 **Example:** `max personal store chats status`
 
@@ -2286,7 +2286,7 @@ max store jobs list [query] [options]
 | `--page <n>` | which page, starting at 1. |
 | `--all` | every row, no paging. |
 
-**Returns:** job — id, chat, state, pid, started_at, fetched, finished_at, message_limit, and 5 more; every field: max commands info store jobs list
+**Returns:** job — id, chat, state, pid, started_at, fetched, started_at_local, finished_at, and 7 more; every field: max commands info store jobs list
 
 **Example:** `max personal store jobs list`
 
@@ -2302,7 +2302,7 @@ max store jobs show [job]
 |---|---|---|
 | `job` | необязательный | the job id `messages sync --background` printed. |
 
-**Returns:** store job details — chat, state, pid, started_at, fetched, job, profile, progress, and 11 more; every field: max commands info store jobs show
+**Returns:** store job details — chat, state, pid, started_at, fetched, job, profile, progress, and 13 more; every field: max commands info store jobs show
 
 **Example:** `max personal store jobs show`
 
@@ -2384,7 +2384,7 @@ max store export [chat] [options]
 | `--all` | with --output-dir: every stored chat of this account. |
 | `--encrypt` | compress and encrypt with a password, typed at a hidden prompt or piped on stdin; it is never kept — lose it and the file cannot be opened. |
 
-**Returns:** store export — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 36 more; every field: max commands info store export
+**Returns:** store export — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 39 more; every field: max commands info store export
 
 **Example:** `max personal store export "Book club" --output ./messages.jsonl`
 
@@ -2518,7 +2518,7 @@ max store restore <file>
 |---|---|---|
 | `file` | обязательный | a file `store backup` wrote, or a rollback copy; one written with --encrypt asks for its password. |
 
-**Returns:** store restore — path, restored_from, kept_at, schema, rolled_back, was, tables, rebuilt, and 1 more; every field: max commands info store restore
+**Returns:** store restore — path, restored_from, kept_at, schema, kept_at_local, rolled_back, was, tables, and 2 more; every field: max commands info store restore
 
 **Example:** `max personal store restore ./backup.db`
 
@@ -2704,7 +2704,7 @@ max stats messages counters show [query] [options]
 | `--limit <n>` | messages, 1–100; the configured limit if not given. |
 | `--max-age <duration>` | maximum fresh observation age; 24h by default. |
 
-**Returns:** counters — cutoff, max_age_ms, selection, rows; every field: max commands info stats messages counters show
+**Returns:** counters — cutoff, max_age_ms, selection, rows, cutoff_local; every field: max commands info stats messages counters show
 
 **Example:** `max personal stats messages counters show --chat "Book club" --limit 10`
 
@@ -2759,7 +2759,7 @@ max stats messages unanswered [query] [options]
 | `--limit <n>` | report rows, 1–100; the configured limit if not given. |
 | `--answerer <person>` | stored name, alias, @username, ID or person:provider/account/id; ambiguous names require a choice; repeat for more. |
 
-**Returns:** admin report — report, cutoff, total, summary, quality, rows; every field: max commands info stats messages unanswered
+**Returns:** admin report — report, cutoff, total, summary, quality, rows, cutoff_local; every field: max commands info stats messages unanswered
 
 **Example:** `max personal stats messages unanswered chat:"Project room"`
 
@@ -2782,7 +2782,7 @@ max stats messages discussion [query] [options]
 | `--timezone <zone>` | the IANA timezone for calendar date boundaries. |
 | `--limit <n>` | report rows, 1–100; the configured limit if not given. |
 
-**Returns:** admin report — report, cutoff, total, summary, quality, rows; every field: max commands info stats messages discussion
+**Returns:** admin report — report, cutoff, total, summary, quality, rows, cutoff_local; every field: max commands info stats messages discussion
 
 **Example:** `max personal stats messages discussion chat:"Book club"`
 
@@ -2826,7 +2826,7 @@ max stats messages waiting [query] [options]
 | `--timezone <zone>` | the IANA timezone for date: bounds. |
 | `--source <accounts>` | every account of this messenger held in the store; personal, bots or all. |
 
-**Returns:** waiting chats — chats, messages, oldest_at, by_kind; every field: max commands info stats messages waiting
+**Returns:** waiting chats — chats, messages, oldest_at, by_kind, oldest_at_local; every field: max commands info stats messages waiting
 
 **Example:** `max personal stats messages waiting kind:private`
 
@@ -2879,7 +2879,7 @@ max stats messages evidence <message> [options]
 | `--limit <n>` | evidence rows, 1–100; the configured limit if not given. |
 | `--cursor <cursor>` | continue the same component and stored-evidence fingerprint. |
 
-**Returns:** evidence — message, contribution, related, counters, person_ref, joined_at, cohort, checkpoints, and 2 more; every field: max commands info stats messages evidence
+**Returns:** evidence — message, contribution, related, counters, person_ref, joined_at, cohort, checkpoints, and 3 more; every field: max commands info stats messages evidence
 
 **Example:** `max personal stats messages evidence "$message" --selection "$selection" --component reactions`
 
@@ -2907,7 +2907,7 @@ max stats contacts responses [query] [options]
 | `--limit <n>` | report rows, 1–100; the configured limit if not given. |
 | `--answerer <person>` | stored name, alias, @username, ID or person:provider/account/id; ambiguous names require a choice; repeat for more. |
 
-**Returns:** admin report — report, cutoff, total, summary, quality, rows; every field: max commands info stats contacts responses
+**Returns:** admin report — report, cutoff, total, summary, quality, rows, cutoff_local; every field: max commands info stats contacts responses
 
 **Example:** `max personal stats contacts responses chat:"Project room"`
 
@@ -2960,7 +2960,7 @@ max stats contacts evidence <person> [options]
 | `--limit <n>` | evidence rows, 1–100; the configured limit if not given. |
 | `--cursor <cursor>` | continue the same component and stored-evidence fingerprint. |
 
-**Returns:** evidence — message, contribution, related, counters, person_ref, joined_at, cohort, checkpoints, and 2 more; every field: max commands info stats contacts evidence
+**Returns:** evidence — message, contribution, related, counters, person_ref, joined_at, cohort, checkpoints, and 3 more; every field: max commands info stats contacts evidence
 
 **Example:** `max personal stats contacts evidence 101 --selection "$selection" --component messages`
 
@@ -2986,7 +2986,7 @@ max stats chats show <chat> [options]
 | `--by <group>` | also one row per calendar day or week (weeks start on Monday). |
 | `--timezone <zone>` | the IANA timezone for calendar days. |
 
-**Returns:** chat stats — chat, since, until, complete, completeness, messages, senders, replies, and 10 more; every field: max commands info stats chats show
+**Returns:** chat stats — chat, since, until, complete, completeness, messages, senders, replies, and 12 more; every field: max commands info stats chats show
 
 **Example:** `max personal stats chats show "Book club"`
 
@@ -3012,7 +3012,7 @@ max stats chats newcomers <chat> [options]
 | `--limit <n>` | report rows, 1–100; the configured limit if not given. |
 | `--answerer <person>` | stored name, alias, @username, ID or person:provider/account/id; ambiguous names require a choice; repeat for more. |
 
-**Returns:** admin report — report, cutoff, total, summary, quality, rows; every field: max commands info stats chats newcomers
+**Returns:** admin report — report, cutoff, total, summary, quality, rows, cutoff_local; every field: max commands info stats chats newcomers
 
 **Example:** `max personal stats chats newcomers "Book club"`
 
@@ -3038,7 +3038,7 @@ max stats chats retention <chat> [options]
 | `--timezone <zone>` | IANA timezone for joining cohorts. |
 | `--limit <n>` | cohorts and member evidence, 1–100. |
 
-**Returns:** retention — chat_ref, cutoff, since, until, checkpoints_ms, within_ms, by, timezone, and 5 more; every field: max commands info stats chats retention
+**Returns:** retention — chat_ref, cutoff, since, until, checkpoints_ms, within_ms, by, timezone, and 8 more; every field: max commands info stats chats retention
 
 **Example:** `max personal stats chats retention "Book club"`
 
@@ -3064,7 +3064,7 @@ max stats tasks show [query] [options]
 | `--type <type>` | only this type: question, request, mention or promise. |
 | `--timezone <zone>` | the IANA timezone for calendar days in the period, such as created>=today. |
 
-**Returns:** task — ref, id, title, kind, state, created_at, key, description, and 26 more; every field: max commands info stats tasks show
+**Returns:** task — ref, id, title, kind, state, created_at, key, description, and 31 more; every field: max commands info stats tasks show
 
 **Next usually:** `max tasks show <task>`, `max tasks related <task>`, `max tasks update <task>`
 
@@ -3116,7 +3116,7 @@ max tasks list [query] [options]
 |---|---|
 | `--limit <n>` | how many. |
 
-**Returns:** task — ref, id, title, kind, state, created_at, key, description, and 26 more; every field: max commands info tasks list
+**Returns:** task — ref, id, title, kind, state, created_at, key, description, and 31 more; every field: max commands info tasks list
 
 **Next usually:** `max tasks show <task>`, `max tasks related <task>`, `max tasks update <task>`
 
@@ -3149,7 +3149,7 @@ max tasks add <message> [options]
 | `--remind-time <time>` | when to look at it again: an ISO 8601 time, a date (its start), today, or 2h, 3d from now; none clears it. |
 | `--assignee <person...>` | who does it: sender (whoever sent the task's message) or person:<id>; none clears it. Leave it out when unsure: a task with no assignee is better than none. |
 
-**Returns:** task created — id, source, source_kind, account, group, kind, state, origin, and 16 more; every field: max commands info tasks add
+**Returns:** task created — id, source, source_kind, account, group, kind, state, origin, and 20 more; every field: max commands info tasks add
 
 **Example:** `max personal tasks add note:101 --type promise --category documents --title "Review draft"`
 
@@ -3178,7 +3178,7 @@ max tasks update <task> [options]
 | `--remind-time <time>` | when to look at it again: an ISO 8601 time, a date (its start), today, or 2h, 3d from now; none clears it. |
 | `--assignee <person...>` | who does it: sender (whoever sent the task's message) or person:<id>; none clears it. Leave it out when unsure: a task with no assignee is better than none. |
 
-**Returns:** task card — id, ref, key, project, project_key, project_name, created_by, title, and 26 more; every field: max commands info tasks update
+**Returns:** task card — id, ref, key, project, project_key, project_name, created_by, title, and 32 more; every field: max commands info tasks update
 
 **Example:** `max personal tasks update DOC-12 --title "Review draft"`
 
@@ -3202,7 +3202,7 @@ max tasks link <task> [targets] [options]
 | `--chat <chat>` | a chat it concerns, repeatable; a chat: its id, or part of its title. |
 | `--kind <kind>` | related-to (default), evidence — it shows the task is real — or created-from; for task:<id>, related-to, blocked-by, follow-up-of, duplicate-of or discovered-from. |
 
-**Returns:** task links — id, ref, key, project, project_key, project_name, created_by, title, and 28 more; every field: max commands info tasks link
+**Returns:** task links — id, ref, key, project, project_key, project_name, created_by, title, and 34 more; every field: max commands info tasks link
 
 **Example:** `max personal tasks link DOC-12 https://example.com/draft`
 
@@ -3218,7 +3218,7 @@ max tasks show <task>
 |---|---|---|
 | `task` | обязательный | the task's id or key, as tasks list shows it. |
 
-**Returns:** task card — id, ref, key, project, project_key, project_name, created_by, title, and 26 more; every field: max commands info tasks show
+**Returns:** task card — id, ref, key, project, project_key, project_name, created_by, title, and 32 more; every field: max commands info tasks show
 
 **Example:** `max personal tasks show DOC-12`
 
@@ -3238,7 +3238,7 @@ max tasks related <task> [options]
 |---|---|
 | `--limit <n>` | how many, at most 40 (default 10). |
 
-**Returns:** task similar — ref, key, title, status, created_at, found_by, score, band, and 3 more; every field: max commands info tasks related
+**Returns:** task similar — ref, key, title, status, created_at, found_by, score, band, and 4 more; every field: max commands info tasks related
 
 **Example:** `max personal tasks related PR-12`
 
@@ -3262,7 +3262,7 @@ max tasks duplicates list [query] [options]
 |---|---|
 | `--limit <n>` | how many. |
 
-**Returns:** task pair — task, source, other, score, band, levels, reasons, decision, and 2 more; every field: max commands info tasks duplicates list
+**Returns:** task pair — task, source, other, score, band, levels, reasons, decision, and 4 more; every field: max commands info tasks duplicates list
 
 **Example:** `max personal tasks duplicates list --limit 10`, `max personal tasks duplicates list decision:unsure`
 
@@ -3281,7 +3281,7 @@ max tasks duplicates reject <task> <other-task>
 | `task` | обязательный | the task listed as the duplicate, by its id or key. |
 | `other-task` | обязательный | the task it was paired with. |
 
-**Returns:** task pair — task, source, other, score, band, levels, reasons, decision, and 2 more; every field: max commands info tasks duplicates reject
+**Returns:** task pair — task, source, other, score, band, levels, reasons, decision, and 4 more; every field: max commands info tasks duplicates reject
 
 **Example:** `max personal tasks duplicates reject PR-14 PR-12`
 
@@ -3300,7 +3300,7 @@ max tasks duplicates defer <task> <other-task>
 | `task` | обязательный | the task listed as the duplicate, by its id or key. |
 | `other-task` | обязательный | the task it was paired with. |
 
-**Returns:** task pair — task, source, other, score, band, levels, reasons, decision, and 2 more; every field: max commands info tasks duplicates defer
+**Returns:** task pair — task, source, other, score, band, levels, reasons, decision, and 4 more; every field: max commands info tasks duplicates defer
 
 **Example:** `max personal tasks duplicates defer PR-14 PR-12`
 
@@ -3364,7 +3364,7 @@ max tasks agenda [query] [options]
 | `--within <duration>` | leave out chats silent longer than this: they ended (default 30d). |
 | `--holder <name>` | who you are for claims: a session id or a chat id; default WIRECAT_HOLDER, else Claude Code's session, else the agent's name. |
 
-**Returns:** agenda — at, account, stored_at, stale, tasks, owed, waiting, unsynced, and 2 more; every field: max commands info tasks agenda
+**Returns:** agenda — at, account, stored_at, stale, tasks, owed, waiting, unsynced, and 4 more; every field: max commands info tasks agenda
 
 **Example:** `max personal tasks agenda`
 
@@ -3415,7 +3415,7 @@ max tasks status [options]
 |---|---|
 | `--limit <n>` | how many chats. |
 
-**Returns:** task analysis — chat, title, kind, newest_at, mark, waiting, late, untrusted; every field: max commands info tasks status
+**Returns:** task analysis — chat, title, kind, newest_at, mark, waiting, late, newest_at_local, and 1 more; every field: max commands info tasks status
 
 **Example:** `max personal tasks status`
 
@@ -3436,7 +3436,7 @@ max tasks review <chat> [options]
 | `--limit <n>` | how many messages (default 100, 1000 with --since-time; at most 1000). |
 | `--since-time <time>` | read again from this ISO 8601 time, or 30d ago, whatever the point says; what the point already passed only updates and closes tasks, unless tasks add is given --open-new. |
 
-**Returns:** task review — chat, from, mark, late, has_more, through, messages, open_tasks, and 1 more; every field: max commands info tasks review
+**Returns:** task review — chat, from, mark, late, has_more, through, messages, open_tasks, and 2 more; every field: max commands info tasks review
 
 **Example:** `max personal tasks review <chat>`, `max personal tasks review <chat> --since-time 30d`
 
@@ -3459,7 +3459,7 @@ max tasks acknowledge <chat> <message> [options]
 |---|---|
 | `--since-time <time>` | where the read started, when tasks review was given --since-time. |
 
-**Returns:** task analysis mark — chat, from, through, through_id, by, checked_at, checked_through, at, and 1 more; every field: max commands info tasks acknowledge
+**Returns:** task analysis mark — chat, from, through, through_id, by, checked_at, checked_through, at, and 6 more; every field: max commands info tasks acknowledge
 
 **Example:** `max personal tasks acknowledge <chat> <message>`
 
@@ -3482,7 +3482,7 @@ max tasks claim <task> [options]
 | `--lease <duration>` | how long the claim lasts: 30m, 2h (default 30m); claiming again extends it. |
 | `--holder <name>` | who you are for claims: a session id or a chat id; default WIRECAT_HOLDER, else Claude Code's session, else the agent's name. |
 
-**Returns:** task card — id, ref, key, project, project_key, project_name, created_by, title, and 26 more; every field: max commands info tasks claim
+**Returns:** task card — id, ref, key, project, project_key, project_name, created_by, title, and 32 more; every field: max commands info tasks claim
 
 **Example:** `max personal tasks claim PR-12 --lease 2h`
 
@@ -3504,7 +3504,7 @@ max tasks release <task> [options]
 |---|---|
 | `--holder <name>` | who you are for claims: a session id or a chat id; default WIRECAT_HOLDER, else Claude Code's session, else the agent's name. |
 
-**Returns:** task card — id, ref, key, project, project_key, project_name, created_by, title, and 26 more; every field: max commands info tasks release
+**Returns:** task card — id, ref, key, project, project_key, project_name, created_by, title, and 32 more; every field: max commands info tasks release
 
 **Example:** `max personal tasks release PR-12`
 
@@ -3529,7 +3529,7 @@ max tasks close <task> [options]
 | `--certainty <n>` | an agent's: how sure it is, 0 to 1, that the task needs nothing more. |
 | `--as-owner` | close it as yours although an agent's terminal runs the tool (AI_AGENT or CLAUDECODE set). |
 
-**Returns:** task closed — id, source, source_kind, account, group, kind, state, origin, and 13 more; every field: max commands info tasks close
+**Returns:** task closed — id, source, source_kind, account, group, kind, state, origin, and 17 more; every field: max commands info tasks close
 
 **Example:** `max personal tasks close Q-15 --as done --certainty 0.9 --reason answered-in-chat`, `max personal tasks close Q-15`
 
@@ -3551,7 +3551,7 @@ max tasks reject <task> [options]
 |---|---|
 | `--as-owner` | refuse it as yours although an agent's terminal runs the tool (AI_AGENT or CLAUDECODE set). |
 
-**Returns:** task card — id, ref, key, project, project_key, project_name, created_by, title, and 26 more; every field: max commands info tasks reject
+**Returns:** task card — id, ref, key, project, project_key, project_name, created_by, title, and 32 more; every field: max commands info tasks reject
 
 **Example:** `max personal tasks reject Q-15`
 
@@ -3637,7 +3637,7 @@ max conversations list <chat> [query] [options]
 |---|---|
 | `--limit <n>` | how many. |
 
-**Returns:** conversation — id, chat, first_message, started_at, ended_at, messages_count, senders_count, built_at, and 1 more; every field: max commands info conversations list
+**Returns:** conversation — id, chat, first_message, started_at, ended_at, messages_count, senders_count, built_at, and 4 more; every field: max commands info conversations list
 
 **Example:** `max personal conversations list "Book club"`
 
@@ -3654,7 +3654,7 @@ max conversations show <conversation> [message]
 | `conversation` | обязательный | a conversation id from `conversations list`; or a chat: its id, or part of its title, with a message. |
 | `message` | необязательный | a message id in that chat: show the conversation it is in. |
 
-**Returns:** conversation details — id, chat, first_message, started_at, ended_at, messages_count, senders_count, built_at, and 40 more; every field: max commands info conversations show
+**Returns:** conversation details — id, chat, first_message, started_at, ended_at, messages_count, senders_count, built_at, and 46 more; every field: max commands info conversations show
 
 **Example:** `max personal conversations show "Book club" 101`
 
@@ -3767,7 +3767,7 @@ max conversations links rebuild [options]
 | `--max-tokens <n>` | analysis input/output reservation cap per run; default 100000. |
 | `--max-chats <n>` | at most this many chats in one run; 20 if not given. |
 
-**Returns:** conversation build — chat, messages, links, conversations, built_at, rules_version, model, model_available, and 10 more; every field: max commands info conversations links rebuild
+**Returns:** conversation build — chat, messages, links, conversations, built_at, rules_version, built_at_local, model, and 11 more; every field: max commands info conversations links rebuild
 
 **Example:** `max personal conversations links rebuild --chat "Book club"`
 
@@ -3890,7 +3890,7 @@ max conversations consents list [query]
 |---|---|---|
 | `query` | необязательный | field:value terms that narrow the list — the fields are below. |
 
-**Returns:** analysis consent — chat, provider, at; every field: max commands info conversations consents list
+**Returns:** analysis consent — chat, provider, at, at_local; every field: max commands info conversations consents list
 
 **Example:** `max personal conversations consents list`
 
@@ -4200,7 +4200,7 @@ max attachments move <dir> <archive-dir> [options]
 | `--before-time <time>` | move images whose message date is before this time: ISO 8601, a date (its start), today, or 7d ago. |
 | `--dry-run` | show counts and bytes without moving files or creating the destination. |
 
-**Returns:** media archive move — directory, archive_directory, before_time, selected, selected_bytes, moved, moved_bytes, already_archived, and 3 more; every field: max commands info attachments move
+**Returns:** media archive move — directory, archive_directory, before_time, selected, selected_bytes, moved, moved_bytes, already_archived, and 4 more; every field: max commands info attachments move
 
 **Example:** `max personal attachments move ./media-archive ./older-images --before-time 2026-10-01T00:00:00Z --dry-run`
 
@@ -4292,7 +4292,7 @@ max tags list [query]
 |---|---|---|
 | `query` | необязательный | field:value terms that narrow the list — the fields are below. |
 
-**Returns:** tagging — tag, type, target, name, sources, created_at; every field: max commands info tags list
+**Returns:** tagging — tag, type, target, name, sources, created_at, created_at_local; every field: max commands info tags list
 
 **Example:** `max personal tags list`, `max personal tags list tag:reading`
 
@@ -4318,7 +4318,7 @@ max mentions list [query] [options]
 | `--page <n>` | which page, starting at 1. |
 | `--new` | undecided mentions found since the last --new run that showed them all; the first run shows every one. |
 
-**Returns:** mention — id, kind, value, domain, confidence, status, field, author, and 5 more; every field: max commands info mentions list
+**Returns:** mention — id, kind, value, domain, confidence, status, field, author, and 7 more; every field: max commands info mentions list
 
 **Example:** `max personal mentions list kind:phone`, `max personal mentions list domain:google.com`, `max personal mentions list --new`
 
@@ -4339,7 +4339,7 @@ max mentions domains [query] [options]
 | `--limit <n>` | how many to show. |
 | `--page <n>` | which page, starting at 1. |
 
-**Returns:** mention domain — domain, links, chats, first_at, last_at; every field: max commands info mentions domains
+**Returns:** mention domain — domain, links, chats, first_at, last_at, first_at_local, last_at_local; every field: max commands info mentions domains
 
 **Example:** `max personal mentions domains`, `max personal mentions domains status:found`
 
@@ -4372,7 +4372,7 @@ max mentions show <id>
 |---|---|---|
 | `id` | обязательный | the mention's id, from mentions list. |
 
-**Returns:** mention details — id, kind, value, domain, confidence, status, field, author, and 9 more; every field: max commands info mentions show
+**Returns:** mention details — id, kind, value, domain, confidence, status, field, author, and 11 more; every field: max commands info mentions show
 
 **Example:** `max personal mentions show 12`
 
@@ -4435,9 +4435,9 @@ max mentions rebuild [kind]
 
 | Аргумент | | Что это |
 |---|---|---|
-| `kind` | необязательный | only this kind: person-name after people were added or renamed. Одно из: `phone`, `email`, `url`, `document`, `person-name`, `place`. |
+| `kind` | необязательный | only this kind: person-name after people were added or renamed. Одно из: `phone`, `email`, `url`, `document`, `person-name`, `place`, `tracker-key`. |
 
-**Returns:** mention rebuild — messages, attachments, documents, notes, emails, mentions; every field: max commands info mentions rebuild
+**Returns:** mention rebuild — messages, attachments, documents, notes, emails, tracker_items, mentions; every field: max commands info mentions rebuild
 
 **Example:** `max personal mentions rebuild`, `max personal mentions rebuild person-name`
 
@@ -4597,7 +4597,7 @@ max search all <query> [options]
 | `--backend <archive\|server\|both>` | where to search: the local archive, the messenger's server (default: both; message discovery uses archive only), or both. |
 | `--server-time <duration>` | stop waiting for the server after this long (default: 5s). |
 
-**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 21 more; every field: max commands info search all
+**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 22 more; every field: max commands info search all
 
 **Example:** `max personal search all draft`
 
@@ -4636,7 +4636,7 @@ max search messages [query] [options]
 | `--timezone <zone>` | the IANA timezone for calendar date boundaries. |
 | `--saved <name\|id>` | run a saved search or an earlier run; options typed here replace its own. |
 
-**Returns:** message hit — ref, timestamp, sender_name, sender_is_me, chat_title, excerpt, matched_in, score, and 9 more; every field: max commands info search messages
+**Returns:** message hit — ref, timestamp, sender_name, sender_is_me, chat_title, timestamp_local, excerpt, matched_in, and 10 more; every field: max commands info search messages
 
 **Next usually:** `max messages links <chat> <message>`, `max messages transcribe <chat> <message>`, `max stats messages evidence <message>`
 
@@ -4663,7 +4663,7 @@ max search notes <query> [options]
 | `--exact` | words as written only; meaning is not searched. |
 | `--timezone <zone>` | the IANA timezone for calendar date boundaries. |
 
-**Returns:** note hit — ref, source, folder_id, path, title, updated_at, kind, provider, and 6 more; every field: max commands info search notes
+**Returns:** note hit — ref, source, folder_id, path, title, updated_at, kind, provider, and 7 more; every field: max commands info search notes
 
 **Example:** `max personal search notes draft --limit 10`
 
@@ -4722,7 +4722,7 @@ max search runs [query] [options]
 | `--limit <n>` | matches per page, at most 100. |
 | `--page <n>` | result page. |
 
-**Returns:** run hit — run_id, command, started_at, status, cli_version, events, events_truncated, profile, and 21 more; every field: max commands info search runs
+**Returns:** run hit — run_id, command, started_at, status, cli_version, events, events_truncated, profile, and 23 more; every field: max commands info search runs
 
 **Example:** `max personal search runs timeout status:failed --limit 10`
 
@@ -4758,7 +4758,7 @@ max searches create <name> [query] [options]
 | `--selection <json>` | save the resolved parent ranking query and options from a drilldown. |
 | `--replace` | overwrite a saved search of the same name. |
 
-**Returns:** saved search — id, name, command, params, language, version, fields_version, created_at, and 2 more; every field: max commands info searches create
+**Returns:** saved search — id, name, command, params, language, version, fields_version, created_at, and 4 more; every field: max commands info searches create
 
 **Example:** `max personal searches create project-drafts draft --chat "Project room"`
 
@@ -4774,7 +4774,7 @@ max searches show <name|id>
 |---|---|---|
 | `name\|id` | обязательный | a saved search's name, or the id of any row of searches history. |
 
-**Returns:** saved search — id, name, command, params, language, version, fields_version, created_at, and 2 more; every field: max commands info searches show
+**Returns:** saved search — id, name, command, params, language, version, fields_version, created_at, and 4 more; every field: max commands info searches show
 
 **Example:** `max personal searches show project-drafts`
 
@@ -4790,7 +4790,7 @@ max searches list [query]
 |---|---|---|
 | `query` | необязательный | field:value terms; this list filters by none yet. |
 
-**Returns:** saved search — id, name, command, params, language, version, fields_version, created_at, and 2 more; every field: max commands info searches list
+**Returns:** saved search — id, name, command, params, language, version, fields_version, created_at, and 4 more; every field: max commands info searches list
 
 **Example:** `max personal searches list`
 
@@ -4808,7 +4808,7 @@ max searches history [options]
 | `--page <n>` | which page, starting at 1. |
 | `--all` | every row, no paging. |
 
-**Returns:** saved search — id, name, command, params, language, version, fields_version, created_at, and 2 more; every field: max commands info searches history
+**Returns:** saved search — id, name, command, params, language, version, fields_version, created_at, and 4 more; every field: max commands info searches history
 
 **Example:** `max personal searches history --limit 10`
 
@@ -4826,7 +4826,7 @@ max searches delete <name|id>
 |---|---|---|
 | `name\|id` | обязательный | a saved search's name, or the id of any row of searches history. |
 
-**Returns:** saved search — id, name, command, params, language, version, fields_version, created_at, and 2 more; every field: max commands info searches delete
+**Returns:** saved search — id, name, command, params, language, version, fields_version, created_at, and 4 more; every field: max commands info searches delete
 
 **Example:** `max personal searches delete project-drafts`
 
@@ -4916,7 +4916,7 @@ whether chat text may go to a model outside this computer, and since when
 max models chats show
 ```
 
-**Returns:** chat sending — mode, meaning, since, changed; every field: max commands info models chats show
+**Returns:** chat sending — mode, meaning, since, since_local, changed; every field: max commands info models chats show
 
 **Example:** `max personal models chats show`
 
@@ -4938,7 +4938,7 @@ max models chats set <mode> [options]
 |---|---|
 | `--from-app` | you did this in WireCat Desktop. |
 
-**Returns:** chat sending — mode, meaning, since, changed; every field: max commands info models chats set
+**Returns:** chat sending — mode, meaning, since, since_local, changed; every field: max commands info models chats set
 
 **Example:** `max personal models chats set allowed`, `max personal models chats set ask`, `max personal models chats set denied`
 
@@ -5117,7 +5117,7 @@ max polls create <chat> <question> <answers> [options]
 | `--send-as <id>` | post as one of the identities `chats send-as` lists; required where the chat posts as someone else by default. |
 | `--operation-id <id>` | repeat a create whose outcome was unknown, without risking a second poll. |
 
-**Returns:** message write — operation_id, message, messages, scheduled_for; every field: max commands info polls create
+**Returns:** message write — operation_id, message, messages, scheduled_for, scheduled_for_local; every field: max commands info polls create
 
 **Example:** `max personal polls create "Book club" "Which day?" Monday Tuesday`
 
@@ -5180,7 +5180,7 @@ max recipients list [query]
 |---|---|---|
 | `query` | необязательный | field:value terms that narrow the list — the fields are below. |
 
-**Returns:** recipient — id, title, added_at, partner_id; every field: max commands info recipients list
+**Returns:** recipient — id, title, added_at, partner_id, added_at_local; every field: max commands info recipients list
 
 **Example:** `max personal recipients list`
 
@@ -5256,7 +5256,7 @@ max sends list [query] [options]
 | `--page <n>` | which page, starting at 1. |
 | `--all` | every row, no paging. |
 
-**Returns:** send attempt — at, profile, chat_id, outcome, kind, action, people, message_id, and 16 more; every field: max commands info sends list
+**Returns:** send attempt — at, profile, chat_id, outcome, at_local, kind, action, people, and 18 more; every field: max commands info sends list
 
 **Example:** `max personal sends list --limit 10`
 
@@ -5280,7 +5280,7 @@ max inbox [query] [options]
 | `--transcribe` | turn voice messages not heard yet into text — by the messenger where it can, else by a model on this machine; can take minutes. |
 | `--model <model>` | which downloaded speech model hears them, with --transcribe; `models list` shows them. |
 
-**Returns:** message summary — ref, chat_id, timestamp, sender_name, sender_is_me, outgoing, text, attachments, and 4 more; every field: max commands info inbox
+**Returns:** message summary — ref, chat_id, timestamp, sender_name, sender_is_me, outgoing, text, attachments, and 5 more; every field: max commands info inbox
 
 **Next usually:** `max messages links <chat> <message>`, `max messages transcribe <chat> <message>`, `max stats messages evidence <message>`
 
@@ -5306,7 +5306,7 @@ max review [query] [options]
 | `--model <model>` | which downloaded speech model hears them, with --transcribe; `models list` shows them. |
 | `--new` | what changed since the last `review --new`, a point per chat — for scheduled runs. |
 
-**Returns:** message summary — ref, chat_id, timestamp, sender_name, sender_is_me, outgoing, text, attachments, and 4 more; every field: max commands info review
+**Returns:** message summary — ref, chat_id, timestamp, sender_name, sender_is_me, outgoing, text, attachments, and 5 more; every field: max commands info review
 
 **Next usually:** `max messages links <chat> <message>`, `max messages transcribe <chat> <message>`, `max stats messages evidence <message>`
 
@@ -5856,7 +5856,7 @@ max watch [options]
 |---|---|
 | `--events` | also print edits, deletions, reactions, reads and chat changes; every line then names its event. |
 
-**Returns:** watch item — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 32 more; every field: max commands info watch
+**Returns:** watch item — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 35 more; every field: max commands info watch
 
 **Example:** `max personal watch --jsonl --timeout 30s`
 
@@ -6017,7 +6017,7 @@ max runs list [query] [options]
 | `--limit <n>` | how many to show. |
 | `--page <n>` | which page, starting at 1. |
 
-**Returns:** run — run_id, command, started_at, status, cli_version, profile, completed_at, requests, and 23 more; every field: max commands info runs list
+**Returns:** run — run_id, command, started_at, status, cli_version, profile, started_at_local, completed_at, and 25 more; every field: max commands info runs list
 
 **Example:** `max personal runs list --limit 10`
 
@@ -6037,7 +6037,7 @@ max runs show <run-id> [options]
 |---|---|
 | `--problems` | only failed responses, warnings and crashes. |
 
-**Returns:** run details — run_id, command, started_at, status, cli_version, directory, event_count, events, and 22 more; every field: max commands info runs show
+**Returns:** run details — run_id, command, started_at, status, cli_version, directory, event_count, events, and 24 more; every field: max commands info runs show
 
 **Example:** `max personal runs show run-101`
 
@@ -6071,7 +6071,7 @@ max skill show [name] [options]
 
 | Аргумент | | Что это |
 |---|---|---|
-| `name` | необязательный | a part of this skill, or a skill shipped for a task: tasks, stats, setup, sending, search, reading, mcp, machine, history, groups, contacts, bot, attachments, follow-ups, link-conversations. |
+| `name` | необязательный | a part of this skill, or a skill shipped for a task: tasks, stats, setup, sending, search, reading, mcp, machine, history, groups, contacts, bot, attachments, follow-ups, follow-ups-agenda, follow-ups-tasks, link-conversations. |
 
 | Опция | Что делает |
 |---|---|
@@ -6374,7 +6374,7 @@ max bot chats list [query]
 |---|---|---|
 | `query` | необязательный | field:value terms that narrow the list — the fields are below. |
 
-**Returns:** bot seen chat — id, title, kind, unread_count, unread_mentions, last_message_at, participants_count, muted, and 9 more; every field: max commands info bot chats list
+**Returns:** bot seen chat — id, title, kind, unread_count, unread_mentions, last_message_at, last_message_at_local, participants_count, and 13 more; every field: max commands info bot chats list
 
 **Example:** `max sales bot chats list`
 
@@ -6677,7 +6677,7 @@ max bot messages list <chat> [query] [options]
 |---|---|
 | `--limit <n>` | how many, the newest. |
 
-**Returns:** message — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 31 more; every field: max commands info bot messages list
+**Returns:** message — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 34 more; every field: max commands info bot messages list
 
 **Next usually:** `max messages links <chat> <message>`, `max messages transcribe <chat> <message>`, `max bot messages show <chat> <message>`
 
@@ -6869,7 +6869,7 @@ max bot recipients list [query]
 |---|---|---|
 | `query` | необязательный | field:value terms that narrow the list — the fields are below. |
 
-**Returns:** recipient — id, title, added_at, partner_id; every field: max commands info bot recipients list
+**Returns:** recipient — id, title, added_at, partner_id, added_at_local; every field: max commands info bot recipients list
 
 **Example:** `max sales bot recipients list`
 
@@ -6933,7 +6933,7 @@ max bot sends list [query]
 |---|---|---|
 | `query` | необязательный | field:value terms that narrow the list — the fields are below. |
 
-**Returns:** send attempt — at, profile, chat_id, outcome, kind, action, people, message_id, and 16 more; every field: max commands info bot sends list
+**Returns:** send attempt — at, profile, chat_id, outcome, at_local, kind, action, people, and 18 more; every field: max commands info bot sends list
 
 **Example:** `max sales bot sends list`
 

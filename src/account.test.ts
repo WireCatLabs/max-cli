@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { Readable } from "node:stream"
 import { captureStreams, memoryKeyring, resolvePaths } from "@wirecat/cli-base"
-import { listRuns, runsDirFor, SendJournal, storePath } from "@wirecat/cli-core"
+import { listRuns, localIso, runsDirFor, SendJournal, storePath } from "@wirecat/cli-core"
 import { describe, expect, it } from "vitest"
 import { MAX_APP } from "./app.js"
 import type { Environment } from "./commands/context.js"
@@ -701,6 +701,8 @@ describe("folders", () => {
   })
 })
 
+const HERE = Intl.DateTimeFormat().resolvedOptions().timeZone
+
 describe("sessions", () => {
   it("`list` shows every session and ends none", async () => {
     const { environment, sent } = account()
@@ -711,7 +713,14 @@ describe("sessions", () => {
     expect(sent(Opcode.SESSIONS_CLOSE)).toEqual([])
     expect(JSON.parse(listed.stdout)).toEqual({
       items: [
-        { current: true, client: "WEB", device: "Chrome", location: null, last_active_at: "2026-09-19T00:00:00.000Z" },
+        {
+          current: true,
+          client: "WEB",
+          device: "Chrome",
+          location: null,
+          last_active_at: "2026-09-19T00:00:00.000Z",
+          last_active_at_local: localIso("2026-09-19T00:00:00.000Z", HERE),
+        },
       ],
       page: { mode: "page", limit: 1, has_more: false },
       meta: expect.any(Object),
@@ -744,7 +753,14 @@ describe("sessions", () => {
     expect(JSON.parse(ended.stdout).item).toEqual({
       operation_id: expect.any(String),
       sessions: [
-        { current: true, client: "WEB", device: "Chrome", location: null, last_active_at: "2026-09-19T00:00:00.000Z" },
+        {
+          current: true,
+          client: "WEB",
+          device: "Chrome",
+          location: null,
+          last_active_at: "2026-09-19T00:00:00.000Z",
+          last_active_at_local: localIso("2026-09-19T00:00:00.000Z", HERE),
+        },
       ],
     })
   })

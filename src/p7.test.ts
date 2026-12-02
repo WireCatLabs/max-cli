@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname } from "node:path"
 import { captureStreams, memoryKeyring } from "@wirecat/cli-base"
-import { levelFor, openStore, rememberAccount } from "@wirecat/cli-core"
+import { levelFor, localIso, openStore, rememberAccount } from "@wirecat/cli-core"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { MAX_APP } from "./app.js"
 import { resolveSettings } from "./config.js"
@@ -217,7 +217,11 @@ describe("contacts context in named chats", () => {
 
     expect(short.code, short.stderr).toBe(0)
     expect(JSON.parse(short.stdout).item.chats[0].messages).toEqual([
-      { at: new Date(1789775000000).toISOString(), text: "synthetic first" },
+      {
+        at: new Date(1789775000000).toISOString(),
+        at_local: localIso(1789775000000, Intl.DateTimeFormat().resolvedOptions().timeZone),
+        text: "synthetic first",
+      },
     ])
     expect(detailed.code, detailed.stderr).toBe(0)
     expect(JSON.parse(detailed.stdout).item.chats[0].messages[0]).toHaveProperty("locator")
