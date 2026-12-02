@@ -90,7 +90,8 @@ const definition = (options: RunOptions = {}): ProgramDefinition => ({
     can: [
       { command: "review 'date>1d' --unanswered 4h", does: "questions to you nobody answered, across every chat" },
       { command: "tasks list", does: "questions and promises waiting on you" },
-      { command: 'search all "invoice"', does: "messages, notes, file text and voice transcripts at once" },
+      { command: 'search all "invoice" --compact', does: "messages, notes, files and voice at once, one line per hit" },
+      { command: "messages sync <chat> --last 100", does: "bring a chat's history into the local store" },
       { command: "contacts context <person>", does: "shared chats and the last messages each way" },
       { command: "schedule agent …", does: "an agent on a timer that reads and drafts, never sends" },
       { command: "bot messages send <chat>", does: "your bot, through MAX's official Bot API" },

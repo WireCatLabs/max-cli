@@ -9,7 +9,7 @@ import { VERSION } from "../dist/version.js"
 const file = new URL("../skills/max-cli/SKILL.md", import.meta.url)
 const source = readFileSync(file, "utf8")
 const program = createProgram()
-assert.deepEqual(validateSkill(source, { folder: "max-cli", file: file.pathname, program }), [])
+assert.deepEqual(validateSkill(source, { folder: "max-cli", file: file.pathname, program, maxBytes: 6144 }), [])
 assert.deepEqual(validateSkill(withVersion(source, VERSION), { folder: "max-cli", version: VERSION, program }), [])
 const references = new URL("../skills/max-cli/references/", import.meta.url)
 for (const name of readdirSync(references).filter((entry) => entry.endsWith(".md"))) {

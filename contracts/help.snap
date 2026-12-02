@@ -7,7 +7,8 @@ Account commands start with your profile, a name you choose; none is ever assume
 What you can do:
   review 'date>1d' --unanswered 4h  questions to you nobody answered, across every chat
   tasks list                        questions and promises waiting on you
-  search all "invoice"              messages, notes, file text and voice transcripts at once
+  search all "invoice" --compact    messages, notes, files and voice at once, one line per hit
+  messages sync <chat> --last 100   bring a chat's history into the local store
   contacts context <person>         shared chats and the last messages each way
   schedule agent …                  an agent on a timer that reads and drafts, never sends
   bot messages send <chat>          your bot, through MAX's official Bot API
