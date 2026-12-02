@@ -1,4 +1,5 @@
 import { captureStreams, memoryKeyring } from "@wirecat/cli-base"
+import { localIso } from "@wirecat/cli-core"
 import { describe, expect, it } from "vitest"
 import type { Environment } from "./commands/context.js"
 import { Opcode } from "./generated/opcodes.generated.js"
@@ -98,6 +99,7 @@ describe("reads only MAX's server answers", () => {
         outcome: "answered",
         kind: "video",
         at: new Date(1789775000000).toISOString(),
+        at_local: localIso(1789775000000, Intl.DateTimeFormat().resolvedOptions().timeZone),
         duration_seconds: 65,
       },
       {
@@ -108,6 +110,7 @@ describe("reads only MAX's server answers", () => {
         outcome: "missed",
         kind: "audio",
         at: new Date(1789770000000).toISOString(),
+        at_local: localIso(1789770000000, Intl.DateTimeFormat().resolvedOptions().timeZone),
         duration_seconds: null,
       },
     ])
