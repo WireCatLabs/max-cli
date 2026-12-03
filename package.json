@@ -112,7 +112,7 @@
     "ogg-opus-decoder": "1.7.5",
     "sherpa-onnx": "2.0.0",
     "valibot": "1.5.0",
-    "ws": "8.22.0"
+    "ws": "8.23.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.3",
