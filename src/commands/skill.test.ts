@@ -139,8 +139,8 @@ describe("the hint to agents that the skill exists", () => {
     const first = await max("config", "show", "--json")
     const second = await max("config", "show", "--json")
 
-    expect(first.stderr).toContain("agents: `max skill install` installs this tool's guide")
-    expect(first.stdout).not.toContain("installs this tool's guide")
+    expect(first.stderr).toMatch(/^agents: .*max skill install/m)
+    expect(first.stdout).not.toContain("agents:")
     expect(JSON.parse(first.stdout)).toMatchObject({ item: { kind: "personal" } })
     expect(second.stderr).not.toContain("skill install")
   })
