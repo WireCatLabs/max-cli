@@ -289,14 +289,19 @@ describe("--model and max messages transcribe", () => {
       ["h-model", "messages", "list", "111", "--transcribe", "--model", "gigaam-v3", "--json"],
       environment,
     )
-    expect(JSON.parse(listed.stdout[0] as string).items[0].transcript).toBe("перезвоню вечером")
+    const page = JSON.parse(listed.stdout[0] as string)
+    // Hearing never fails the command: a lost transcript is said only in `missing`, which names the reason.
+    expect(page.missing).toBeUndefined()
+    expect(page.items[0].transcript).toBe("перезвоню вечером")
 
     const since = new Date(now - 60 * 60 * 1000).toISOString()
     const inbox = await max(
       ["h-model-inbox", "inbox", `date>"${since}"`, "--transcribe", "--model", "gigaam-v3", "--json"],
       environment,
     )
-    expect(JSON.parse(inbox.stdout[0] as string).items[0].transcript).toBe("перезвоню вечером")
+    const heard = JSON.parse(inbox.stdout[0] as string)
+    expect(heard.missing).toBeUndefined()
+    expect(heard.items[0].transcript).toBe("перезвоню вечером")
   })
 
   it("refuses a model that is not one of the known ones, before hearing anything", async () => {
