@@ -72,18 +72,19 @@ land() {
   git push -q -u origin "$branch"
   git switch -q main
   pr=$(gh pr create --base main --head "$branch" --title "$title" --body "$body")
-  # Checks register a few seconds after the pull request; --watch with none exits at once.
-  for _ in $(seq 30); do
-    [ "$(gh pr checks "$pr" --required --json name --jq length 2>/dev/null || echo 0)" -gt 0 ] && break
-    sleep 2
+  # wait-checks polls once a minute (every WireCat session shares one GitHub API limit) and exits 2 while checks run.
+  path=${pr#https://github.com/}
+  while :; do
+    rc=0
+    "$HOME/.claude/bin/wait-checks" "${path%%/pull/*}#${pr##*/}" || rc=$?
+    [ "$rc" -eq 0 ] && break
+    [ "$rc" -eq 2 ] || { echo "checks failed on $pr — nothing is published" >&2; exit 1; }
   done
-  gh pr checks "$pr" --watch --required --fail-fast >/dev/null ||
-    { echo "checks failed on $pr — nothing is published" >&2; exit 1; }
-  for _ in $(seq 180); do
+  for _ in $(seq 60); do
     state=$(gh pr view "$pr" --json mergeStateStatus -q .mergeStateStatus)
     case "$state" in CLEAN|HAS_HOOKS|UNSTABLE) break ;; esac
     [ "$(gh pr view "$pr" --json state -q .state)" = CLOSED ] && { echo "$pr was closed without merging" >&2; exit 1; }
-    sleep 10
+    sleep 30
   done
   case "$state" in CLEAN|HAS_HOOKS|UNSTABLE) ;; *) echo "$pr is $state after 30 minutes" >&2; exit 1 ;; esac
   gh pr merge "$pr" --squash --delete-branch --subject "$title (#${pr##*/})"
@@ -187,14 +188,14 @@ if [ "$mode" = ci ]; then
   echo "== starting the release workflow for $version =="
   gh workflow run release.yml --ref main -f commit="$(git rev-parse HEAD)"
   run=""
-  for _ in $(seq 30); do
+  for _ in $(seq 6); do
     run=$(last_run)
     [ -n "$run" ] && [ "$run" != "$previous" ] && break
     run=""
-    sleep 2
+    sleep 10
   done
   [ -n "$run" ] || { echo "the release workflow did not start within a minute — see gh run list --workflow release.yml" >&2; exit 1; }
-  gh run watch "$run" --exit-status
+  gh run watch "$run" --exit-status --interval 60
   git fetch -q --tags origin
   install
   exit 0
