@@ -155,8 +155,26 @@ pnpm release:check
 # A max on a newer cli-core moves the shared store at its first command, which locks out the CLIs still on the old one.
 install() {
   [ -n "$global" ] || { echo "== not installing: --no-install ==" ; return 0; }
+  # pnpm add -g unlinks the global packages it replaces before it downloads. On 3 Dec it ran 3 minutes after the
+  # publish, got a 404 for the new tarball and left max and tg missing from the global folder.
+  echo "== waiting for npm to serve the $version tarball (up to five minutes) =="
+  served=""
+  for _ in $(seq 60); do
+    tarball=$(npm view "@wirecat/max-cli@$version" dist.tarball --prefer-online 2>/dev/null || true)
+    if [ -n "$tarball" ] && curl -sfI -o /dev/null --max-time 20 "$tarball"; then served=1; break; fi
+    sleep 5
+  done
+  [ -n "$served" ] || {
+    echo "npm does not serve the $version tarball after five minutes — the global max is left as it is;" \
+      "install it later: pnpm add -g @wirecat/max-cli@$version" >&2
+    exit 1
+  }
   echo "== installing =="
-  pnpm add -g "@wirecat/max-cli@$version"
+  pnpm add -g "@wirecat/max-cli@$version" || {
+    echo "pnpm add -g failed and may have unlinked other global CLIs: run pnpm add -g @wirecat/max-cli@$version" \
+      "again, then check ls \"$(pnpm root -g)/@wirecat\"" >&2
+    exit 1
+  }
   cd /tmp && max -V
 }
 
