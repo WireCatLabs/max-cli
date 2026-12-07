@@ -106,7 +106,7 @@
   "dependencies": {
     "@msgpack/msgpack": "3.1.3",
     "@wirecat/cli-base": "3.2.5",
-    "@wirecat/cli-core": "3.12.2",
+    "@wirecat/cli-core": "3.12.3",
     "commander": "15.0.0",
     "lossless-json": "4.3.3",
     "ogg-opus-decoder": "1.7.5",
@@ -126,7 +126,7 @@
     "@types/node": "^22.20.5",
     "@types/ws": "^8.18.2",
     "@vitest/coverage-v8": "^5.0.5",
-    "@wirecat/cli-testing": "0.7.0",
+    "@wirecat/cli-testing": "0.7.4",
     "cspell": "10.4.0",
     "esbuild": "0.28.2",
     "lefthook": "2.2.2",
