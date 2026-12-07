@@ -19,7 +19,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@wirecat/max-cli"><img src="https://img.shields.io/npm/v/@wirecat/max-cli" alt="npm"></a>
-  <a href="https://github.com/WireCatLabs/max-cli/actions/workflows/ci.yml"><img src="https://github.com/WireCatLabs/max-cli/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/WireCatLabs/max-cli/actions/workflows/main.yml"><img src="https://github.com/WireCatLabs/max-cli/actions/workflows/main.yml/badge.svg" alt="CI"></a>
   <a href="https://www.npmjs.com/package/@wirecat/max-cli"><img src="https://img.shields.io/npm/dm/@wirecat/max-cli" alt="npm downloads"></a>
   <a href="https://github.com/WireCatLabs/max-cli/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License: Apache 2.0"></a>
 </p>
