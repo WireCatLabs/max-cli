@@ -3674,7 +3674,7 @@ max conversations related <chat> <message> [options]
 | Опция | Что делает |
 |---|---|
 | `--limit <n>` | how many. |
-| `--model <model>` | local: a model id from `models list` (default: embeddinggemma); remote: the provider's model. |
+| `--model <model>` | local: a model id from `models list` (default: embeddinggemma-gpu); remote: the provider's model. |
 | `--embedding-provider <provider>` | embedding provider: local or openai; flags override profile settings. |
 | `--base-url <url>` | a server with OpenAI's /v1/embeddings: Gemini, Jina, or Ollama and LM Studio on this machine. |
 | `--dims <n>` | remote: the vector size — needed with --base-url; shortens an OpenAI model's. |
@@ -3694,7 +3694,7 @@ max conversations status [options]
 | Опция | Что делает |
 |---|---|
 | `--chat <chat>` | only this chat: a chat: its id, or part of its title. |
-| `--model <model>` | local: a model id from `models list` (default: embeddinggemma); remote: the provider's model. |
+| `--model <model>` | local: a model id from `models list` (default: embeddinggemma-gpu); remote: the provider's model. |
 | `--embedding-provider <provider>` | embedding provider: local or openai; flags override profile settings. |
 | `--base-url <url>` | a server with OpenAI's /v1/embeddings: Gemini, Jina, or Ollama and LM Studio on this machine. |
 | `--dims <n>` | remote: the vector size — needed with --base-url; shortens an OpenAI model's. |
@@ -3823,7 +3823,7 @@ max conversations embeddings status [options]
 | Опция | Что делает |
 |---|---|
 | `--chat <chat>` | a chat: its id, or part of its title. |
-| `--model <model>` | local: a model id from `models list` (default: embeddinggemma); remote: the provider's model. |
+| `--model <model>` | local: a model id from `models list` (default: embeddinggemma-gpu); remote: the provider's model. |
 | `--embedding-provider <provider>` | embedding provider: local or openai; flags override profile settings. |
 | `--base-url <url>` | a server with OpenAI's /v1/embeddings: Gemini, Jina, or Ollama and LM Studio on this machine. |
 | `--dims <n>` | remote: the vector size — needed with --base-url; shortens an OpenAI model's. |
@@ -3845,7 +3845,7 @@ max conversations embeddings clear [options]
 | Опция | Что делает |
 |---|---|
 | `--chat <chat>` | a chat: its id, or part of its title. |
-| `--model <model>` | local: a model id from `models list` (default: embeddinggemma); remote: the provider's model. |
+| `--model <model>` | local: a model id from `models list` (default: embeddinggemma-gpu); remote: the provider's model. |
 | `--embedding-provider <provider>` | embedding provider: local or openai; flags override profile settings. |
 | `--base-url <url>` | a server with OpenAI's /v1/embeddings: Gemini, Jina, or Ollama and LM Studio on this machine. |
 | `--dims <n>` | remote: the vector size — needed with --base-url; shortens an OpenAI model's. |
@@ -3926,7 +3926,7 @@ max conversations embed [options]
 | Опция | Что делает |
 |---|---|
 | `--chat <chat>` | a chat: its id, or part of its title. |
-| `--model <model>` | local: a model id from `models list` (default: embeddinggemma); remote: the provider's model. |
+| `--model <model>` | local: a model id from `models list` (default: embeddinggemma-gpu); remote: the provider's model. |
 | `--embedding-provider <provider>` | embedding provider: local or openai; flags override profile settings. |
 | `--base-url <url>` | a server with OpenAI's /v1/embeddings: Gemini, Jina, or Ollama and LM Studio on this machine. |
 | `--dims <n>` | remote: the vector size — needed with --base-url; shortens an OpenAI model's. |
@@ -4683,7 +4683,7 @@ max search conversations <query> [options]
 
 | Опция | Что делает |
 |---|---|
-| `--model <model>` | local: a model id from `models list` (default: embeddinggemma); remote: the provider's model. |
+| `--model <model>` | local: a model id from `models list` (default: embeddinggemma-gpu); remote: the provider's model. |
 | `--embedding-provider <provider>` | embedding provider: local or openai; flags override profile settings. |
 | `--base-url <url>` | a server with OpenAI's /v1/embeddings: Gemini, Jina, or Ollama and LM Studio on this machine. |
 | `--dims <n>` | remote: the vector size — needed with --base-url; shortens an OpenAI model's. |
@@ -4978,7 +4978,7 @@ max models download <model> [options]
 
 **Next usually:** `max models set <model>`, `max images models download <model>`
 
-**Example:** `max personal models download embeddinggemma`, `max personal models download mmarco`
+**Example:** `max personal models download embeddinggemma-gpu`, `max personal models download mmarco`
 
 ### `max models set`
 
