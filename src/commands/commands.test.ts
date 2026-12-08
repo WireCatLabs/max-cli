@@ -125,7 +125,6 @@ describe("max commands", () => {
       "bot messages delete",
       "bot messages pin",
       "bot messages unpin",
-      "bot watch",
       "bot callbacks answer",
       "bot commands set",
       "bot commands clear",
@@ -289,6 +288,7 @@ describe("max commands", () => {
       "bot recipients add",
       "bot recipients remove",
       "bot recipients clear",
+      "bot watch (reads remotely)",
     ])
   })
 

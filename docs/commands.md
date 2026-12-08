@@ -1846,7 +1846,7 @@ max messages download <chat> [message] [options]
 
 | Опция | Что делает |
 |---|---|
-| `--output-dir <dir>` | where to save them; created if missing. По умолчанию: `.`. |
+| `--output-dir <dir>` | where to save them, created if missing; default: the current folder, and over MCP the owner's Downloads folder (\~/Downloads); the answer gives each file's absolute path. По умолчанию: `.`. |
 | `--attachment <n>` | which file of the message, from 1; needed when it has more than one. |
 | `--all` | every file of the chat, newest first; run it again to continue where it stopped. |
 | `--pause <duration>` | with --all, a pause between pages, to stay under the provider's limits. По умолчанию: `5s`. |
@@ -4010,7 +4010,7 @@ max attachments show <chat> [message] [options]
 | `--attachment <n>` | file position from 1; required for several files. |
 | `--page <n>` | render one PDF page as PNG, from 1; optional unpdf/canvas, no OCR. |
 | `--offset-bytes <n>` | byte offset from 0. |
-| `--chunk-bytes <n>` | bytes to return, 1–1048576 (default524288). |
+| `--chunk-bytes <n>` | bytes to return, 1–1048576 (default 524288). |
 | `--expected-fingerprint <hash>` | require the whole file SHA-256 from the preceding chunk. |
 
 **Returns:** attachment bytes — ref, attachment, name, mime_type, total_bytes, sha256, offset_bytes, read_bytes, and 4 more; every field: max commands info attachments show
@@ -6937,7 +6937,7 @@ max bot sends list [query]
 
 print new messages as they arrive and keep them, until Ctrl-C or --timeout (either ends it normally)
 
-**Меняет что-то вне этого компьютера: в MAX или во внешнем сервисе.**
+**Меняет что-то только на этом компьютере.**
 
 ```sh
 max bot watch [options]
