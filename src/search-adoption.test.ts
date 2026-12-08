@@ -276,7 +276,7 @@ describe("shared search adoption", () => {
     expect(repair.code).toBe(2)
     expect(repair.stderr).toContain("gap plan changed")
   })
-  it("honors protected graph links before fetch, repair or background preparation", async () => {
+  it("honors denied graph links before fetch, repair or background preparation, and lets readonly links build", async () => {
     const config = process.env.MAX_CONFIG_DIR as string
     mkdirSync(config, { recursive: true })
     const path = join(config, "config.json")
@@ -297,7 +297,8 @@ describe("shared search adoption", () => {
           ["store", "gaps", "repair", "19", "--catch-up", "--background"],
         ]) {
           const result = await invoke(argv)
-          expect(result.code, result.stderr).toBe(5)
+          if (level === "deny") expect(result.code, result.stderr).toBe(5)
+          else expect(result.code, result.stderr).not.toBe(5)
         }
       }
       const skipped = await invoke(["messages", "sync", "7", "--no-catch-up"])

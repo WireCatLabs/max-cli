@@ -28,6 +28,8 @@ const cli = async (words: string[], picked = profile) => {
 beforeAll(async () => {
   rememberAccount(app, profile, account.account, process.env)
   rememberAccount(app, "sdk148-readonly", account.account, process.env)
+  rememberAccount(app, "sdk148-denied", account.account, process.env)
+  rememberAccount(app, "sdk148-store-readonly", account.account, process.env)
   const store = await openStore()
   try {
     const chat = {
@@ -68,7 +70,13 @@ beforeAll(async () => {
   mkdirSync(paths.config, { recursive: true, mode: 0o700 })
   writeSecurely(
     join(paths.config, "config.json"),
-    JSON.stringify({ profiles: { "sdk148-readonly": { permissions: { tags: "readonly", searches: "readonly" } } } }),
+    JSON.stringify({
+      profiles: {
+        "sdk148-readonly": { permissions: { tags: "readonly", searches: "readonly" } },
+        "sdk148-denied": { permissions: { tags: "deny", searches: "deny" } },
+        "sdk148-store-readonly": { permissions: { store: "readonly" } },
+      },
+    }),
     0o600,
   )
 })
@@ -107,9 +115,19 @@ describe("SDK148 local commands through the consumer", () => {
     }
     expect((await cli(["tags", "remove", "work", "--chat", "7", "--json"])).code).toBe(0)
   })
-  it("refuses local tag and saved-query writes on a readonly resource", async () => {
-    expect((await cli(["tags", "add", "x", "--chat", "7", "--json"], "sdk148-readonly")).code).toBe(5)
-    expect((await cli(["searches", "create", "blocked", "invoice", "--json"], "sdk148-readonly")).code).toBe(5)
+  it("keeps local tags and saved queries on a readonly resource, and refuses them where denied", async () => {
+    const tagged = await cli(["tags", "add", "x", "--chat", "7", "--json"], "sdk148-readonly")
+    expect(tagged.code, tagged.err).toBe(0)
+    const saved = await cli(["searches", "create", "kept", "invoice", "--json"], "sdk148-readonly")
+    expect(saved.code, saved.err).toBe(0)
+    expect((await cli(["tags", "remove", "x", "--chat", "7", "--json"], "sdk148-readonly")).code).toBe(0)
+    expect((await cli(["searches", "delete", "kept", "--json"], "sdk148-readonly")).code).toBe(0)
+    expect((await cli(["tags", "add", "x", "--chat", "7", "--json"], "sdk148-denied")).code).toBe(5)
+    expect((await cli(["searches", "create", "blocked", "invoice", "--json"], "sdk148-denied")).code).toBe(5)
+  })
+  it("still refuses on a readonly store a local write that destroys the owner's data", async () => {
+    const cleared = await cli(["store", "clear", "--yes", "--json"], "sdk148-store-readonly")
+    expect([cleared.code, cleared.err]).toEqual([5, expect.stringContaining("store.clear")])
   })
   it("runs saved query parameters and honors no-record without deleting named searches", async () => {
     expect((await cli(["searches", "create", "invoices", "invoice", "--chat", "7", "--json"])).code).toBe(0)

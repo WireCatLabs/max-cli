@@ -595,7 +595,8 @@ write at level `ask` goes ahead without a form.
 - **One connection per agent session, never for long**: calls serialize; the connection closes after 2 minutes idle,
   after 5 minutes since login, on a connection failure and on stdin EOF (cli-core `MessengerSession`).
 - **Every write goes through the guard**: permissions, the read-only lock, the recipient list, the hourly limit and
-  the send journal, as in the CLI. `readonly` rejects writes and `deny` rejects access.
+  the send journal, as in the CLI. `readonly` rejects a change in MAX and `deny` rejects access; a change of this computer only (downloads, tags,
+  tasks, transcription) is a read and runs through `max_read`.
 - **Discovery uses search, read and write tools**: `max_tools_search`, then `max_read` or `max_write` with a command
   path and its arguments; the exact command's permission is checked again when it runs.
 - **stdout is the protocol.** Notes go to stderr; the process exits on stdin EOF.
