@@ -33,7 +33,7 @@ const cli = async (words: string[]) => {
     streams,
     tty: false,
     // contacts check reads the CAS key before it knows it is offline; from the environment, it never reaches a keyring.
-    env: { ...process.env, MAX_CAS_API_KEY: "test-cas-key" },
+    env: { ...process.env, WCMAX_CAS_API_KEY: "test-cas-key" },
     store: state,
     connection: () => {
       throw new Error("an offline check must never open a wire")

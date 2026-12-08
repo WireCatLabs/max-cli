@@ -62,8 +62,8 @@ const home = () => {
   const dir = mkdtempSync(join(tmpdir(), "max-skill-"))
   vi.stubEnv("HOME", dir)
   vi.stubEnv("USERPROFILE", dir)
-  vi.stubEnv("MAX_CONFIG_DIR", join(dir, "config"))
-  vi.stubEnv("MAX_STATE_DIR", join(dir, "state"))
+  vi.stubEnv("WCMAX_CONFIG_DIR", join(dir, "config"))
+  vi.stubEnv("WCMAX_STATE_DIR", join(dir, "state"))
   return dir
 }
 

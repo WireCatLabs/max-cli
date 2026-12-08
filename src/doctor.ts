@@ -47,7 +47,7 @@ export const maxNotes = (raw: Record<string, unknown>): string[] => {
   // Said whenever the environment moved the keyring: the one failure with no other symptom.
   if (block.keyring.moved_by_environment)
     notes.push(
-      "MAX_CONFIG_DIR, MAX_STATE_DIR or MAX_CACHE_DIR is set, which changes the keyring entry — " +
+      "WCMAX_CONFIG_DIR, WCMAX_STATE_DIR or WCMAX_CACHE_DIR is set, which changes the keyring entry — " +
         "a login done without them is invisible here, and the other way round",
     )
   if (block.client.stale)
@@ -111,7 +111,7 @@ const installNotes = ({ install, native }: Block): string[] => [
 export const maxOnlineChecks = async (command: Command): Promise<DoctorCheck[]> => {
   const { settings, store } = forCommand(command, { readOnly: true, needsProfile: false })
   const bot = botStoreFor(command)(settings.profile)
-  const personal = (process.env.MAX_TOKEN ?? "").trim() !== "" || storedIn(() => store.tokenSource()) !== undefined
+  const personal = (process.env.WCMAX_TOKEN ?? "").trim() !== "" || storedIn(() => store.tokenSource()) !== undefined
   return [
     ...(storedIn(() => bot.read()?.source) ? [await checkBot(command, bot)] : []),
     ...(personal ? [await mcpCheck(settings.profile)] : []),
@@ -123,7 +123,7 @@ const mcpCheck = (profile: string) =>
     const tools = await mcpHandshake({
       execPath: process.execPath,
       scriptPath: ownScript(),
-      env: { ...process.env, MAX_PROFILE: profile },
+      env: { ...process.env, WCMAX_PROFILE: profile },
     })
     return `${tools} tools offered`
   })

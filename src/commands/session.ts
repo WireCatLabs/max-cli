@@ -177,11 +177,11 @@ export const startSession = async (
       "validation_error",
       `\`session start ${method}\` needs a person at a terminal — use \`session start token\``,
     )
-  if (method !== "token" && process.env.MAX_TOKEN)
-    throw new CliError("validation_error", "MAX_TOKEN is set, and it would outrank the new session — unset it first")
+  if (method !== "token" && process.env.WCMAX_TOKEN)
+    throw new CliError("validation_error", "WCMAX_TOKEN is set, and it would outrank the new session — unset it first")
   const pasted =
     method === "token"
-      ? process.env.MAX_TOKEN?.trim() ||
+      ? process.env.WCMAX_TOKEN?.trim() ||
         (await (steps.answers
           ? steps.ask({ field: "token", secret: true, prompt: "MAX token" }, context.signal)
           : context.ask("MAX token: ", { secret: true })))

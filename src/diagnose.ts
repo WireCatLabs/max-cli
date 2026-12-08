@@ -50,7 +50,7 @@ export interface Diagnosis {
   /** ⚠ Never the token, and never a prefix or a length of it — only whether one is reachable. */
   token: { present: boolean; from: TokenSource }
   /**
-   * ⚠ **The trap this command exists for.** `MAX_CONFIG_DIR` and its two siblings change the
+   * ⚠ **The trap this command exists for.** `WCMAX_CONFIG_DIR` and its two siblings change the
    * keyring entry a profile means, so a login performed with them set answers "no session"
    * without them — and nothing else in the tool can show that.
    */
@@ -120,12 +120,12 @@ export const diagnose = async ({
   speechModel = DEFAULT_MODEL,
   modelsDir,
 }: DiagnoseOptions): Promise<Diagnosis> => {
-  const paths = resolvePaths({ appName: "max-cli", prefix: "MAX", env })
+  const paths = resolvePaths({ appName: "max-cli", prefix: "WCMAX", env })
   const state = stateDir ?? paths.state
   const cacheHome = cacheDir ?? paths.cache
 
-  const moved = pathsAreOverridden({ appName: "max-cli", prefix: "MAX", env })
-  const fromEnvironment = (env.MAX_TOKEN ?? "").trim() !== ""
+  const moved = pathsAreOverridden({ appName: "max-cli", prefix: "WCMAX", env })
+  const fromEnvironment = (env.WCMAX_TOKEN ?? "").trim() !== ""
   const tokenAt = fromEnvironment ? undefined : storedToken(profile)
 
   const stateFile = join(state, "profiles", `${profile}.json`)
@@ -135,7 +135,7 @@ export const diagnose = async ({
   const bots = join(state, "bots")
   const registryFile = join(bots, `${profile}.json`)
   const registry = readState(registryFile)
-  const botFromEnvironment = (env.MAX_BOT_TOKEN ?? "").trim() !== ""
+  const botFromEnvironment = (env.WCMAX_BOT_TOKEN ?? "").trim() !== ""
   const botTokenAt = botFromEnvironment ? undefined : storedBotToken(profile)
   const profiles = knownProfiles({ stateDir: state, configured }).map((row) => ({
     ...row,
@@ -269,7 +269,7 @@ export const knownProfiles = ({
   configured?: string[]
   env?: NodeJS.ProcessEnv
 }): ProfileRow[] => {
-  const state = stateDir ?? resolvePaths({ appName: "max-cli", prefix: "MAX", env }).state
+  const state = stateDir ?? resolvePaths({ appName: "max-cli", prefix: "WCMAX", env }).state
   const personal = new Set(profilesWithState(join(state, "profiles")))
   const bot = new Set(jsonNames(join(state, "bots")))
   const named = new Set(configured)

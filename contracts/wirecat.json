@@ -5746,7 +5746,7 @@
     "storeReset": null,
     "storage": {
       "app": "max-cli",
-      "env": "MAX"
+      "env": "WCMAX"
     },
     "settings": null,
     "accountRemove": {

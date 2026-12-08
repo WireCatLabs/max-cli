@@ -14,7 +14,7 @@ const storeModule = () => {
   }
 }
 const { openStore } = await import(pathToFileURL(storeModule()).href)
-const state = process.env.MAX_STATE_DIR
+const state = process.env.WCMAX_STATE_DIR
 mkdirSync(join(state, "accounts"), { recursive: true })
 writeFileSync(join(state, "accounts", "contract.json"), JSON.stringify({ account: "601" }), { mode: 0o600 })
 mkdirSync(join(state, "profiles"), { recursive: true })

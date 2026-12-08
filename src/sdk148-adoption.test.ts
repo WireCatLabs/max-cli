@@ -157,13 +157,13 @@ describe("SDK148 local commands through the consumer", () => {
     expect(set.code, set.err).toBe(0)
     expect(JSON.parse(set.out)).toMatchObject({ item: { scope: "store", value: "english" } })
     expect((await cli(["config", "set", "search_stemmers.latin", "english", "--defaults", "--json"])).code).toBe(2)
-    const before = process.env.MAX_PROFILE_LOCK
-    process.env.MAX_PROFILE_LOCK = profile
+    const before = process.env.WCMAX_PROFILE_LOCK
+    process.env.WCMAX_PROFILE_LOCK = profile
     try {
       expect((await cli(["config", "unset", "search_stemmers.latin", "--json"])).code).toBe(5)
     } finally {
-      if (before === undefined) delete process.env.MAX_PROFILE_LOCK
-      else process.env.MAX_PROFILE_LOCK = before
+      if (before === undefined) delete process.env.WCMAX_PROFILE_LOCK
+      else process.env.WCMAX_PROFILE_LOCK = before
     }
   })
 })

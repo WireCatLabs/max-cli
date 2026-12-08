@@ -1,7 +1,7 @@
 /**
  * What do opcodes 68 and 60 search? Run by hand, never by CI (`MAX-71`).
  *
- *   MAX_PROFILE=mila pnpm probe:search-ops <query>
+ *   WCMAX_PROFILE=mila pnpm probe:search-ops <query>
  *
  * Sends what web.max.ru sends — 68 `{query, count, marker}` and 60 `{query, count: 40, type: ALL}` —
  * and prints key names, value types, `type`/`section` values and counts. Never text, names or ids.
@@ -17,7 +17,7 @@ if (!query) {
   console.error("usage: pnpm probe:search-ops <query>")
   process.exit(2)
 }
-const store = new SessionStore({ profile: process.env.MAX_PROFILE ?? "mila" })
+const store = new SessionStore({ profile: process.env.WCMAX_PROFILE ?? "mila" })
 const token = store.readToken()
 if (!token) {
   console.error("no session on this profile")

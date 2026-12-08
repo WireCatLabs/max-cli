@@ -147,7 +147,7 @@ const setupCommandDefinition = (): Command =>
         installer(environmentOf(this).update) === "npx"
           ? `npm${process.platform === "win32" ? ".cmd" : ""} exec --yes --package=@wirecat/max-cli -- ${prefix}`
           : prefix
-      const paths = resolvePaths({ appName: "max-cli", prefix: "MAX" })
+      const paths = resolvePaths({ appName: "max-cli", prefix: "WCMAX" })
       const screen = screenFor(context, this.optsWithGlobals().quiet === true)
       const answer = await context.run("setup", async (events) => {
         screen.title(

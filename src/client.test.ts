@@ -955,7 +955,7 @@ describe("the token MAX answers with", () => {
     expect(store.readToken()).toBe("the-rotated-one")
   })
 
-  it("is not kept when the one in use came from MAX_TOKEN: nothing reaches the keyring or a file", async () => {
+  it("is not kept when the one in use came from WCMAX_TOKEN: nothing reaches the keyring or a file", async () => {
     const max = mockMax({
       answers: { [Opcode.SESSION_INIT]: {}, [Opcode.LOGIN]: { ...loginAnswer, token: "the-rotated-one" } },
     })
@@ -966,7 +966,7 @@ describe("the token MAX answers with", () => {
       keyring,
       configDir: dir,
       stateDir: join(dir, "state"),
-      env: { MAX_TOKEN: "from-env" },
+      env: { WCMAX_TOKEN: "from-env" },
     })
     const notes: string[] = []
     const client = new MaxClient({
@@ -990,7 +990,7 @@ describe("the token MAX answers with", () => {
     })
     expect(unset.readToken()).toBeUndefined()
     expect(readdirSync(dir).filter((file) => file !== "state")).toEqual([])
-    expect(notes.join(" ")).toContain("MAX_TOKEN")
+    expect(notes.join(" ")).toContain("WCMAX_TOKEN")
     expect(notes.join(" ")).not.toContain("the-rotated-one")
   })
 

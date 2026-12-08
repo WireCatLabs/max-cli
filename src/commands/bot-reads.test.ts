@@ -264,11 +264,11 @@ describe("max bot list", () => {
   describe("with no profile named", () => {
     let profile: string | undefined
     beforeEach(() => {
-      profile = process.env.MAX_PROFILE
-      delete process.env.MAX_PROFILE
+      profile = process.env.WCMAX_PROFILE
+      delete process.env.WCMAX_PROFILE
     })
     afterEach(() => {
-      if (profile !== undefined) process.env.MAX_PROFILE = profile
+      if (profile !== undefined) process.env.WCMAX_PROFILE = profile
     })
 
     it("answers, and lists the names that have a bot token", async () => {

@@ -29,7 +29,7 @@ import { WEB_USER_AGENT } from "../dist/spec/identity.js"
 import { buildRequest, checkResponse } from "../dist/spec/index.js"
 import { sessionInit, sessionLogin } from "../dist/spec/operations/session.js"
 
-const store = new SessionStore({ profile: process.env.MAX_PROFILE ?? "default" })
+const store = new SessionStore({ profile: process.env.WCMAX_PROFILE ?? "default" })
 const token = store.readToken()
 
 if (!token) {

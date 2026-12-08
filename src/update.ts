@@ -11,7 +11,7 @@ export type { UpdateEnvironment } from "@wirecat/cli-core"
 export const PACKAGE = "@wirecat/max-cli"
 
 const statePath = (env: NodeJS.ProcessEnv) =>
-  join(resolvePaths({ appName: "max-cli", prefix: "MAX", env }).state, "update-check.json")
+  join(resolvePaths({ appName: "max-cli", prefix: "WCMAX", env }).state, "update-check.json")
 
 export const { installer, latest, runUpdate, updateNotice } = appUpdate({
   packageName: PACKAGE,
@@ -20,7 +20,7 @@ export const { installer, latest, runUpdate, updateNotice } = appUpdate({
   entry: import.meta.url,
   statePath,
   enabled: (env) => resolveSettings({}, { env, needsProfile: false }).updateCheck,
-  offVariables: ["MAX_NO_UPDATE_CHECK"],
+  offVariables: ["WCMAX_NO_UPDATE_CHECK"],
 })
 
 /** The daily line telling an agent that `max skill install` gives it this tool's guide, or `undefined`. */

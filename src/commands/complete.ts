@@ -29,7 +29,7 @@ export const completeCommand = () =>
 
 const localAccount = (profile: string, env: NodeJS.ProcessEnv): string | undefined => {
   try {
-    const state = resolvePaths({ appName: "max-cli", prefix: "MAX", env }).state
+    const state = resolvePaths({ appName: "max-cli", prefix: "WCMAX", env }).state
     const value: unknown = JSON.parse(readFileSync(join(state, "profiles", `${profile}.json`), "utf8"))
     if (typeof value !== "object" || value === null || !("viewerId" in value)) return undefined
     return typeof value.viewerId === "string" && value.viewerId !== "" ? value.viewerId : undefined

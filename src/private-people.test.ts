@@ -13,8 +13,8 @@ it("authors local contact metadata and classifies cached channels without a mess
   const env = {
     ...process.env,
     MESSAGING_STORE: join(root, "messages.db"),
-    MAX_CONFIG_DIR: join(root, "config"),
-    MAX_STATE_DIR: join(root, "state"),
+    WCMAX_CONFIG_DIR: join(root, "config"),
+    WCMAX_STATE_DIR: join(root, "state"),
   }
   rememberAccount(app, "default", "10000001", env)
   const key = { provider: "max", account: "10000001" }

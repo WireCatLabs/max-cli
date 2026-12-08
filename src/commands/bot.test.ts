@@ -45,7 +45,7 @@ let keyring: KeyringStore
 beforeEach(() => {
   keyring = memoryKeyring()
   requests.length = 0
-  delete process.env.MAX_BOT_TOKEN
+  delete process.env.WCMAX_BOT_TOKEN
 })
 
 const max = async (argv: string[], { answer = "" } = {}) => {
@@ -202,7 +202,7 @@ describe("max bot api, guarded like the personal account", () => {
     const flag = await max(["bot", "api", "get-chat", "--chat-id", marker, "--json"])
     expect(refused.code).not.toBe(0)
     expect(refused.stdout + refused.stderr + flag.stdout + flag.stderr).not.toContain(marker)
-    const written = [process.env.MAX_STATE_DIR, process.env.MAX_CONFIG_DIR, process.env.MAX_CACHE_DIR]
+    const written = [process.env.WCMAX_STATE_DIR, process.env.WCMAX_CONFIG_DIR, process.env.WCMAX_CACHE_DIR]
       .flatMap((directory) => filesUnder(directory ?? ""))
       .map((path) => readFileSync(path, "utf8"))
     expect(written.join("\n")).not.toContain(marker)

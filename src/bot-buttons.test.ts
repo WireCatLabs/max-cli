@@ -199,7 +199,7 @@ describe("a bot's buttons on the personal account", () => {
       { botId: BOT, chatId: DIALOG, startParam: "p" },
     ])
     expect(opened.stderr).not.toContain("SIGNED-SECRET")
-    const roots = [process.env.MAX_STATE_DIR, process.env.MAX_CACHE_DIR, process.env.MAX_CONFIG_DIR]
+    const roots = [process.env.WCMAX_STATE_DIR, process.env.WCMAX_CACHE_DIR, process.env.WCMAX_CONFIG_DIR]
     const files = (dir: string): string[] =>
       readdirSync(dir).flatMap((name) => {
         const path = join(dir, name)

@@ -23,7 +23,7 @@ import { foldersDelete, foldersList, foldersUpdate } from "../dist/spec/operatio
 
 const write = process.argv.includes("--write")
 
-const store = new SessionStore({ profile: process.env.MAX_PROFILE ?? "default" })
+const store = new SessionStore({ profile: process.env.WCMAX_PROFILE ?? "default" })
 const token = store.readToken()
 if (!token) {
   console.error("no session on this profile — run `max session start` first")

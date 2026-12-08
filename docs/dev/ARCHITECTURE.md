@@ -285,7 +285,7 @@ message id** and **one** copy, also across two connections and logins — the ca
 
 - **The device identity is saved the first time it is read**, before any use. Otherwise a failed
   login or a second call shows MAX a new device — what brief §34 forbids. Found by a test.
-- `MAX_TOKEN` is read before the keyring (CI, probes). `max session start` takes a token four ways
+- `WCMAX_TOKEN` is read before the keyring (CI, probes). `max session start` takes a token four ways
   (`token`, `qr`, `qr-chrome`, `sms`); every one ends in `adoptToken`. `qr-chrome` and `sms` let
   web.max.ru log in inside a throwaway Chromium profile and read `__oneme_auth` over the DevTools
   protocol (`src/session/browser.ts`); `qr` uses our socket (`src/session/login.ts`) and draws the
@@ -499,7 +499,7 @@ common settings resolve through cli-core `settingsFor`. MAX retains its strict c
 (`src/config.ts`). Commands take what they are given; one that re-derived the order would disagree.
 Every field, variable and the file format: [`../configuration.md`](../configuration.md); profiles and
 paging for users: [`../usage.md`](../usage.md). The profile follows the same order: the first word
-(`max personal chats list`), then `MAX_PROFILE=personal`; nothing else picks one.
+(`max personal chats list`), then `WCMAX_PROFILE=personal`; nothing else picks one.
 
 ### The profile is the first word, not a flag
 
@@ -539,10 +539,10 @@ behind it:
 
 ### Two things that jump the queue
 
-- **`MAX_TOKEN` outranks the keyring** (`cli-base`'s `Credentials.read`) — a token for a container
+- **`WCMAX_TOKEN` outranks the keyring** (`cli-base`'s `Credentials.read`) — a token for a container
   or probe without storing it.
-- ⚠ **A run with moved folders uses the owner's sign-in and never ends it.** `MAX_CONFIG_DIR`,
-  `MAX_STATE_DIR`, `MAX_CACHE_DIR`, or a `HOME` or XDG folder away from the account's own make a moved run
+- ⚠ **A run with moved folders uses the owner's sign-in and never ends it.** `WCMAX_CONFIG_DIR`,
+  `WCMAX_STATE_DIR`, `WCMAX_CACHE_DIR`, or a `HOME` or XDG folder away from the account's own make a moved run
   (`isMovedRun` in cli-base, WC-SECR-24). It reads the owner's `max-cli` entry; a login it makes goes to a
   temporary entry `max-cli:<configDir>`, read first. `session end` there ends only that temporary sign-in; on
   the owner's it logs nothing out, removes nothing and answers `kept: "owners-sign-in"`. A test or script that

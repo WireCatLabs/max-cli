@@ -8,7 +8,7 @@
  * answer's keys and scalar values, the opcodes MAX pushed meanwhile, and whether each message is
  * still in history. No text but this script's own.
  *
- * Uses the session of whatever `MAX_STATE_DIR` and `MAX_CONFIG_DIR` point at, so a worktree runs it
+ * Uses the session of whatever `WCMAX_STATE_DIR` and `WCMAX_CONFIG_DIR` point at, so a worktree runs it
  * with the variables `bin/max` sets; it opens no cache.
  */
 
@@ -21,7 +21,7 @@ import { buildRequest } from "../dist/spec/define.js"
 import { chatsHistory } from "../dist/spec/operations/chats.js"
 import { messagesDelete } from "../dist/spec/operations/messages.js"
 
-const store = new SessionStore({ profile: process.env.MAX_PROFILE ?? "default" })
+const store = new SessionStore({ profile: process.env.WCMAX_PROFILE ?? "default" })
 const token = store.readToken()
 if (!token) {
   console.error("no session on this profile — run `max session start` first")

@@ -106,7 +106,10 @@ export const replacedIfStale = async (store: SessionStore): Promise<boolean> => 
 }
 
 /** The server outlives the command by minutes; a token it was not given for keeping stays behind. */
-export const serverEnvironment = ({ MAX_TOKEN: _, ...env }: NodeJS.ProcessEnv, profile: string): NodeJS.ProcessEnv => ({
+export const serverEnvironment = (
+  { WCMAX_TOKEN: _, ...env }: NodeJS.ProcessEnv,
+  profile: string,
+): NodeJS.ProcessEnv => ({
   ...env,
-  MAX_PROFILE: profile,
+  WCMAX_PROFILE: profile,
 })

@@ -21,7 +21,7 @@ import { startSession } from "../dist/session/handshake.js"
 import { SessionStore } from "../dist/session/store.js"
 import { buildRequest } from "../dist/spec/define.js"
 
-const store = new SessionStore({ profile: process.env.MAX_PROFILE ?? "default" })
+const store = new SessionStore({ profile: process.env.WCMAX_PROFILE ?? "default" })
 const token = store.readToken()
 
 if (!token) {

@@ -14,7 +14,7 @@ const env = {
   HOME: home,
   USERPROFILE: home,
   DBUS_SESSION_BUS_ADDRESS: "disabled:",
-  MAX_NO_UPDATE_CHECK: "1",
+  WCMAX_NO_UPDATE_CHECK: "1",
 }
 execFileSync("npm", ["install", "--global", "--prefix", prefix, resolve(tarball)], { env, stdio: "pipe" })
 const installed = join(prefix, "bin/max")

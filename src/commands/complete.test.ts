@@ -16,7 +16,7 @@ const complete = async (...words: string[]) => {
 const values = (lines: string[]) => lines.filter((line) => !line.startsWith(":")).map((line) => line.split("\t")[0])
 
 const bindProfile = (profile: string, viewerId: string) => {
-  const directory = join(resolvePaths({ appName: "max-cli", prefix: "MAX" }).state, "profiles")
+  const directory = join(resolvePaths({ appName: "max-cli", prefix: "WCMAX" }).state, "profiles")
   mkdirSync(directory, { recursive: true })
   writeFileSync(join(directory, `${profile}.json`), JSON.stringify({ viewerId }))
 }
@@ -86,7 +86,7 @@ describe("max complete", () => {
     }
     expect(await run(["complete", "--", "mcponly", "messages", "list", ""], { streams, connection: connect })).toBe(0)
     expect(values(streams.stdout.join("\n").split("\n"))).toContain("101")
-    const directory = resolvePaths({ appName: "max-cli", prefix: "MAX" }).state
+    const directory = resolvePaths({ appName: "max-cli", prefix: "WCMAX" }).state
     expect(existsSync(join(directory, "accounts", "mcponly.json"))).toBe(false)
     expect(streams.stderr).toEqual([])
   })
@@ -133,11 +133,11 @@ describe("max complete", () => {
     const { code, lines } = await complete("nocache", "messages", "list", "")
     expect(code).toBe(0)
     expect(lines).toEqual([":4"])
-    expect(existsSync(join(resolvePaths({ appName: "max-cli", prefix: "MAX" }).cache, "nocache.db"))).toBe(false)
+    expect(existsSync(join(resolvePaths({ appName: "max-cli", prefix: "WCMAX" }).cache, "nocache.db"))).toBe(false)
   })
 
   it("stays silent for malformed local state and leaves it unchanged", async () => {
-    const directory = join(resolvePaths({ appName: "max-cli", prefix: "MAX" }).state, "profiles")
+    const directory = join(resolvePaths({ appName: "max-cli", prefix: "WCMAX" }).state, "profiles")
     const file = join(directory, "broken.json")
     for (const text of ["null", "{}", '{"viewerId":1}', '{"viewerId":""}', "not JSON"]) {
       writeFileSync(file, text)

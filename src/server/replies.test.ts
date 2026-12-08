@@ -15,13 +15,13 @@ it("the native MAX server opens a task for a matching rule without sending, whil
   const root = mkdtempSync(join(tmpdir(), "max-reply-task-"))
   const env = {
     ...process.env,
-    MAX_CONFIG_DIR: join(root, "config"),
-    MAX_STATE_DIR: join(root, "state"),
+    WCMAX_CONFIG_DIR: join(root, "config"),
+    WCMAX_STATE_DIR: join(root, "state"),
     MESSAGING_STORE: join(root, "messages.db"),
   }
-  mkdirSync(env.MAX_CONFIG_DIR, { recursive: true })
+  mkdirSync(env.WCMAX_CONFIG_DIR, { recursive: true })
   writeFileSync(
-    join(env.MAX_CONFIG_DIR, "default.replies.json"),
+    join(env.WCMAX_CONFIG_DIR, "default.replies.json"),
     JSON.stringify({
       audience: { reply: "listed" },
       rules: [

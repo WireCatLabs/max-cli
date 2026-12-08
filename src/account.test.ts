@@ -111,7 +111,7 @@ const filesUnder = (directory: string): string[] =>
 
 /** Everywhere `max` writes: state (runs, sends, profiles) and the shared store. */
 const expectNowhereOnDisk = (text: string) => {
-  const { state, cache } = resolvePaths({ appName: "max-cli", prefix: "MAX", env: process.env })
+  const { state, cache } = resolvePaths({ appName: "max-cli", prefix: "WCMAX", env: process.env })
   for (const directory of [state, cache, dirname(storePath())])
     for (const file of filesUnder(directory)) expect(readFileSync(file, "latin1"), file).not.toContain(text)
 }
@@ -189,14 +189,14 @@ describe("contacts", () => {
     }
     const { environment, sent } = account({ [Opcode.LOGIN]: answer })
     await runWith(["a-rebuilt", "contacts", "list"], environment)
-    expect(existsSync(join(resolvePaths({ appName: "max-cli", prefix: "MAX" }).cache, "a-rebuilt.db"))).toBe(false)
+    expect(existsSync(join(resolvePaths({ appName: "max-cli", prefix: "WCMAX" }).cache, "a-rebuilt.db"))).toBe(false)
     await runWith(["a-rebuilt", "contacts", "list"], environment)
     await runWith(["a-rebuilt", "contacts", "list"], environment)
 
     const markers = sent(Opcode.LOGIN).map((one) => one.contactsSync)
     expect(markers.at(-2)).toBe(time - 2000)
     expect(markers.at(-1)).toBe(time - 1000)
-    expect(existsSync(join(resolvePaths({ appName: "max-cli", prefix: "MAX" }).cache, "a-rebuilt.db"))).toBe(false)
+    expect(existsSync(join(resolvePaths({ appName: "max-cli", prefix: "WCMAX" }).cache, "a-rebuilt.db"))).toBe(false)
   })
 
   it("`sync` forgets where the last login left off, and answers counts with no name in them", async () => {
@@ -305,7 +305,7 @@ describe("contacts", () => {
     expect(sent(Opcode.CONTACT_UPDATE)).toMatchObject([
       { contactId: 20000002, action: "UPDATE", firstName: "Neighbour" },
     ])
-    expect(existsSync(join(resolvePaths({ appName: "max-cli", prefix: "MAX" }).cache, "a-name.db"))).toBe(false)
+    expect(existsSync(join(resolvePaths({ appName: "max-cli", prefix: "WCMAX" }).cache, "a-name.db"))).toBe(false)
   })
 
   it("`import` sends each line of the file as number and name, and reports what MAX recognised", async () => {
@@ -322,7 +322,7 @@ describe("contacts", () => {
     expect(JSON.parse(imported.stdout).item).toEqual({ operation_id: expect.any(String), sent: 2, recognised: [] })
     expect(imported.stdout).not.toContain("1234567890")
     expect(imported.stderr).not.toContain("1234567890")
-    for (const file of filesUnder(resolvePaths({ appName: "max-cli", prefix: "MAX", env: process.env }).state))
+    for (const file of filesUnder(resolvePaths({ appName: "max-cli", prefix: "WCMAX", env: process.env }).state))
       if (!file.endsWith(".csv")) expect(readFileSync(file, "latin1"), file).not.toContain("1234567890")
   })
 

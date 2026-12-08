@@ -14,7 +14,7 @@ max [профиль] [опции] <команда> <действие> [аргу�
 ```
 
 **Первое слово — профиль**, если оно не совпадает с именем команды: `max personal chats list`
-читает чаты профиля `personal`. То же самое говорит переменная `MAX_PROFILE` на весь сеанс
+читает чаты профиля `personal`. То же самое говорит переменная `WCMAX_PROFILE` на весь сеанс
 оболочки.
 **Профиль никогда не подразумевается**: если его не назвать, команда, которой нужен аккаунт,
 останавливается и перечисляет профили этого компьютера — даже если профиль один. Первый вход тоже
@@ -5690,7 +5690,7 @@ max schedule command <name> <args> [options]
 
 ### `max schedule agent`
 
-start an agent (claude, codex, gemini, cursor, opencode, openclaw, hermes, grok, kimi) with a prompt on a timer; it runs with MAX_READ_ONLY=1, so it reads and drafts and cannot send, and its own limits hold it to these CLIs' commands; an agent with no such limit is refused (`schedule agents list` says which) — its answer is kept and you are notified
+start an agent (claude, codex, gemini, cursor, opencode, openclaw, hermes, grok, kimi) with a prompt on a timer; it runs with WCMAX_READ_ONLY=1, so it reads and drafts and cannot send, and its own limits hold it to these CLIs' commands; an agent with no such limit is refused (`schedule agents list` says which) — its answer is kept and you are notified
 
 **Меняет что-то только на этом компьютере.**
 

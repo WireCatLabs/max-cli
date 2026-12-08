@@ -9,7 +9,7 @@ export interface BotTokenStoreOptions {
   configDir?: string
 }
 
-/** cli-core's, under max-cli's names: keyring `max-cli` / `bot:<profile>`, `MAX_BOT_TOKEN` (`NEED-295`). */
+/** cli-core's, under max-cli's names: keyring `max-cli` / `bot:<profile>`, `WCMAX_BOT_TOKEN` (`NEED-295`). */
 export class BotTokenStore extends SharedBotTokenStore {
   constructor(options: BotTokenStoreOptions) {
     super({ app: MAX_APP, ...options })

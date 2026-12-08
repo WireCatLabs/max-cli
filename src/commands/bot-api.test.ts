@@ -114,7 +114,7 @@ let keyring: KeyringStore
 beforeEach(() => {
   keyring = memoryKeyring()
   requests.length = 0
-  delete process.env.MAX_BOT_TOKEN
+  delete process.env.WCMAX_BOT_TOKEN
   new BotTokenStore({ profile: "default", keyring }).write(GOOD)
 })
 

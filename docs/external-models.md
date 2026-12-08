@@ -111,12 +111,12 @@ max personal models keys set gateway.example.org
 запуска в POSIX-терминале, используя уже сохранённый ключ:
 
 ```sh
-MAX_MODELS_OCR_PROVIDER=openai MAX_MODELS_OCR_MODEL=gpt-4o-mini max personal attachments extract --chat "Учебная группа" --ocr --limit 1 --json
+WCMAX_MODELS_OCR_PROVIDER=openai WCMAX_MODELS_OCR_MODEL=gpt-4o-mini max personal attachments extract --chat "Учебная группа" --ocr --limit 1 --json
 ```
 
-В PowerShell задайте соответствующие `$env:MAX_MODELS_OCR_PROVIDER` и
-`$env:MAX_MODELS_OCR_MODEL`. `MAX_MODELS_OCR_BASE_URL` переопределяет endpoint.
-`MAX_OPENAI_API_KEY`/`OPENAI_API_KEY` и соответствующие Anthropic-переменные поддерживаются
+В PowerShell задайте соответствующие `$env:WCMAX_MODELS_OCR_PROVIDER` и
+`$env:WCMAX_MODELS_OCR_MODEL`. `WCMAX_MODELS_OCR_BASE_URL` переопределяет endpoint.
+`WCMAX_OPENAI_API_KEY`/`OPENAI_API_KEY` и соответствующие Anthropic-переменные поддерживаются
 для ключей; не записывайте значения в примеры и историю команд.
 
 `models.ocr.provider off` выключает это назначение. Настройки и источник каждого значения

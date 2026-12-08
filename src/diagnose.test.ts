@@ -116,7 +116,7 @@ describe("what a command depends on", () => {
 
   describe("the token", () => {
     it("says it came from the environment, and never what it is", async () => {
-      const report = await look({ env: { MAX_TOKEN: "a-secret" }, storedToken: () => "keyring" })
+      const report = await look({ env: { WCMAX_TOKEN: "a-secret" }, storedToken: () => "keyring" })
 
       expect(report.token).toEqual({ present: true, from: "environment" })
       expect(JSON.stringify(report)).not.toContain("a-secret")
@@ -131,7 +131,7 @@ describe("what a command depends on", () => {
 
   describe("the keyring entry the environment moves", () => {
     it("**says so when one of the three variables is set** — the failure with no other symptom", async () => {
-      const report = await look({ env: { MAX_CONFIG_DIR: "/tmp/elsewhere" } })
+      const report = await look({ env: { WCMAX_CONFIG_DIR: "/tmp/elsewhere" } })
 
       expect(report.keyring.movedByEnvironment).toBe(true)
       expect(report.keyring.service).not.toBe("max-cli")

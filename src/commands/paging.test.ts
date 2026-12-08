@@ -3,7 +3,7 @@ import { resolveSettings, type Settings } from "../config.js"
 import { wholeNumber, window } from "./paging.js"
 
 const settingsWith = (over: Partial<Settings>): Settings => ({
-  ...resolveSettings({}, { env: { MAX_PROFILE: "default" } }),
+  ...resolveSettings({}, { env: { WCMAX_PROFILE: "default" } }),
   ...over,
 })
 

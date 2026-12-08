@@ -11,7 +11,7 @@ afterEach(() => vi.unstubAllEnvs())
 
 describe("the shared runs command in MAX", () => {
   it("reports truncation with a supported option and reads records without adding one", async () => {
-    vi.stubEnv("MAX_STATE_DIR", mkdtempSync(join(tmpdir(), "max-runs-command-")))
+    vi.stubEnv("WCMAX_STATE_DIR", mkdtempSync(join(tmpdir(), "max-runs-command-")))
     const dir = runsDirFor(MAX_APP)
     for (let index = 0; index < 2; index++) {
       const recorded = startRun({
@@ -44,7 +44,7 @@ describe("the shared runs command in MAX", () => {
     expect(listRuns(dir).map((item) => item.runId)).toEqual(before)
   })
   it("searches partial failures with filters without contacting MAX or recording the search", async () => {
-    vi.stubEnv("MAX_STATE_DIR", mkdtempSync(join(tmpdir(), "max-runs-search-")))
+    vi.stubEnv("WCMAX_STATE_DIR", mkdtempSync(join(tmpdir(), "max-runs-search-")))
     const dir = runsDirFor(MAX_APP)
     const recorded = startRun({
       runsDir: dir,
@@ -92,7 +92,7 @@ describe("the shared runs command in MAX", () => {
   })
 
   it("shows only a run's problems with --problems", async () => {
-    vi.stubEnv("MAX_STATE_DIR", mkdtempSync(join(tmpdir(), "max-runs-problems-")))
+    vi.stubEnv("WCMAX_STATE_DIR", mkdtempSync(join(tmpdir(), "max-runs-problems-")))
     const dir = runsDirFor(MAX_APP)
     const recorded = startRun({
       runsDir: dir,
@@ -114,7 +114,7 @@ describe("the shared runs command in MAX", () => {
   })
 
   it("**--debug adds the failure's record** as a second line after the error object", async () => {
-    vi.stubEnv("MAX_STATE_DIR", mkdtempSync(join(tmpdir(), "max-runs-debug-")))
+    vi.stubEnv("WCMAX_STATE_DIR", mkdtempSync(join(tmpdir(), "max-runs-debug-")))
     const streams = captureStreams()
 
     expect(await run(["runs", "show", "no-such-run", "--json", "--debug"], { streams, tty: false })).not.toBe(0)

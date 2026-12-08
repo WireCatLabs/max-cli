@@ -36,10 +36,10 @@ const maxHere = (...args: string[]) =>
     encoding: "utf8",
     env: {
       ...process.env,
-      MAX_PROFILE: "default",
-      MAX_CONFIG_DIR: join(isolated, "config"),
-      MAX_STATE_DIR: join(isolated, "state"),
-      MAX_CACHE_DIR: join(isolated, "cache"),
+      WCMAX_PROFILE: "default",
+      WCMAX_CONFIG_DIR: join(isolated, "config"),
+      WCMAX_STATE_DIR: join(isolated, "state"),
+      WCMAX_CACHE_DIR: join(isolated, "cache"),
       DBUS_SESSION_BUS_ADDRESS: "disabled:",
     },
   })
@@ -157,7 +157,7 @@ check(
 )
 const recorded = spawnSync(process.execPath, ["dist/bin/max.js", "--version"], {
   encoding: "utf8",
-  env: { ...process.env, MAX_TEST_ARGV_LOG: join(isolated, "argv.jsonl") },
+  env: { ...process.env, WCMAX_TEST_ARGV_LOG: join(isolated, "argv.jsonl") },
 })
 check("the loader's --version is the bundle's", recorded.stdout === version.stdout)
 check("skill show finds cli-core's skills from the bundle", max("skill", "show", "follow-ups").stdout.startsWith("---"))

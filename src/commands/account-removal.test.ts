@@ -27,9 +27,9 @@ const setup = () => {
   const root = mkdtempSync(join(tmpdir(), "max-account-remove-"))
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    MAX_CONFIG_DIR: join(root, "config"),
-    MAX_STATE_DIR: join(root, "state"),
-    MAX_CACHE_DIR: join(root, "cache"),
+    WCMAX_CONFIG_DIR: join(root, "config"),
+    WCMAX_STATE_DIR: join(root, "state"),
+    WCMAX_CACHE_DIR: join(root, "cache"),
     MESSAGING_STORE: join(root, "m.db"),
   }
   mkdirSync(join(root, "config"), { recursive: true })

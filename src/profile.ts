@@ -36,7 +36,7 @@ export const commandWords = (program: Command): Set<string> =>
 
 /**
  * **The first word is the profile unless it names a command.** `max personal chats list`, with no
- * flag; without it, `MAX_PROFILE` must name one.
+ * flag; without it, `WCMAX_PROFILE` must name one.
  *
  * An option is never a profile, so `max --json chats list` still works.
  */

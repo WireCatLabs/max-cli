@@ -11,11 +11,11 @@ const setup = (latest: string | Error = "99.0.0") => {
   const home = mkdtempSync(join(tmpdir(), "max-update-"))
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    MAX_NO_UPDATE_CHECK: undefined,
+    WCMAX_NO_UPDATE_CHECK: undefined,
     CI: undefined,
     NO_UPDATE_NOTIFIER: undefined,
-    MAX_STATE_DIR: join(home, "state"),
-    MAX_CONFIG_DIR: join(home, "config"),
+    WCMAX_STATE_DIR: join(home, "state"),
+    WCMAX_CONFIG_DIR: join(home, "config"),
   }
   let asked = 0
   let now = 1_000_000
@@ -69,9 +69,9 @@ describe("the daily line about a newer version", () => {
 
   it("stays off when the defaults say updateCheck: false", async () => {
     const { notice, env, asked } = setup()
-    mkdirSync(env.MAX_CONFIG_DIR as string, { recursive: true })
+    mkdirSync(env.WCMAX_CONFIG_DIR as string, { recursive: true })
     writeFileSync(
-      join(env.MAX_CONFIG_DIR as string, "config.json"),
+      join(env.WCMAX_CONFIG_DIR as string, "config.json"),
       JSON.stringify({ defaults: { updateCheck: false } }),
     )
     expect(await notice()).toBeUndefined()

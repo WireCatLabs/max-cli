@@ -332,11 +332,11 @@ describe("max session start token", () => {
       },
     })
     const { start, streams } = setUp(undefined, adopt)
-    process.env.MAX_TOKEN = "a-token"
+    process.env.WCMAX_TOKEN = "a-token"
     try {
       expect(await start("token", "--json")).toBe(0)
     } finally {
-      delete process.env.MAX_TOKEN
+      delete process.env.WCMAX_TOKEN
     }
 
     expect(JSON.parse(streams.stdout.join("")).item.profile.phone).toBe("***7890")
@@ -350,11 +350,11 @@ describe("max session start --credential-storage", () => {
     const keyring = memoryKeyring()
     const store = (profile: string) => new SessionStore({ profile, keyring, configDir: dir, stateDir: join(dir, "s") })
     const { start, streams } = setUp(undefined, adopting(), { store })
-    process.env.MAX_TOKEN = "a-token"
+    process.env.WCMAX_TOKEN = "a-token"
     try {
       expect(await start("token", "--credential-storage", "file", "--json")).toBe(0)
     } finally {
-      delete process.env.MAX_TOKEN
+      delete process.env.WCMAX_TOKEN
     }
 
     expect(JSON.parse(streams.stdout.join("")).item.credential_storage).toBe("file")
@@ -363,17 +363,17 @@ describe("max session start --credential-storage", () => {
   })
 })
 
-describe("max session start token from MAX_TOKEN", () => {
+describe("max session start token from WCMAX_TOKEN", () => {
   it("stores the token it was given, even when the login answers with a fresh one", async () => {
     const adopt = mockMax({
       answers: { [Opcode.SESSION_INIT]: {}, [Opcode.LOGIN]: { ...LOGIN, token: "the-rotated-one" } },
     })
     const { start, stored } = setUp(undefined, adopt)
-    process.env.MAX_TOKEN = "a-token"
+    process.env.WCMAX_TOKEN = "a-token"
     try {
       expect(await start("token")).toBe(0)
     } finally {
-      delete process.env.MAX_TOKEN
+      delete process.env.WCMAX_TOKEN
     }
 
     expect(stored()).toBe("a-token")
@@ -388,13 +388,13 @@ describe("max session start without a person at the terminal", () => {
     expect(connections()).toBe(0)
   })
 
-  it("refuses while MAX_TOKEN is set, because it would outrank the new session", async () => {
+  it("refuses while WCMAX_TOKEN is set, because it would outrank the new session", async () => {
     const { start, connections } = setUp(undefined, adopting())
-    process.env.MAX_TOKEN = "an-exported-token"
+    process.env.WCMAX_TOKEN = "an-exported-token"
     try {
       expect(await start("qr-chrome")).toBe(2)
     } finally {
-      delete process.env.MAX_TOKEN
+      delete process.env.WCMAX_TOKEN
     }
     expect(connections()).toBe(0)
   })
@@ -515,8 +515,8 @@ describe("max session end", () => {
 
     const movedHome = () => {
       const env = { ...process.env }
-      for (const kind of ["CONFIG", "STATE", "CACHE"]) delete env[`MAX_${kind}_DIR`]
-      expect(pathsAreOverridden({ appName: "max-cli", prefix: "MAX", env })).toBe(false)
+      for (const kind of ["CONFIG", "STATE", "CACHE"]) delete env[`WCMAX_${kind}_DIR`]
+      expect(pathsAreOverridden({ appName: "max-cli", prefix: "WCMAX", env })).toBe(false)
       const entries = new Map<string, string>([["max-cli\u0000s-end", "owners-token"]])
       const key = (service: string, account: string) => `${service}\u0000${account}`
       vi.spyOn(systemKeyring, "get").mockImplementation(

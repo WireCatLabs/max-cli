@@ -28,7 +28,7 @@ const MSG_GET_REACTIONS = 180
 const chatLimit = Number(process.argv[2] ?? 20)
 const messageLimit = Number(process.argv[3] ?? 50)
 
-const store = new SessionStore({ profile: process.env.MAX_PROFILE ?? "default" })
+const store = new SessionStore({ profile: process.env.WCMAX_PROFILE ?? "default" })
 const token = store.readToken()
 if (!token) {
   console.error("no session on this profile — run `max session start` first")

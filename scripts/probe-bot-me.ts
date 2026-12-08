@@ -1,7 +1,7 @@
 /**
  * The bot API against the real MAX, read only. Run by hand, never by CI.
  *
- *   pnpm probe:bot:me            # the profile's bot token (keyring, file or MAX_BOT_TOKEN)
+ *   pnpm probe:bot:me            # the profile's bot token (keyring, file or WCMAX_BOT_TOKEN)
  *
  * Calls `GET /me` twice — through the validating client and raw — and prints the runtime, whether
  * TLS and the token worked, and the answer's field paths with their value types. Never the token,
@@ -10,7 +10,7 @@
 import { BotTokenStore } from "../dist/bot/auth.js"
 import { BotApiClient, botOperations } from "../dist/bot/client.js"
 
-const profile = process.env.MAX_PROFILE ?? "default"
+const profile = process.env.WCMAX_PROFILE ?? "default"
 const stored = new BotTokenStore({ profile }).read()
 if (!stored) {
   console.error(`no bot token on profile "${profile}" — run \`max bot auth set\` first`)

@@ -430,7 +430,7 @@ export class MaxServer {
       throw new CliError(
         "configuration_error",
         `the server's socket path is ${Buffer.byteLength(path)} bytes, more than this system allows (103): ${path} — ` +
-          "a shorter profile name or MAX_STATE_DIR fixes it",
+          "a shorter profile name or WCMAX_STATE_DIR fixes it",
       )
     }
     if (!pipe) {

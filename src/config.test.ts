@@ -22,34 +22,34 @@ beforeEach(() => {
 it("uses the shared request pace setting and its environment override, with zero disabling pacing", () => {
   withConfig(JSON.stringify({ profiles: { default: { requests_per_minute: 12 } } }))
   expect(settings().requestsPerMinute).toBe(12)
-  expect(settings({}, { MAX_REQUESTS_PER_MINUTE: "0" }).requestsPerMinute).toBe(0)
-  expect(settings({}, { MAX_REQUESTS_PER_MINUTE: "0" }).sources.requestsPerMinute).toBe("MAX_REQUESTS_PER_MINUTE")
-  expect(() => settings({}, { MAX_REQUESTS_PER_MINUTE: "no" })).toThrowError(
+  expect(settings({}, { WCMAX_REQUESTS_PER_MINUTE: "0" }).requestsPerMinute).toBe(0)
+  expect(settings({}, { WCMAX_REQUESTS_PER_MINUTE: "0" }).sources.requestsPerMinute).toBe("WCMAX_REQUESTS_PER_MINUTE")
+  expect(() => settings({}, { WCMAX_REQUESTS_PER_MINUTE: "no" })).toThrowError(
     expect.objectContaining({ code: "validation_error" }),
   )
 })
 
 describe("where a setting came from", () => {
   it("**assumes no profile**: none named is an error listing max's own profiles, or saying how to make one", () => {
-    const env = { MAX_STATE_DIR: mkdtempSync(join(tmpdir(), "max-state-")) }
+    const env = { WCMAX_STATE_DIR: mkdtempSync(join(tmpdir(), "max-state-")) }
     const strict = () => resolveSettings({}, { env, configDir })
     expect(strict).toThrow("there is none on this computer yet — create one with `max personal setup`")
 
-    mkdirSync(join(env.MAX_STATE_DIR, "profiles"))
-    writeFileSync(join(env.MAX_STATE_DIR, "profiles", "work.json"), "{}")
-    expect(strict).toThrow("name a profile: `max <profile> …` — profiles here: work (or set MAX_PROFILE)")
+    mkdirSync(join(env.WCMAX_STATE_DIR, "profiles"))
+    writeFileSync(join(env.WCMAX_STATE_DIR, "profiles", "work.json"), "{}")
+    expect(strict).toThrow("name a profile: `max <profile> …` — profiles here: work (or set WCMAX_PROFILE)")
     expect(resolveSettings({ profile: "work" }, { env, configDir }).profile).toBe("work")
   })
 
   it("names the layer that decided the profile, so nobody has to re-derive the order", () => {
     expect(settings().sources.profile).toBe("none named")
-    expect(settings({}, { MAX_PROFILE: "work" }).sources.profile).toBe("MAX_PROFILE")
-    expect(settings({ profile: "work" }, { MAX_PROFILE: "other" }).sources.profile).toBe("first word")
+    expect(settings({}, { WCMAX_PROFILE: "work" }).sources.profile).toBe("WCMAX_PROFILE")
+    expect(settings({ profile: "work" }, { WCMAX_PROFILE: "other" }).sources.profile).toBe("first word")
   })
 
   it("**names where the command budget came from**, which has no file row to fall back on", () => {
     expect(settings().sources.commandTimeoutMs).toBe("default")
-    expect(settings({}, { MAX_TIMEOUT: "10s" }).sources.commandTimeoutMs).toBe("MAX_TIMEOUT")
+    expect(settings({}, { WCMAX_TIMEOUT: "10s" }).sources.commandTimeoutMs).toBe("WCMAX_TIMEOUT")
     expect(settings({ timeout: "1s" }).sources.commandTimeoutMs).toBe("flag")
   })
 })
@@ -93,14 +93,14 @@ describe("--timeout", () => {
     expect(settings().commandTimeoutMs).toBeUndefined()
   })
 
-  it("reads `MAX_TIMEOUT`, and the flag outranks it", () => {
-    expect(settings({}, { MAX_TIMEOUT: "10s" }).commandTimeoutMs).toBe(10_000)
-    expect(settings({ timeout: "1s" }, { MAX_TIMEOUT: "10s" }).commandTimeoutMs).toBe(1000)
+  it("reads `WCMAX_TIMEOUT`, and the flag outranks it", () => {
+    expect(settings({}, { WCMAX_TIMEOUT: "10s" }).commandTimeoutMs).toBe(10_000)
+    expect(settings({ timeout: "1s" }, { WCMAX_TIMEOUT: "10s" }).commandTimeoutMs).toBe(1000)
   })
 
   it("names the variable, not the flag, when the variable is the broken one", () => {
     // Somebody who set this in a shell profile weeks ago needs to know which thing is wrong.
-    expect(() => settings({}, { MAX_TIMEOUT: "soon" })).toThrow(/MAX_TIMEOUT/)
+    expect(() => settings({}, { WCMAX_TIMEOUT: "soon" })).toThrow(/WCMAX_TIMEOUT/)
     expect(() => settings({ timeout: "soon" })).toThrow(/--timeout/)
   })
 
@@ -141,19 +141,19 @@ describe("paging", () => {
 
 describe("the order a setting is decided in", () => {
   it("prefers the command line to everything else", () => {
-    expect(settings({ profile: "fromFlag" }, { MAX_PROFILE: "fromEnv" }).profile).toBe("fromFlag")
+    expect(settings({ profile: "fromFlag" }, { WCMAX_PROFILE: "fromEnv" }).profile).toBe("fromFlag")
   })
 
   it("takes the profile from the environment when no first word names one", () => {
-    expect(settings({}, { MAX_PROFILE: "fromEnv" }).profile).toBe("fromEnv")
+    expect(settings({}, { WCMAX_PROFILE: "fromEnv" }).profile).toBe("fromEnv")
   })
 
   it("falls back to `default`, which is what an unconfigured machine has", () => {
     expect(settings().profile).toBe("default")
   })
 
-  it("reads `MAX_PROFILE` as unset when the shell set it to nothing", () => {
-    expect(settings({}, { MAX_PROFILE: "  " }).profile).toBe("default")
+  it("reads `WCMAX_PROFILE` as unset when the shell set it to nothing", () => {
+    expect(settings({}, { WCMAX_PROFILE: "  " }).profile).toBe("default")
   })
 
   it("carries the same three steps for a number", () => {
@@ -193,13 +193,13 @@ describe("permissions across sections", () => {
 })
 
 describe("a process locked to one profile", () => {
-  it("uses the locked profile when nothing names one, and refuses any other a first word or MAX_PROFILE names", () => {
-    const lock = { MAX_PROFILE_LOCK: "agent" }
+  it("uses the locked profile when nothing names one, and refuses any other a first word or WCMAX_PROFILE names", () => {
+    const lock = { WCMAX_PROFILE_LOCK: "agent" }
 
-    expect(settings({}, lock)).toMatchObject({ profile: "agent", sources: { profile: "MAX_PROFILE_LOCK" } })
+    expect(settings({}, lock)).toMatchObject({ profile: "agent", sources: { profile: "WCMAX_PROFILE_LOCK" } })
     expect(settings({ profile: "agent" }, lock).profile).toBe("agent")
     expect(() => settings({ profile: "work" }, lock)).toThrow("locked to profile agent")
-    expect(() => settings({}, { ...lock, MAX_PROFILE: "work" })).toThrow("locked to profile agent")
+    expect(() => settings({}, { ...lock, WCMAX_PROFILE: "work" })).toThrow("locked to profile agent")
   })
 })
 
@@ -291,11 +291,11 @@ describe("where each setting came from", () => {
     expect(settings().configFound).toBe(true)
   })
 
-  it("names what chose the profile: the first word, then MAX_PROFILE", () => {
+  it("names what chose the profile: the first word, then WCMAX_PROFILE", () => {
     withConfig(JSON.stringify({ profiles: { home: {}, work: {} } }))
 
-    expect(settings({ profile: "work" }, { MAX_PROFILE: "home" }).sources.profile).toBe("first word")
-    expect(settings({}, { MAX_PROFILE: "work" }).sources.profile).toBe("MAX_PROFILE")
+    expect(settings({ profile: "work" }, { WCMAX_PROFILE: "home" }).sources.profile).toBe("first word")
+    expect(settings({}, { WCMAX_PROFILE: "work" }).sources.profile).toBe("WCMAX_PROFILE")
     expect(settings().configuredProfiles).toEqual(["home", "work"])
   })
 })
@@ -477,8 +477,8 @@ describe("shared AI provider configuration", () => {
     expect(own.embeddingProvider).toBe("local")
     expect(own.embeddingModel).toBe("kind-model")
     expect(own.sources.embeddingModel).toBe("config file: personal.profiles.work")
-    expect(settings({ profile: "work" }, { MAX_EMBEDDING_MODEL: "env-model" }).embeddingModel).toBe("env-model")
-    expect(() => settings({}, { MAX_EMBEDDING_DIMS: "0" })).toThrow("embedding_dims")
+    expect(settings({ profile: "work" }, { WCMAX_EMBEDDING_MODEL: "env-model" }).embeddingModel).toBe("env-model")
+    expect(() => settings({}, { WCMAX_EMBEDDING_DIMS: "0" })).toThrow("embedding_dims")
     changeSetting(join(configDir, "config.json"), {
       profile: "work",
       setting: "embedding_base_url",
@@ -521,15 +521,15 @@ describe("the discovery reranker setting", () => {
 })
 
 describe("the request pace", () => {
-  it("is MAX's own unless the file or MAX_REQUESTS_PER_MINUTE sets it, and refuses a negative", () => {
+  it("is MAX's own unless the file or WCMAX_REQUESTS_PER_MINUTE sets it, and refuses a negative", () => {
     withConfig(JSON.stringify({ defaults: {} }))
     expect(settings().requestsPerMinute).toBeUndefined()
     withConfig(JSON.stringify({ defaults: { requests_per_minute: 10 } }))
     expect(settings().requestsPerMinute).toBe(10)
-    expect(settings({}, { MAX_REQUESTS_PER_MINUTE: "0" })).toMatchObject({
+    expect(settings({}, { WCMAX_REQUESTS_PER_MINUTE: "0" })).toMatchObject({
       requestsPerMinute: 0,
-      sources: { requestsPerMinute: "MAX_REQUESTS_PER_MINUTE" },
+      sources: { requestsPerMinute: "WCMAX_REQUESTS_PER_MINUTE" },
     })
-    expect(() => settings({}, { MAX_REQUESTS_PER_MINUTE: "-1" })).toThrow(/0 or more/)
+    expect(() => settings({}, { WCMAX_REQUESTS_PER_MINUTE: "-1" })).toThrow(/0 or more/)
   })
 })
