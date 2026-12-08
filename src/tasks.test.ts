@@ -30,6 +30,7 @@ const cli = async (words: string[], picked = profile) => {
 beforeAll(async () => {
   rememberAccount(app, profile, account.account, process.env)
   rememberAccount(app, "tasks-readonly", account.account, process.env)
+  rememberAccount(app, "tasks-denied", account.account, process.env)
   const store = await openStore()
   try {
     const chat = { id: "7", title: "Synthetic Group", kind: "group" as const }
@@ -62,7 +63,12 @@ beforeAll(async () => {
   mkdirSync(paths.config, { recursive: true, mode: 0o700 })
   writeSecurely(
     join(paths.config, "config.json"),
-    JSON.stringify({ profiles: { "tasks-readonly": { permissions: { tasks: "readonly" } } } }),
+    JSON.stringify({
+      profiles: {
+        "tasks-readonly": { permissions: { tasks: "readonly" } },
+        "tasks-denied": { permissions: { tasks: "deny" } },
+      },
+    }),
     0o600,
   )
 })
@@ -153,10 +159,11 @@ describe("tasks through max", () => {
     }
   })
 
-  it("refuses task writes on a profile where tasks are read-only", async () => {
-    expect(
-      (await cli(["tasks", "add", PROMISE, "--type", "promise", "--category", "other", "--json"], "tasks-readonly"))
-        .code,
-    ).toBe(5)
+  it("keeps a task on a profile where tasks are read-only, as it stays on this computer, and refuses it where denied", async () => {
+    const add = (picked: string) =>
+      cli(["tasks", "add", PROMISE, "--type", "promise", "--category", "other", "--json"], picked)
+    const kept = await add("tasks-readonly")
+    expect(kept.code, kept.err).toBe(0)
+    expect((await add("tasks-denied")).code).toBe(5)
   })
 })

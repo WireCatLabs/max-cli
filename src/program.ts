@@ -4,6 +4,7 @@ import { CliError, processStreams } from "@wirecat/cli-base"
 import { metaOf } from "@wirecat/cli-base/commands"
 import {
   attachmentsCommand,
+  changesSource,
   conversationsCommand,
   createProgram as createSharedProgram,
   doctorCommand,
@@ -181,7 +182,8 @@ const definition = (options: RunOptions = {}): ProgramDefinition => ({
         assertReadable(settings, key)
         const effects = metaOf(action).effects
         const localOnly = effects?.remote === "none" && effects.local === "write"
-        if (localOnly && levelFor(settings.permissions, key).level === "readonly")
+        // readonly stops only a change of the source; a local write still counts when it destroys the owner's data.
+        if (localOnly && changesSource(action) && levelFor(settings.permissions, key).level === "readonly")
           throw new CliError("permission_error", `profile ${settings.profile} does not let ${key} write`, {
             permission: key,
           })
