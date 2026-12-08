@@ -181,7 +181,7 @@ describe("max bot api, guarded like the personal account", () => {
       "--json",
     ])
     expect(write.code).not.toBe(0)
-    expect(write.stdout + write.stderr).toContain("does not allow bot.messages.send to write")
+    expect(write.stdout + write.stderr).toContain("does not let bot.messages.send write")
     expect(requests).toHaveLength(0)
     expect((await max(["ro", "bot", "me", "--json"])).code).toBe(0)
     await max(["ro", "config", "unset", "permissions.bot"])
