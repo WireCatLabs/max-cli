@@ -1,17 +1,7 @@
 import type { ManifestIdentity } from "@wirecat/cli-base/wcat/manifest"
-import type { Command } from "commander"
 import { MAX_APP } from "./app.js"
 import { permissionKeyOf } from "./permissions.js"
-import { createProgram } from "./program.js"
-
-let program: Command | undefined
-
-const commandAt = (path: readonly string[]): Command | undefined => {
-  program ??= createProgram()
-  let at: Command | undefined = program
-  for (const word of path) at = at?.commands.find((command) => command.name() === word)
-  return at
-}
+import { commandAt } from "./program.js"
 
 // No `hosts` yet: MAX serves media from CDN hosts not listed here, and without the key Desktop says it is undeclared.
 export const WCAT: ManifestIdentity = {

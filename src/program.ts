@@ -1,10 +1,8 @@
 import { appendFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
-import { CliError, processStreams } from "@wirecat/cli-base"
-import { metaOf } from "@wirecat/cli-base/commands"
+import { processStreams } from "@wirecat/cli-base"
 import {
   attachmentsCommand,
-  changesSource,
   conversationsCommand,
   createProgram as createSharedProgram,
   doctorCommand,
@@ -13,7 +11,6 @@ import {
   imagesCommand,
   inboxCommand,
   inSection,
-  levelFor,
   MEMO_SCENARIOS,
   mcpCommand,
   mentionsCommand,
@@ -47,7 +44,7 @@ import { commandsCommand } from "./commands/commands.js"
 import { completeCommand } from "./commands/complete.js"
 import { configCommand } from "./commands/config.js"
 import { contactsCommand } from "./commands/contacts.js"
-import { type Environment, environmentOf, withAgentLevels } from "./commands/context.js"
+import type { Environment } from "./commands/context.js"
 import { messagesCommand } from "./commands/messages.js"
 import { modelsCommand } from "./commands/models.js"
 import { lockedStore } from "./commands/read-only.js"
@@ -64,8 +61,7 @@ import { upgradeCommand } from "./commands/upgrade.js"
 import { watchCommand } from "./commands/watch.js"
 import { resolveSettings } from "./config.js"
 import { maxMessenger } from "./messenger.js"
-import { assertReadable, commandPermission, permissionScope } from "./permissions.js"
-import { rootOf } from "./profile.js"
+import { permissionKeyOf, permissionScope } from "./permissions.js"
 import type { HearAllOptions } from "./transcribe/index.js"
 import { modelsDirectory } from "./transcribe/install.js"
 import type { SpeechModel } from "./transcribe/models.js"
@@ -84,7 +80,9 @@ const definition = (options: RunOptions = {}): ProgramDefinition => ({
     description:
       "MAX Messenger from the terminal: bots through the official Bot API (`max bot …`), and your personal account",
   },
-  configuration: { resolveSettings },
+  // max's own keys (bot comments as bot.messages, bot api by operation), so cli-core's check before every command
+  // judges the keys the owner's config names.
+  configuration: { resolveSettings, permissionKey: (path) => permissionKeyAt(path) },
   firstScreen: {
     pitch:
       "your personal MAX for agents and scripts. Reads go to a local store; search, review and tasks work offline.",
@@ -170,25 +168,6 @@ const definition = (options: RunOptions = {}): ProgramDefinition => ({
       const description = descriptions[option.long ?? ""]
       if (description) option.description = description
     }
-    program.hook("preAction", (_root, action) => {
-      const key = commandPermission(action)
-      if (key) {
-        // The command's own context refuses an unnamed profile when it uses an account; this only checks levels.
-        const settings = resolveSettings(withAgentLevels(rootOf(action).opts(), environmentOf(action)), {
-          kind: key.startsWith("bot.") ? "bot" : "personal",
-          needsProfile: false,
-          env: environmentOf(action).env ?? process.env,
-        })
-        assertReadable(settings, key)
-        const effects = metaOf(action).effects
-        const localOnly = effects?.remote === "none" && effects.local === "write"
-        // readonly stops only a change of the source; a local write still counts when it destroys the owner's data.
-        if (localOnly && changesSource(action) && levelFor(settings.permissions, key).level === "readonly")
-          throw new CliError("permission_error", `profile ${settings.profile} does not let ${key} write`, {
-            permission: key,
-          })
-      }
-    })
   },
   prepare: (program, environment) => {
     const { recognizer, ...own } = options
@@ -206,6 +185,20 @@ const definition = (options: RunOptions = {}): ProgramDefinition => ({
 })
 
 export const createProgram = (options: ProgramOptions = {}): Command => createSharedProgram(definition(), options)
+
+let mapped: Command | undefined
+
+export const commandAt = (path: readonly string[]): Command | undefined => {
+  mapped ??= createProgram()
+  let at: Command | undefined = mapped
+  for (const word of path) at = at?.commands.find((command) => command.name() === word)
+  return at
+}
+
+const permissionKeyAt = (path: readonly string[]): string | null | undefined => {
+  const command = commandAt(path)
+  return command ? permissionKeyOf(command) : undefined
+}
 
 export const run = async (argv: string[], options: RunOptions = {}): Promise<number> => {
   const { recognizer, ...environment } = options
