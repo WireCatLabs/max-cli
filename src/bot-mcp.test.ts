@@ -271,7 +271,7 @@ describe("max bot mcp", () => {
     const { client } = await connect({ env: { ...process.env, WCMAX_READ_ONLY: "1" } })
     const { isError, error } = await call(client, "messages send", { chat: "-100", text: "hi" })
     expect(isError).toBe(true)
-    expect(error.message).toContain("this process is read-only (MAX_READ_ONLY)")
+    expect(error.message).toContain("this process is read-only (WCMAX_READ_ONLY)")
     expect(posts()).toHaveLength(0)
   })
 
