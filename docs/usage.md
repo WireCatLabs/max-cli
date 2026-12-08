@@ -121,11 +121,11 @@ MAX token: ▏               # ввод не отображается
 pass show max/token | max personal session start
 ```
 
-Для CI и разовых запусков есть `MAX_TOKEN` — он старше связки ключей, то есть если переменная задана,
+Для CI и разовых запусков есть `WCMAX_TOKEN` — он старше связки ключей, то есть если переменная задана,
 берётся она:
 
 ```sh
-MAX_TOKEN="$(cat /path/to/token)" max personal chats list
+WCMAX_TOKEN="$(cat /path/to/token)" max personal chats list
 ```
 
 Проверить, кто вы:
@@ -171,12 +171,12 @@ max work chats list         # профиль work
 профиль нельзя назвать `chats` — при создании такое имя будет отвергнуто, с объяснением.
 
 `max` никогда не выбирает профиль сам, даже если он один: без имени команда останавливается и
-перечисляет профили этого компьютера. Имя даёт первое слово или `MAX_PROFILE`.
+перечисляет профили этого компьютера. Имя даёт первое слово или `WCMAX_PROFILE`.
 
 Для целой сессии оболочки удобнее переменная:
 
 ```sh
-export MAX_PROFILE=personal
+export WCMAX_PROFILE=personal
 max chats list
 ```
 

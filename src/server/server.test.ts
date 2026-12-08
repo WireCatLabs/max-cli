@@ -206,7 +206,7 @@ describe("max serve", () => {
       const key = { provider: "max", account: String(ME) }
       expect((await db.chats.chats(key, {})).items.find((chat) => chat.id === "111")).toMatchObject({ title: "First" })
       expect((await db.people.people("max", { account: key.account })).get("10000002")?.name).toBe("Someone Else")
-      expect(existsSync(join(resolvePaths({ appName: "max-cli", prefix: "MAX" }).cache, `${store.profile}.db`))).toBe(
+      expect(existsSync(join(resolvePaths({ appName: "max-cli", prefix: "WCMAX" }).cache, `${store.profile}.db`))).toBe(
         false,
       )
     } finally {
@@ -1277,10 +1277,10 @@ describe("the send guard, in the server", () => {
 })
 
 describe("the background server's environment", () => {
-  it("carries the profile and not MAX_TOKEN, which it would keep long after the command", () => {
-    const env = serverEnvironment({ MAX_TOKEN: "a-token", PATH: "/bin" }, "work")
+  it("carries the profile and not WCMAX_TOKEN, which it would keep long after the command", () => {
+    const env = serverEnvironment({ WCMAX_TOKEN: "a-token", PATH: "/bin" }, "work")
 
-    expect(env).toEqual({ PATH: "/bin", MAX_PROFILE: "work" })
+    expect(env).toEqual({ PATH: "/bin", WCMAX_PROFILE: "work" })
   })
 })
 
@@ -1364,7 +1364,7 @@ describe("max server", () => {
     }
     const name = `max-serve-${unitScope(MAX_APP, "x-unit", process.env)}.service`
     const unit = join(process.env.XDG_CONFIG_HOME ?? "", "systemd", "user", name)
-    expect(unit.startsWith(process.env.MAX_STATE_DIR?.replace(/state$/, "") ?? "/nowhere")).toBe(true)
+    expect(unit.startsWith(process.env.WCMAX_STATE_DIR?.replace(/state$/, "") ?? "/nowhere")).toBe(true)
 
     expect((await call(["x-unit", "server", "install", "--json"])).answer.item).toMatchObject({
       path: unit,
@@ -1373,7 +1373,7 @@ describe("max server", () => {
     const text = readFileSync(unit, "utf8")
     expect(text).toContain('"--no-record" "serve"')
     expect(text).toContain("RestartPreventExitStatus=4 8 11")
-    expect(text).not.toContain("MAX_TOKEN")
+    expect(text).not.toContain("WCMAX_TOKEN")
 
     expect((await call(["x-unit", "server", "logs", "--limit", "5", "--json"])).answer.items).toEqual([
       "LoadState=loaded",

@@ -15,10 +15,10 @@ afterEach(() => {
 
 const setup = () => {
   const root = mkdtempSync(join(tmpdir(), "max-reply-options-"))
-  vi.stubEnv("MAX_CONFIG_DIR", join(root, "config"))
-  vi.stubEnv("MAX_STATE_DIR", join(root, "state"))
+  vi.stubEnv("WCMAX_CONFIG_DIR", join(root, "config"))
+  vi.stubEnv("WCMAX_STATE_DIR", join(root, "state"))
   vi.stubEnv("MESSAGING_STORE", join(root, "messages.db"))
-  vi.stubEnv("MAX_PROFILE", "default")
+  vi.stubEnv("WCMAX_PROFILE", "default")
   const env = process.env
   const never = vi.fn(() => {
     throw new Error("local reply commands must never connect")

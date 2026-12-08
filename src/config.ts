@@ -157,7 +157,7 @@ export interface Settings extends AISettings {
   keepRunsForDays: number
   keepSuccessfulRunsForDays?: number
   runsSizeLimitMb?: number
-  /** The variable that made this process read-only, above every level (`MAX_READ_ONLY`). */
+  /** The variable that made this process read-only, above every level (`WCMAX_READ_ONLY`). */
   readOnlyLock?: string
   sendsPerHour: number
   /** Calls a minute across every process of the profile; 0 is no pace. Unset: MAX's default. */
@@ -192,10 +192,10 @@ export interface Settings extends AISettings {
 export type Source =
   | "first word"
   | "flag"
-  | "MAX_PROFILE"
-  | "MAX_REQUESTS_PER_MINUTE"
-  | "MAX_PROFILE_LOCK"
-  | "MAX_TIMEOUT"
+  | "WCMAX_PROFILE"
+  | "WCMAX_REQUESTS_PER_MINUTE"
+  | "WCMAX_PROFILE_LOCK"
+  | "WCMAX_TIMEOUT"
   | `MAX_${string}`
   | `config file: ${string}`
   | "default"
@@ -249,8 +249,8 @@ export interface ResolveOptions {
  * output of a command that never asked for it.
  *
  * Two things already jump this queue and are documented rather than re-litigated here:
- * `MAX_TOKEN` outranks the keyring (`cli-base`'s `Credentials.read`), and `MAX_CONFIG_DIR`,
- * `MAX_STATE_DIR` or `MAX_CACHE_DIR` move the whole installation — including which keyring entry
+ * `WCMAX_TOKEN` outranks the keyring (`cli-base`'s `Credentials.read`), and `WCMAX_CONFIG_DIR`,
+ * `WCMAX_STATE_DIR` or `WCMAX_CACHE_DIR` move the whole installation — including which keyring entry
  * a profile means (`ARCHITECTURE.md` §14).
  */
 export const resolveSettings = (flags: GlobalFlags = {}, options: ResolveOptions = {}): Settings => {

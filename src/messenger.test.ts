@@ -57,7 +57,7 @@ describe("the MAX messenger's settings", () => {
     ["only the profile", { profile: "work" }, {}],
     ["a profile flag", { profile: "home" }, {}],
     ["flags over the file", { profile: "work", limit: 2, json: true, trace: true, record: false }, {}],
-    ["the environment", {}, { MAX_PROFILE: "home", MAX_TIMEOUT: "10s" }],
+    ["the environment", {}, { WCMAX_PROFILE: "home", WCMAX_TIMEOUT: "10s" }],
   ])("answer what max's own settings answer, with %s", (_, flags, env) => {
     const configDir = mkdtempSync(join(tmpdir(), "max-messenger-"))
     writeFileSync(join(configDir, "config.json"), JSON.stringify(CONFIG))
@@ -262,7 +262,7 @@ describe("a guard over max serve", () => {
 describe("which profiles are signed in", () => {
   it("reads it from the state files: a personal login, a bot alone, or nothing yet", () => {
     const state = mkdtempSync(join(tmpdir(), "max-state-"))
-    const env = { MAX_STATE_DIR: state }
+    const env = { WCMAX_STATE_DIR: state }
     mkdirSync(join(state, "profiles"))
     mkdirSync(join(state, "bots"))
     writeFileSync(join(state, "profiles", "personal.json"), JSON.stringify({ deviceId: "d", logins: 1 }))

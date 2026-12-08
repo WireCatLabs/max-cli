@@ -2,9 +2,9 @@
  * Starting a bot the personal account never wrote to, as web.max.ru does from a link (`MAX-72`). Run
  * by hand, never by CI.
  *
- *   MAX_BOT_PROFILE=test2 MAX_PROFILE=mila pnpm probe:bot-link link    # 89 {link: https://max.ru/<bot>}
- *   MAX_BOT_PROFILE=test2 MAX_PROFILE=mila pnpm probe:bot-link start   # 64 botStarted to viewer ^ bot
- *   MAX_BOT_PROFILE=test2 MAX_PROFILE=mila pnpm probe:bot-link info    # 32 {contactIds: [bot]}
+ *   WCMAX_BOT_PROFILE=test2 WCMAX_PROFILE=mila pnpm probe:bot-link link    # 89 {link: https://max.ru/<bot>}
+ *   WCMAX_BOT_PROFILE=test2 WCMAX_PROFILE=mila pnpm probe:bot-link start   # 64 botStarted to viewer ^ bot
+ *   WCMAX_BOT_PROFILE=test2 WCMAX_PROFILE=mila pnpm probe:bot-link info    # 32 {contactIds: [bot]}
  *
  * The bot's name and id come from its own `me`. Prints key names, value types, `type`/`status`
  * values, and whether ids line up — never a name, a link or an id.
@@ -22,11 +22,11 @@ if (step !== "link" && step !== "start" && step !== "info") {
   console.error("usage: pnpm probe:bot-link link|start|info")
   process.exit(2)
 }
-const bot = new BotTokenStore({ profile: process.env.MAX_BOT_PROFILE ?? "test2" }).read()
-const store = new SessionStore({ profile: process.env.MAX_PROFILE ?? "mila" })
+const bot = new BotTokenStore({ profile: process.env.WCMAX_BOT_PROFILE ?? "test2" }).read()
+const store = new SessionStore({ profile: process.env.WCMAX_PROFILE ?? "mila" })
 const token = store.readToken()
 if (!bot || !token) {
-  console.error("needs a bot token on MAX_BOT_PROFILE and a session on MAX_PROFILE")
+  console.error("needs a bot token on WCMAX_BOT_PROFILE and a session on WCMAX_PROFILE")
   process.exit(2)
 }
 const me = (await new BotApiClient({ token: bot.token }).me()) as unknown as Record<string, unknown>

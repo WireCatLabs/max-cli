@@ -29,11 +29,11 @@ if ! max bot auth show --json >/dev/null 2>&1; then
 fi
 
 echo "== node =="
-env -u NODE_EXTRA_CA_CERTS MAX_PROFILE="$profile" node --experimental-strip-types scripts/probe-bot-me.ts
+env -u NODE_EXTRA_CA_CERTS WCMAX_PROFILE="$profile" node --experimental-strip-types scripts/probe-bot-me.ts
 
 if command -v bun >/dev/null 2>&1; then
   echo "== bun =="
-  env -u NODE_EXTRA_CA_CERTS MAX_PROFILE="$profile" bun scripts/probe-bot-me.ts
+  env -u NODE_EXTRA_CA_CERTS WCMAX_PROFILE="$profile" bun scripts/probe-bot-me.ts
 fi
 
 echo "== max bot me, and the same through max bot api =="

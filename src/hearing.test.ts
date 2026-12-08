@@ -335,7 +335,7 @@ describe("--model and max messages transcribe", () => {
       source: "gigaam-v3",
     })
     await store.close()
-    expect(existsSync(join(process.env.MAX_CACHE_DIR ?? "", "h-one.db"))).toBe(false)
+    expect(existsSync(join(process.env.WCMAX_CACHE_DIR ?? "", "h-one.db"))).toBe(false)
 
     const reused = await max(["h-one-list", "messages", "list", "111", "--json"], environment)
     expect(reused.code).toBe(0)

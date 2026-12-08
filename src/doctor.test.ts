@@ -39,10 +39,10 @@ const inAnEmptyHome = async (
   const before = { ...process.env }
   homes.push(home)
 
-  process.env.MAX_CONFIG_DIR = join(home, "config")
-  process.env.MAX_STATE_DIR = join(home, "state")
-  process.env.MAX_CACHE_DIR = join(home, "cache")
-  delete process.env.MAX_TOKEN
+  process.env.WCMAX_CONFIG_DIR = join(home, "config")
+  process.env.WCMAX_STATE_DIR = join(home, "state")
+  process.env.WCMAX_CACHE_DIR = join(home, "cache")
+  delete process.env.WCMAX_TOKEN
 
   const keyring = memoryKeyring()
   const streams = captureStreams()
@@ -60,7 +60,7 @@ const inAnEmptyHome = async (
     })
     return { home, code, stdout: streams.stdout.join("\n"), stderr: streams.stderr.join("\n") }
   } finally {
-    for (const key of ["MAX_CONFIG_DIR", "MAX_STATE_DIR", "MAX_CACHE_DIR", "MAX_TOKEN"]) {
+    for (const key of ["WCMAX_CONFIG_DIR", "WCMAX_STATE_DIR", "WCMAX_CACHE_DIR", "WCMAX_TOKEN"]) {
       if (before[key] === undefined) delete process.env[key]
       else process.env[key] = before[key]
     }
@@ -114,7 +114,7 @@ describe("max doctor, on cli-core's shared doctor", () => {
     const { stdout, stderr } = await inAnEmptyHome(["work", "doctor", "--json"])
 
     expect(JSON.parse(stdout).item.max.keyring.moved_by_environment).toBe(true)
-    expect(stderr).toContain("MAX_CONFIG_DIR")
+    expect(stderr).toContain("WCMAX_CONFIG_DIR")
   })
 
   it("**creates nothing** — not the state file it reports on, not the cache", async () => {

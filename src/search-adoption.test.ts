@@ -277,7 +277,7 @@ describe("shared search adoption", () => {
     expect(repair.stderr).toContain("gap plan changed")
   })
   it("honors denied graph links before fetch, repair or background preparation, and lets readonly links build", async () => {
-    const config = process.env.MAX_CONFIG_DIR as string
+    const config = process.env.WCMAX_CONFIG_DIR as string
     mkdirSync(config, { recursive: true })
     const path = join(config, "config.json")
     const original = existsSync(path) ? readFileSync(path, "utf8") : '{"profiles":{}}'

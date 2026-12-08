@@ -24,12 +24,12 @@ const WEB_MAX = "https://web.max.ru/"
 const AUTH_KEY = "__oneme_auth"
 
 /**
- * Chrome, Chromium, Edge or Brave — any browser that speaks the DevTools protocol. `MAX_BROWSER`
+ * Chrome, Chromium, Edge or Brave — any browser that speaks the DevTools protocol. `WCMAX_BROWSER`
  * names another. A snap build is skipped: it keeps its own `/tmp`, so the profile we hand it would
  * land where we cannot delete it.
  */
 export const findChromium = (): string | undefined => {
-  const named = process.env.MAX_BROWSER
+  const named = process.env.WCMAX_BROWSER
   if (named) return named
 
   if (process.platform === "darwin") {
@@ -92,7 +92,7 @@ export const tokenFromChromium = async ({
   if (!binary) {
     throw new CliError(
       "configuration_error",
-      "no Chrome, Chromium, Edge or Brave found — set MAX_BROWSER to one, or use `session start qr`",
+      "no Chrome, Chromium, Edge or Brave found — set WCMAX_BROWSER to one, or use `session start qr`",
     )
   }
 
@@ -303,5 +303,5 @@ const closeOnSignal = (closeable: Closeable): (() => void) => {
 }
 
 const refuseInTests = (): void => {
-  if (process.env.MAX_TEST_SANDBOX) throw new Error("a test reached the real browser — inject BrowserDoors")
+  if (process.env.WCMAX_TEST_SANDBOX) throw new Error("a test reached the real browser — inject BrowserDoors")
 }

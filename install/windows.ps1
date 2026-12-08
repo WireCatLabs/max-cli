@@ -104,16 +104,16 @@ if (-not $RepairOnly) {
     if (-not $PackageSpec) { $PackageSpec = $package }
     Note "1/3 Installing $package..."
     $savedPreference = $ErrorActionPreference
-    $savedAgent = $env:MAX_INSTALL_AGENT
+    $savedAgent = $env:WCMAX_INSTALL_AGENT
     try {
         # PowerShell 5.1 turns redirected native warnings into errors; npm's exit code decides success.
         $ErrorActionPreference = 'Continue'
-        $env:MAX_INSTALL_AGENT = $Agent
+        $env:WCMAX_INSTALL_AGENT = $Agent
         $log = & $npm install --global --prefix $Prefix "--allow-scripts=$package" --foreground-scripts $PackageSpec 2>&1
         $installExit = $LASTEXITCODE
     } finally {
         $ErrorActionPreference = $savedPreference
-        $env:MAX_INSTALL_AGENT = $savedAgent
+        $env:WCMAX_INSTALL_AGENT = $savedAgent
     }
     foreach ($line in $log) { Note ([string] $line) }
     if ($installExit -ne 0) { throw 'npm installation failed; PATH was not changed.' }

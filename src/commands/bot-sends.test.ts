@@ -172,12 +172,12 @@ describe("max bot messages send", () => {
     const root = mkdtempSync(join(tmpdir(), "bot-hourly-limit-"))
     const env = {
       ...process.env,
-      MAX_CONFIG_DIR: join(root, "config"),
-      MAX_STATE_DIR: join(root, "state"),
-      MAX_CACHE_DIR: join(root, "cache"),
+      WCMAX_CONFIG_DIR: join(root, "config"),
+      WCMAX_STATE_DIR: join(root, "state"),
+      WCMAX_CACHE_DIR: join(root, "cache"),
     }
-    mkdirSync(env.MAX_CONFIG_DIR, { recursive: true })
-    const config = join(env.MAX_CONFIG_DIR, "config.json")
+    mkdirSync(env.WCMAX_CONFIG_DIR, { recursive: true })
+    const config = join(env.WCMAX_CONFIG_DIR, "config.json")
     writeFileSync(config, JSON.stringify({ defaults: { sends_per_hour: 1 } }))
     expect(resolveSettings({ profile: "quiet" }, { env }).sendsPerHour).toBe(1)
     expect(resolveSettings({ profile: "quiet" }, { kind: "bot", env }).sendsPerHour).toBe(Infinity)
@@ -330,7 +330,7 @@ describe("every bot write, whichever command sends it", () => {
   })
 
   it("**reads the profile's settings from the environment the run is given**, not the process's", async () => {
-    const env = { ...process.env, MAX_CONFIG_DIR: mkdtempSync(join(tmpdir(), "bot-env-")) }
+    const env = { ...process.env, WCMAX_CONFIG_DIR: mkdtempSync(join(tmpdir(), "bot-env-")) }
     expect(
       (await max(["config", "set", "--bot", "permissions.bot.messages", "deny"], undefined, undefined, env)).code,
     ).toBe(0)

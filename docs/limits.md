@@ -45,7 +45,7 @@ waiting 12 s to keep this profile's pace with MAX
 ```
 
 ```sh
-MAX_REQUESTS_PER_MINUTE=10 max personal messages sync Друзья
+WCMAX_REQUESTS_PER_MINUTE=10 max personal messages sync Друзья
 ```
 
 `0` выключает темп. Делайте это только для профиля, которым не жалко рискнуть.

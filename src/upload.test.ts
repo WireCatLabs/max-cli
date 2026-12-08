@@ -323,7 +323,7 @@ describe("sending files", () => {
   it("refuses a key from a hidden folder and max's own files, unless told any file may go", async () => {
     await mkdir(join(directory, ".ssh"), { recursive: true })
     await writeFile(join(directory, ".ssh", "id_ed25519"), "a private key")
-    const state = process.env.MAX_STATE_DIR ?? ""
+    const state = process.env.WCMAX_STATE_DIR ?? ""
     await mkdir(state, { recursive: true })
     await writeFile(join(state, "kept.json"), "{}")
 

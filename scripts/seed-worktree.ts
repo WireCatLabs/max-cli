@@ -96,8 +96,8 @@ const describe = ({ copied, reason, profiles, bots }: Seeded): string =>
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = join(dirname(fileURLToPath(import.meta.url)), "..")
-  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^MAX_.*_DIR$/.test(name)))
-  const paths = resolvePaths({ appName: SERVICE, prefix: "MAX", env })
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^WCMAX_.*_DIR$/.test(name)))
+  const paths = resolvePaths({ appName: SERVICE, prefix: "WCMAX", env })
   const result = seed({
     installed: { config: paths.config, state: paths.state },
     target: { config: join(root, ".max/config"), state: join(root, ".max/state") },

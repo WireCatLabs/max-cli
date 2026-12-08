@@ -11,7 +11,7 @@ import { SessionStore } from "./session/store.js"
 import { mockMax, pagedHistory } from "./testing/mock-max.js"
 
 const pointFor = (profile: string) =>
-  join(resolvePaths({ appName: "max-cli", prefix: "MAX" }).state, "inbox", `${profile}.json`)
+  join(resolvePaths({ appName: "max-cli", prefix: "WCMAX" }).state, "inbox", `${profile}.json`)
 /** Where chat 111's next `--new` starts: its own point, or `lastCheckAt` — the first check — when it has none. */
 const savedPoint = (profile: string, chat = "111"): string | undefined => {
   if (!existsSync(pointFor(profile))) return undefined

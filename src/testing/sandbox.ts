@@ -18,11 +18,11 @@ import { ARGV_LOG } from "./argv-log.js"
  */
 const sandbox = tmpdir()
 
-process.env.MAX_CONFIG_DIR = join(sandbox, "config")
-process.env.MAX_STATE_DIR = join(sandbox, "state")
+process.env.WCMAX_CONFIG_DIR = join(sandbox, "config")
+process.env.WCMAX_STATE_DIR = join(sandbox, "state")
 // One profile's pace file is shared by every test: paced, a file of tests would wait on each other's calls.
-process.env.MAX_REQUESTS_PER_MINUTE = "0"
-process.env.MAX_CACHE_DIR = join(sandbox, "cache")
+process.env.WCMAX_REQUESTS_PER_MINUTE = "0"
+process.env.WCMAX_CACHE_DIR = join(sandbox, "cache")
 // cli-core's store is one file for every messenger, outside all three.
 process.env.MESSAGING_STORE = join(sandbox, "messages.db")
 // The WireCat folder every CLI shares, also outside the three: speech models, and the store when
@@ -30,20 +30,20 @@ process.env.MESSAGING_STORE = join(sandbox, "messages.db")
 // downloaded one on 2026-10-01.
 process.env.WIRECAT_STATE_DIR = join(sandbox, "wirecat")
 // Read before the keyring, so a token exported in the shell would log the suite in to the real account.
-delete process.env.MAX_TOKEN
-delete process.env.MAX_PROFILE_LOCK
+delete process.env.WCMAX_TOKEN
+delete process.env.WCMAX_PROFILE_LOCK
 // No profile is ever assumed; a test about "none named" removes this from its own env.
-process.env.MAX_PROFILE = "default"
-process.env.MAX_TEST_SANDBOX = "1"
-process.env.MAX_TEST_ARGV_LOG = ARGV_LOG
+process.env.WCMAX_PROFILE = "default"
+process.env.WCMAX_TEST_SANDBOX = "1"
+process.env.WCMAX_TEST_ARGV_LOG = ARGV_LOG
 for (const key of Object.keys(process.env)) {
-  if (/^MAX_(MODELS|EMBEDDING|ANALYSIS)_/.test(key)) delete process.env[key]
+  if (/^WCMAX_(MODELS|EMBEDDING|ANALYSIS)_/.test(key)) delete process.env[key]
 }
 // A terminal running the suite must not make it ask npm; the tests that want the check pass their own env.
-process.env.MAX_NO_UPDATE_CHECK = "1"
+process.env.WCMAX_NO_UPDATE_CHECK = "1"
 // An agent running the suite would get the skill hint on stderr in whichever test came first.
 delete process.env.AI_AGENT
 delete process.env.CLAUDECODE
 
 // Unit tests use scripted adapters; request pacing must never introduce a real wait.
-process.env.MAX_REQUESTS_PER_MINUTE = "0"
+process.env.WCMAX_REQUESTS_PER_MINUTE = "0"

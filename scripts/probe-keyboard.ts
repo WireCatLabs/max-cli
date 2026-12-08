@@ -1,12 +1,12 @@
 /**
  * What does a bot's inline keyboard look like to a personal account? Run by hand, never by CI.
  *
- *   MAX_BOT_PROFILE=test2 MAX_PROFILE=mila pnpm probe:keyboard <chat>
+ *   WCMAX_BOT_PROFILE=test2 WCMAX_PROFILE=mila pnpm probe:keyboard <chat>
  *
  * The bot sends one message with three buttons — callback, link, message — to <chat> (an id the
  * bot and the personal profile share). The personal profile reads that chat's newest messages and
  * prints the structure of every attach that is not text: key names, value types and `type` values.
- * Never button text, payloads, urls or ids. Then the bot deletes its message, unless MAX_PROBE_KEEP=1
+ * Never button text, payloads, urls or ids. Then the bot deletes its message, unless WCMAX_PROBE_KEEP=1
  * leaves it for a live press.
  */
 import { BotTokenStore } from "../dist/bot/auth.js"
@@ -23,11 +23,11 @@ if (!chatId) {
   console.error("usage: pnpm probe:keyboard <chat id the bot and the personal profile share>")
   process.exit(2)
 }
-const bot = new BotTokenStore({ profile: process.env.MAX_BOT_PROFILE ?? "test2" }).read()
-const store = new SessionStore({ profile: process.env.MAX_PROFILE ?? "mila" })
+const bot = new BotTokenStore({ profile: process.env.WCMAX_BOT_PROFILE ?? "test2" }).read()
+const store = new SessionStore({ profile: process.env.WCMAX_PROFILE ?? "mila" })
 const token = store.readToken()
 if (!bot || !token) {
-  console.error("needs a bot token on MAX_BOT_PROFILE and a session on MAX_PROFILE")
+  console.error("needs a bot token on WCMAX_BOT_PROFILE and a session on WCMAX_PROFILE")
   process.exit(2)
 }
 
@@ -111,7 +111,7 @@ try {
   }
 } finally {
   await connection.close()
-  if (typeof mid === "string" && process.env.MAX_PROBE_KEEP !== "1") {
+  if (typeof mid === "string" && process.env.WCMAX_PROBE_KEEP !== "1") {
     await api.call(operation("deleteMessage"), { query: { message_id: mid } })
     console.log("\nbot deleted its message")
   }

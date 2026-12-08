@@ -299,14 +299,14 @@ describe("max commands", () => {
 
   it("needs no session and survives a configuration file it cannot read", async () => {
     const home = mkdtempSync(join(tmpdir(), "max-commands-"))
-    const before = process.env.MAX_CONFIG_DIR
-    process.env.MAX_CONFIG_DIR = home
+    const before = process.env.WCMAX_CONFIG_DIR
+    process.env.WCMAX_CONFIG_DIR = home
     writeFileSync(join(home, "config.json"), "{ not json")
     try {
       expect((await commands()).code).toBe(0)
     } finally {
-      if (before === undefined) delete process.env.MAX_CONFIG_DIR
-      else process.env.MAX_CONFIG_DIR = before
+      if (before === undefined) delete process.env.WCMAX_CONFIG_DIR
+      else process.env.WCMAX_CONFIG_DIR = before
       rmSync(home, { recursive: true, force: true })
     }
   })

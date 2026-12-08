@@ -22,7 +22,7 @@ const CLOSED = 8
 /** Eight writes in 0.7 s once made MAX drop the connection and refuse the token (`smoke-live.ts`). */
 const PACE_MS = 3000
 
-const store = new SessionStore({ profile: process.env.MAX_PROFILE ?? "default" })
+const store = new SessionStore({ profile: process.env.WCMAX_PROFILE ?? "default" })
 if (!store.readToken()) {
   console.error("no session on this profile — run `max session start` first")
   process.exit(2)

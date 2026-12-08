@@ -200,7 +200,7 @@ describe("the program", () => {
   it("**opens on the first screen**, which says what max does and where the full list is", async () => {
     const { stdout } = await runWith(["--help"])
     expect(stdout).toContain("What you can do:")
-    expect(stdout).toContain("MAX_READ_ONLY=1 max …")
+    expect(stdout).toContain("WCMAX_READ_ONLY=1 max …")
     expect(stdout).toContain("max guide")
     expect(stdout).not.toContain("Getting started")
   })
@@ -319,7 +319,7 @@ describe("the program", () => {
     expect(stdout).not.toContain("--profile")
     expect(stdout).toContain("max [profile]")
     expect(stdout).toContain("The first word is the profile")
-    expect(stdout).toContain("MAX_PROFILE")
+    expect(stdout).toContain("WCMAX_PROFILE")
   })
 
   it("offers `--silent` on a send and nowhere else", async () => {
@@ -526,8 +526,8 @@ describe("the program", () => {
     })
 
     it("**assumes no profile**: an account command stops and lists them; session list and config show still run", async () => {
-      const { MAX_PROFILE } = process.env
-      delete process.env.MAX_PROFILE
+      const { WCMAX_PROFILE } = process.env
+      delete process.env.WCMAX_PROFILE
       try {
         const chats = await runWith(["chats", "list", "--json"])
         expect(chats.code).toBe(2)
@@ -538,20 +538,20 @@ describe("the program", () => {
           profile_from: "none named",
         })
       } finally {
-        process.env.MAX_PROFILE = MAX_PROFILE
+        process.env.WCMAX_PROFILE = WCMAX_PROFILE
       }
     })
 
     it("a mistyped profile is refused and not listed as a profile afterwards", async () => {
-      const { MAX_PROFILE } = process.env
-      delete process.env.MAX_PROFILE
+      const { WCMAX_PROFILE } = process.env
+      delete process.env.WCMAX_PROFILE
       try {
         const typo = await runWith(["t-typo", "chats", "list", "--json"], { keyring: memoryKeyring() })
         expect(JSON.parse(typo.stderr).error.message).toMatch(/no session for profile "t-typo"/)
         const listed = JSON.parse((await runWith(["chats", "list", "--json"])).stderr).error.details.profiles
         expect(listed).not.toContain("t-typo")
       } finally {
-        process.env.MAX_PROFILE = MAX_PROFILE
+        process.env.WCMAX_PROFILE = WCMAX_PROFILE
       }
     })
 
@@ -612,7 +612,7 @@ describe("the program", () => {
     afterEach(() => vi.unstubAllEnvs())
 
     it("mentions the MAX terms after a profile's first login, and not after the next", async () => {
-      vi.stubEnv("MAX_TOKEN", "a-token")
+      vi.stubEnv("WCMAX_TOKEN", "a-token")
       const { max, ...environment } = scriptedMax({ token: false })
 
       const first = await runWith(["t-terms", "session", "start"], environment)
@@ -1071,7 +1071,7 @@ describe("shared runner adoption", () => {
 
   it("uses the configured default profile for a failure before context creation", async () => {
     const profile = "t-shell-default"
-    vi.stubEnv("MAX_PROFILE", profile)
+    vi.stubEnv("WCMAX_PROFILE", profile)
     try {
       const before = new Set(listRuns(runsDirFor(MAX_APP)).map((item) => item.runId))
       const result = await runWith(["messages", "list", "--nonsense"])

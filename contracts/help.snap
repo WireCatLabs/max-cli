@@ -13,7 +13,7 @@ What you can do:
   contacts context <person>         shared chats and the last messages each way
   schedule agent …                  an agent on a timer that reads and drafts, never sends
   bot messages send <chat>          your bot, through MAX's official Bot API
-  MAX_READ_ONLY=1 max …             an agent that can never send
+  WCMAX_READ_ONLY=1 max …             an agent that can never send
 
 Search everything:    wcat search all '<words>' --compact   this tool's data with mail, chats and notes
 Other WireCat tools:  wcat --help

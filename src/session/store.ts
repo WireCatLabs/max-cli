@@ -78,16 +78,16 @@ export class SessionStore {
   readonly #moved: boolean
 
   constructor({ profile, env = process.env, keyring = systemKeyring, configDir, stateDir }: SessionStoreOptions) {
-    const paths = resolvePaths({ appName: APP, prefix: "MAX", env })
+    const paths = resolvePaths({ appName: APP, prefix: "WCMAX", env })
     this.profile = profile
     this.#stateDir = stateDir ?? paths.state
     this.#keyring = keyring
     // cli-base gives a moved run a temporary entry only with the system keyring; the check here must agree with it.
-    this.#moved = keyring === systemKeyring && isMovedRun({ appName: APP, prefix: "MAX", env })
+    this.#moved = keyring === systemKeyring && isMovedRun({ appName: APP, prefix: "WCMAX", env })
     const options = {
       configDir: configDir ?? paths.config,
       service: APP,
-      envVar: "MAX_TOKEN",
+      envVar: "WCMAX_TOKEN",
       isolated: this.#moved,
       keyring,
       env,
@@ -119,7 +119,7 @@ export class SessionStore {
     }
   }
 
-  /** Where `readToken` found it: `MAX_TOKEN`, the keyring, or the file that stands in for one. */
+  /** Where `readToken` found it: `WCMAX_TOKEN`, the keyring, or the file that stands in for one. */
   tokenSource(): CredentialSource | undefined {
     return this.#read()?.source
   }

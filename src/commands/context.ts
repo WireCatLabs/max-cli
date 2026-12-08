@@ -161,11 +161,11 @@ export const contextFor = (
   const signal = environment.signal ? AbortSignal.any([cancellation.signal, environment.signal]) : cancellation.signal
 
   // Only for the real thing: a test hands in its own store, and must never start a process.
-  // A server does not take `MAX_TOKEN` along, so a token from there has no server to share.
+  // A server does not take `WCMAX_TOKEN` along, so a token from there has no server to share.
   // The native server reads saved permissions; startup and agent overrides belong to this connection.
   const overridesPermissions = (runFlags.permission?.length ?? 0) > 0
   const starts =
-    !overridesPermissions && !environment.store && !environment.connection && settings.serve && !process.env.MAX_TOKEN
+    !overridesPermissions && !environment.store && !environment.connection && settings.serve && !process.env.WCMAX_TOKEN
 
   return {
     settings,
@@ -196,7 +196,7 @@ export const contextFor = (
         timeoutMs: settings.timeoutMs,
         warn: renderer.note,
         offline: flags.offline === true,
-        background: (environment.env ?? process.env).MAX_SCHEDULED !== undefined,
+        background: (environment.env ?? process.env).WCMAX_SCHEDULED !== undefined,
         ...(environment.sleep ? { sleep: environment.sleep } : {}),
         ...(environment.connection ? { connection: environment.connection() } : wire ? { connection: wire } : {}),
         ...extra,

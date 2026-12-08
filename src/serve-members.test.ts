@@ -80,7 +80,7 @@ describe("native daily member fetching", () => {
         const { writeFileSync, mkdirSync } = await import("node:fs")
         const { resolvePaths } = await import("@wirecat/cli-base")
         const { join } = await import("node:path")
-        const paths = resolvePaths({ appName: "max-cli", prefix: "MAX" })
+        const paths = resolvePaths({ appName: "max-cli", prefix: "WCMAX" })
         mkdirSync(paths.config, { recursive: true })
         writeFileSync(
           join(paths.config, "config.json"),

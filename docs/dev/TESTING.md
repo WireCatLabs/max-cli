@@ -142,7 +142,7 @@ drove it through `run()`), ⛔ (not testable offline — the reason and where it
 (`NEED-360`: no baseline, no exceptions).
 
 It is **measured, not searched for** (`NEED-359`): under vitest, cli-core's `run()` appends each parsed
-command path and the option names given to the file in `MAX_TEST_ARGV_LOG`, `coverage/argv.jsonl` — words
+command path and the option names given to the file in `WCMAX_TEST_ARGV_LOG`, `coverage/argv.jsonl` — words
 and names, never a value (`src/testing/sandbox.ts` sets it; `src/program.ts` adds only the `--version` line). So a flag a test only *mentions* does not count, and a flag declared
 but never passed anywhere shows up. A test that calls a function directly does not count either:
 the matrix is about what a person types.
@@ -166,7 +166,7 @@ What holds for every command, how to produce it, and the test that pins it.
 | A bot-only profile | a personal command on it | exit 4, names `max <p> bot …` | `src/client.test.ts` |
 | Read-only | `config set permissions.messages readonly` | every write refused, exit 5, nothing sent | `src/send-guards.test.ts`, `src/p7.test.ts` |
 | A level per command | `permissions: { "messages": "readonly", "messages.delete": "allow" }` | the delete goes ahead, a send is refused with exit 5 | `src/p7.test.ts` |
-| Locked profile | `MAX_PROFILE_LOCK=a max b …` | refused, exit 5 | `src/config.test.ts`, `src/send-guards.test.ts` |
+| Locked profile | `WCMAX_PROFILE_LOCK=a max b …` | refused, exit 5 | `src/config.test.ts`, `src/send-guards.test.ts` |
 | Login paused | MAX refused logins for too many attempts | no login until the time given, exit 8 | `src/login-limit.test.ts` |
 | `--offline` | a read with it | no connection at all; refused for writes | `src/client.test.ts` |
 | `--timeout` | `--timeout 1s` against no answer | exit on time; a write in flight is `outcome_unknown` | `src/deadline.test.ts`, `src/commands/bot.test.ts` |

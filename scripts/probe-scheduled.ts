@@ -18,7 +18,7 @@ import { buildRequest } from "../dist/spec/define.js"
 const SAVED = 0
 const TEXT = "max-cli probe: scheduled"
 
-const store = new SessionStore({ profile: process.env.MAX_PROFILE ?? "default" })
+const store = new SessionStore({ profile: process.env.WCMAX_PROFILE ?? "default" })
 const token = store.readToken()
 if (!token) {
   console.error("no session on this profile — run `max session start` first")

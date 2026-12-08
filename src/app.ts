@@ -5,7 +5,7 @@ import { VERSION } from "./version.js"
 export const MAX_APP: AppIdentity = {
   command: "max",
   appName: "max-cli",
-  envPrefix: "MAX",
+  envPrefix: "WCMAX",
   description: "the MAX messenger from the terminal",
   version: VERSION,
   issues: "https://github.com/WireCatLabs/max-cli/issues/new",

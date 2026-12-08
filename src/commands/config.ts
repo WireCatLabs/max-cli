@@ -91,7 +91,7 @@ export const configCommand = (): Command => {
       const settings = options.bot
         ? resolveSettings(this.optsWithGlobals<GlobalFlags>(), { kind: "bot", needsProfile: false, withIssues: true })
         : context.settings
-      const overridden = pathsAreOverridden({ appName: "max-cli", prefix: "MAX" })
+      const overridden = pathsAreOverridden({ appName: "max-cli", prefix: "WCMAX" })
 
       renderAnswer(
         this,
@@ -131,7 +131,7 @@ export const configCommand = (): Command => {
         renderer.warn(`${issue.what}, so it is left out${issue.fix ? ` — \`${issue.fix}\` removes it` : ""}`)
       if (overridden) {
         renderer.note(
-          "MAX_CONFIG_DIR, MAX_STATE_DIR or MAX_CACHE_DIR is set — a profile's keyring entry is not the usual one, " +
+          "WCMAX_CONFIG_DIR, WCMAX_STATE_DIR or WCMAX_CACHE_DIR is set — a profile's keyring entry is not the usual one, " +
             "so a session made without them reads as none",
         )
       }

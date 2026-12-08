@@ -12,7 +12,7 @@ if (!command) {
 }
 const home = mkdtempSync(join(tmpdir(), "max-sandbox-"))
 const env = Object.fromEntries(
-  Object.entries(process.env).filter(([name]) => !/^(XDG_|MAX_|WCAT_|MEMO_|WIRECAT_)|^MESSAGING_STORE$/.test(name)),
+  Object.entries(process.env).filter(([name]) => !/^(XDG_|WCMAX_|WCAT_|MEMO_|WIRECAT_)|^MESSAGING_STORE$/.test(name)),
 )
 const run = spawnSync(command, args, {
   stdio: "inherit",
@@ -30,7 +30,7 @@ const run = spawnSync(command, args, {
     XDG_RUNTIME_DIR: join(home, "run"),
     MESSAGING_STORE: join(home, "store.db"),
     WIRECAT_STATE_DIR: join(home, "wirecat"),
-    MAX_NO_UPDATE_CHECK: "1",
+    WCMAX_NO_UPDATE_CHECK: "1",
     // A throwaway HOME does not hide the keyring: D-Bus still reaches it.
     DBUS_SESSION_BUS_ADDRESS: "disabled:",
   },

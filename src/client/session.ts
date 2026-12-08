@@ -207,7 +207,7 @@ export const createSession = (deps: Dependencies) => {
     if (fromEnvironment()) {
       deps.warnAbout(
         "token_not_saved",
-        "MAX refreshed the session; the fresh token was not saved, because the one in use came from MAX_TOKEN",
+        "MAX refreshed the session; the fresh token was not saved, because the one in use came from WCMAX_TOKEN",
       )
       return
     }

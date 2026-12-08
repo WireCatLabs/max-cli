@@ -158,7 +158,7 @@ describe("sending", () => {
 describe("a process locked to one profile", () => {
   it("refuses a send from another profile, by first word or by config --defaults, before connecting", async () => {
     const { environment, sends } = messenger()
-    process.env.MAX_PROFILE_LOCK = "agent"
+    process.env.WCMAX_PROFILE_LOCK = "agent"
     try {
       const sent = await runWith(["work", "messages", "send", "111", TEXT, "--json"], environment)
       const widened = await runWith(["config", "set", "sends_per_hour", "1000", "--defaults"])
@@ -168,7 +168,7 @@ describe("a process locked to one profile", () => {
       expect(widened.code).toBe(5)
       expect(sends()).toEqual([])
     } finally {
-      delete process.env.MAX_PROFILE_LOCK
+      delete process.env.WCMAX_PROFILE_LOCK
     }
   })
 })

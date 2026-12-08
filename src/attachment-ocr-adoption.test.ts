@@ -58,9 +58,9 @@ const invoke = async (...args: string[]) => {
   const streams = captureStreams()
   const env = {
     ...process.env,
-    MAX_MODELS_OCR_PROVIDER: "openai",
-    MAX_MODELS_OCR_MODEL: "vision-fixture",
-    MAX_MODELS_OCR_BASE_URL: "https://example.test/v1",
+    WCMAX_MODELS_OCR_PROVIDER: "openai",
+    WCMAX_MODELS_OCR_MODEL: "vision-fixture",
+    WCMAX_MODELS_OCR_BASE_URL: "https://example.test/v1",
   }
   const code = await run([profile, ...args, "--json", "--no-record"], {
     streams,

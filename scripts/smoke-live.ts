@@ -2,7 +2,7 @@
  * Every writing operation once against the real MAX, before a release is announced (`MAX-56`).
  * Run by hand, never by CI, and only with the owner's yes (`NEED-150`).
  *
- *   MAX_PROFILE=<profile> pnpm smoke:live
+ *   WCMAX_PROFILE=<profile> pnpm smoke:live
  *
  * **One login, and Saved messages (chat 0) only.** It goes through `MaxClient`, the code the
  * commands run, on a single connection — driving the commands would be a login per write, since
@@ -27,9 +27,9 @@ const MULTIPLE = 2
 const REVOTE = 4
 const stamp = new Date().toISOString()
 
-const profile = process.env.MAX_PROFILE
+const profile = process.env.WCMAX_PROFILE
 if (!profile) {
-  console.error("name the profile to test: MAX_PROFILE=<profile> pnpm smoke:live")
+  console.error("name the profile to test: WCMAX_PROFILE=<profile> pnpm smoke:live")
   process.exit(2)
 }
 const store = new SessionStore({ profile })

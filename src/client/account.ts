@@ -93,8 +93,8 @@ export const createAccount = (deps: Dependencies) => {
         if (typeof token === "string" && token !== "" && deps.fromEnvironment()) {
           deps.warnAbout(
             "token_not_saved",
-            "MAX gave this session a new token, and it was not saved: the one in use came from MAX_TOKEN — " +
-              "if MAX_TOKEN stops working, log in again and set it anew",
+            "MAX gave this session a new token, and it was not saved: the one in use came from WCMAX_TOKEN — " +
+              "if WCMAX_TOKEN stops working, log in again and set it anew",
           )
         } else if (typeof token === "string" && token !== "") {
           try {

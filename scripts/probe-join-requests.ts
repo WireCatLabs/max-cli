@@ -1,12 +1,12 @@
 /**
  * Do MAX groups take join requests? Run by hand, never by CI, on a throwaway group (`MAX-71`).
  *
- *   MAX_PROFILE=mila pnpm probe:join-requests on <chat>        # 55 {chatId, options: {JOIN_REQUEST: true}}
- *   MAX_PROFILE=mila pnpm probe:join-requests requests <chat>  # 59 {chatId, type: JOIN_REQUEST, count}
- *   MAX_PROFILE=mila pnpm probe:join-requests off <chat>       # 55 {chatId, options: {JOIN_REQUEST: false}}
- *   MAX_PROFILE=mila pnpm probe:join-requests status <chat>    # the chat as this account's login lists it
- *   MAX_PROFILE=mila MAX_PROBE_LINK=<link> pnpm probe:join-requests join <chat>  # 57 {link}: what a request answers
- *   MAX_PROBE_USER=<id> pnpm probe:join-requests decline <chat>  # 77 {userIds, type: JOIN_REQUEST, operation: remove}
+ *   WCMAX_PROFILE=mila pnpm probe:join-requests on <chat>        # 55 {chatId, options: {JOIN_REQUEST: true}}
+ *   WCMAX_PROFILE=mila pnpm probe:join-requests requests <chat>  # 59 {chatId, type: JOIN_REQUEST, count}
+ *   WCMAX_PROFILE=mila pnpm probe:join-requests off <chat>       # 55 {chatId, options: {JOIN_REQUEST: false}}
+ *   WCMAX_PROFILE=mila pnpm probe:join-requests status <chat>    # the chat as this account's login lists it
+ *   WCMAX_PROFILE=mila WCMAX_PROBE_LINK=<link> pnpm probe:join-requests join <chat>  # 57 {link}: what a request answers
+ *   WCMAX_PROBE_USER=<id> pnpm probe:join-requests decline <chat>  # 77 {userIds, type: JOIN_REQUEST, operation: remove}
  *
  * Prints key names, value types and the values of `type`, `status` and option flags — never names,
  * links, ids or phones.
@@ -22,7 +22,7 @@ if (!["on", "off", "requests", "status", "join", "decline"].includes(step ?? "")
   console.error("usage: pnpm probe:join-requests on|off|requests|status <chat id>")
   process.exit(2)
 }
-const store = new SessionStore({ profile: process.env.MAX_PROFILE ?? "mila" })
+const store = new SessionStore({ profile: process.env.WCMAX_PROFILE ?? "mila" })
 const token = store.readToken()
 if (!token) {
   console.error("no session on this profile")
@@ -62,11 +62,11 @@ try {
     step === "status"
       ? {}
       : step === "join"
-        ? await connection.invoke(57, { link: process.env.MAX_PROBE_LINK ?? "" })
+        ? await connection.invoke(57, { link: process.env.WCMAX_PROBE_LINK ?? "" })
         : step === "decline"
           ? await connection.invoke(77, {
               chatId: id,
-              userIds: [BigInt(process.env.MAX_PROBE_USER ?? "0")],
+              userIds: [BigInt(process.env.WCMAX_PROBE_USER ?? "0")],
               type: "JOIN_REQUEST",
               operation: "remove",
             })
@@ -78,9 +78,11 @@ try {
   const viewer = String((login.profile as { contact?: { id?: unknown } } | undefined)?.contact?.id)
   const participants = (answer as { chat?: { participants?: Record<string, unknown> } }).chat?.participants
   if (participants) console.log(`  the viewer is among the chat's participants: ${viewer in participants}`)
-  if (process.env.MAX_PROBE_EXPECT) {
+  if (process.env.WCMAX_PROBE_EXPECT) {
     const ids = JSON.stringify(answer).match(/"id":(\d+)/g) ?? []
-    console.log(`  expected person among them: ${ids.some((one) => one.endsWith(`:${process.env.MAX_PROBE_EXPECT}`))}`)
+    console.log(
+      `  expected person among them: ${ids.some((one) => one.endsWith(`:${process.env.WCMAX_PROBE_EXPECT}`))}`,
+    )
   }
 } catch (error) {
   console.log(`refused: ${(error as Error).message.replace(/\d{5,}/g, "<id>")}`)

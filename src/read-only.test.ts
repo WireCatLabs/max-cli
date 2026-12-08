@@ -38,7 +38,7 @@ const locked = async (argv: string[], env: NodeJS.ProcessEnv = {}) => {
     tty: false,
     interactive: false,
     store,
-    env: { ...process.env, MAX_READ_ONLY: "1", ...env },
+    env: { ...process.env, WCMAX_READ_ONLY: "1", ...env },
     connection: () => new Connection({ createSocket: max.createSocket, timeoutMs: 50 }),
     botStore: (profile: string) => new BotTokenStore({ profile, keyring }),
     botFetch: async (input, init) => {
@@ -69,7 +69,7 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
-describe("MAX_READ_ONLY", () => {
+describe("WCMAX_READ_ONLY", () => {
   it("**keeps the session**: session end neither logs out on MAX nor forgets the token", async () => {
     const { code, error, frames, token } = await locked(["ro-end", "session", "end"])
 
@@ -77,7 +77,7 @@ describe("MAX_READ_ONLY", () => {
     expect(error).toMatchObject({
       code: "permission_error",
       reason: "access.denied",
-      message: expect.stringContaining("read-only (MAX_READ_ONLY)"),
+      message: expect.stringContaining("read-only (WCMAX_READ_ONLY)"),
     })
     expect(frames).toEqual([])
     expect(token).toBe("a-token")
@@ -87,7 +87,7 @@ describe("MAX_READ_ONLY", () => {
     ["session start", ["ro-start", "session", "start"]],
     ["setup", ["ro-setup", "setup", "--method", "token"]],
   ])("refuses %s before connecting", async (_name, argv) => {
-    const { code, error, frames, token } = await locked(argv, { MAX_TOKEN: "another-token" })
+    const { code, error, frames, token } = await locked(argv, { WCMAX_TOKEN: "another-token" })
 
     expect([code, error.code, frames]).toEqual([5, "permission_error", []])
     expect(token).toBe("a-token")
@@ -131,14 +131,14 @@ describe("MAX_READ_ONLY", () => {
     ["bot uploads put", ["bot", "uploads", "put", "UPLOAD"]],
   ])("refuses %s before it reaches MAX", async (_name, argv) => {
     // The bot's settings are resolved from the process environment, not the one handed to run().
-    vi.stubEnv("MAX_READ_ONLY", "1")
+    vi.stubEnv("WCMAX_READ_ONLY", "1")
     const upload = seeded("upload.txt")
     const words = argv.map((word) => (word === "UPLOAD" ? upload : word))
 
     const { code, error, writes } = await locked(["ro-bot", ...words])
 
     expect([code, error.code]).toEqual([5, "permission_error"])
-    expect(error.message).toContain("read-only (MAX_READ_ONLY)")
+    expect(error.message).toContain("read-only (WCMAX_READ_ONLY)")
     expect(writes).toEqual([])
   })
 

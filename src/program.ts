@@ -94,7 +94,7 @@ const definition = (options: RunOptions = {}): ProgramDefinition => ({
       { command: "contacts context <person>", does: "shared chats and the last messages each way" },
       { command: "schedule agent …", does: "an agent on a timer that reads and drafts, never sends" },
       { command: "bot messages send <chat>", does: "your bot, through MAX's official Bot API" },
-      { command: "MAX_READ_ONLY=1 max …", does: "an agent that can never send" },
+      { command: "WCMAX_READ_ONLY=1 max …", does: "an agent that can never send" },
     ],
   },
   commands: () => [
@@ -209,7 +209,7 @@ export const run = async (argv: string[], options: RunOptions = {}): Promise<num
       ...(recognizer ? { recognizer: (model: SpeechModel) => recognizer(model, modelsDirectory()) } : {}),
     }),
   )
-  const argvLog = process.env.MAX_TEST_ARGV_LOG
+  const argvLog = process.env.WCMAX_TEST_ARGV_LOG
   if (argvLog && code === 0 && argv.some((word) => word === "--version" || word === "-V")) {
     appendFileSync(argvLog, `${JSON.stringify({ command: "", options: ["--version"] })}\n`)
   }

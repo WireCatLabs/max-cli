@@ -21,7 +21,7 @@ import { SessionStore } from "../dist/session/store.js"
 import { buildRequest } from "../dist/spec/define.js"
 import { chatsHistory } from "../dist/spec/operations/chats.js"
 
-const store = new SessionStore({ profile: process.env.MAX_PROFILE ?? "default" })
+const store = new SessionStore({ profile: process.env.WCMAX_PROFILE ?? "default" })
 if (!store.readToken()) {
   console.error("no session on this profile — run `max session start` first")
   process.exit(2)
