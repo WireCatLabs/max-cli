@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**933 ✅ · 252 ⛔ · 0 ❌** — 387 commands, 798 options.
+**934 ✅ · 251 ⛔ · 0 ❌** — 387 commands, 798 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -884,7 +884,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `schedule pause` |  | ⛔ | cli-core src/cli/schedule/schedule.test.ts drives it through the shared schedule commands MAX mounts (0.624.0) |
 | `schedule resume` |  | ⛔ | cli-core src/cli/schedule/schedule.test.ts drives it through the shared schedule commands MAX mounts (0.624.0) |
 | `schedule exec` |  | ⛔ | cli-core src/cli/messenger/schedule.test.ts drives the runner this calls (runSchedule) and schedules.os.test.ts starts it from launchd and Task Scheduler on CI; the shared handler MAX mounts (0.250.1) |
-| `watch` |  | ⛔ | needs a running `max serve`; src/commands/watch.test.ts pins each line, live P6 |
+| `watch` |  | ✅ |  |
 | `watch` | `--events` | ⛔ | needs a running `max serve`; src/commands/watch.test.ts pins each line, live P6 |
 | `config show` |  | ✅ |  |
 | `config show` | `--bot` | ✅ |  |
