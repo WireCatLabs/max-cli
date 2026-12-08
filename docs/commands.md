@@ -1900,7 +1900,7 @@ max messages sync [chat] [options]
 | `--since-time <time>` | stop once it reaches messages older than this: ISO 8601, or 2h / 1d ago. |
 | `--last <n>` | stop once the newest n messages are held. |
 | `--catch-up` | prepare local search after this run; overrides search_catch_up. |
-| `--no-catch-up` | skip local preparation after this run. |
+| `--no-catch-up` | skip building conversations and embedding messages after this run, which a sync does by default until its deadline. |
 | `--catch-up-chunks <n>` | at most this many local vector chunks. |
 | `--catch-up-messages <n>` | skip a graph rebuild larger than this many messages. |
 | `--catch-up-time <duration>` | local preparation time budget, 30s by default. |
@@ -1910,7 +1910,7 @@ max messages sync [chat] [options]
 | `--dry-run` | only estimate how many messages, requests and minutes a full fetch would still take — from the store, no request. |
 | `--query <query>` | store what `search messages <query>` finds on the messenger's server and shows unstored; not with a chat or --all. |
 
-**Returns:** message sync — chat, held, ranges, missing, requests, runs, seconds, fetched, and 22 more; every field: max commands info messages sync
+**Returns:** message sync — chat, held, ranges, missing, requests, runs, seconds, fetched, and 23 more; every field: max commands info messages sync
 
 **Example:** `max personal messages sync "Book club" --last 100`
 
@@ -4597,7 +4597,7 @@ max search all <query> [options]
 | `--backend <archive\|server\|both>` | where to search: the local archive, the messenger's server (default: both; message discovery uses archive only), or both. |
 | `--server-time <duration>` | stop waiting for the server after this long (default: 5s). |
 
-**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 23 more; every field: max commands info search all
+**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 24 more; every field: max commands info search all
 
 **Example:** `max personal search all draft`
 
@@ -4927,16 +4927,12 @@ allowed: no yes needed; ask: --yes needed, an agent may pass it; denied: refused
 **Меняет что-то только на этом компьютере.**
 
 ```sh
-max models chats set <mode> [options]
+max models chats set <mode>
 ```
 
 | Аргумент | | Что это |
 |---|---|---|
 | `mode` | обязательный | allowed, ask or denied. |
-
-| Опция | Что делает |
-|---|---|
-| `--from-app` | you did this in WireCat Desktop. |
 
 **Returns:** chat sending — mode, meaning, since, since_local, changed; every field: max commands info models chats set
 
@@ -6263,7 +6259,7 @@ max mcp config [options]
 
 ### `max mcp add`
 
-add this profile's local MCP server to Codex or Claude Code
+add this profile's local MCP server to Codex, Claude Code or Hermes Agent
 
 **Меняет что-то только на этом компьютере.**
 
@@ -6273,7 +6269,7 @@ max mcp add <client> [options]
 
 | Аргумент | | Что это |
 |---|---|---|
-| `client` | обязательный | codex or claude-code. |
+| `client` | обязательный | codex, claude-code or hermes. |
 
 | Опция | Что делает |
 |---|---|

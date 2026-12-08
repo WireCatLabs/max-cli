@@ -20,7 +20,11 @@ export const mcpHandshake = async ({
   scriptPath: string
   env: NodeJS.ProcessEnv
 }): Promise<number> => {
-  const child = spawn(execPath, [scriptPath, "mcp", "serve"], { env, stdio: ["pipe", "pipe", "ignore"] })
+  const child = spawn(execPath, [scriptPath, "mcp", "serve"], {
+    env,
+    stdio: ["pipe", "pipe", "ignore"],
+    windowsHide: true,
+  })
   const send = (message: object) => child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`)
   const lines = createInterface({ input: child.stdout })
 
