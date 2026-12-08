@@ -3858,7 +3858,7 @@
         "mcp",
         "add"
       ],
-      "summary": "add this profile's local MCP server to Codex or Claude Code",
+      "summary": "add this profile's local MCP server to Codex, Claude Code or Hermes Agent",
       "effects": {
         "remote": "none",
         "local": "write"

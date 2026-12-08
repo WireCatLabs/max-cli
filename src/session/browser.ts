@@ -102,7 +102,8 @@ export const tokenFromChromium = async ({
   const child = spawn(
     binary,
     [`--user-data-dir=${profile}`, "--remote-debugging-pipe", "--no-first-run", "--no-default-browser-check", WEB_MAX],
-    { stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"] },
+    // The owner signs in inside this window, so it must not start hidden.
+    { stdio: ["ignore", "ignore", "ignore", "pipe", "pipe"], windowsHide: false },
   )
   const browser = new ChromiumSession(child, profile)
   track(browser)

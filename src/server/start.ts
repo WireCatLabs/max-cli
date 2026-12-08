@@ -59,6 +59,7 @@ export const startInBackground = (
   const child = spawn(process.execPath, [entry, "--no-record", "serve", ...serveArgs], {
     detached: true,
     stdio: ["ignore", "ignore", log],
+    windowsHide: true,
     env: { ...serverEnvironment(process.env, store.profile), ...env },
   })
   child.unref()
