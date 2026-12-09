@@ -6259,7 +6259,7 @@ max mcp config [options]
 
 ### `max mcp add`
 
-add this profile's local MCP server to Codex, Claude Code or Hermes Agent
+add this profile's local MCP server to Codex, Claude Code or Hermes Agent, and say how many of its tools may write
 
 **Меняет что-то только на этом компьютере.**
 
@@ -6273,10 +6273,10 @@ max mcp add <client> [options]
 
 | Опция | Что делает |
 |---|---|
-| `--allow-writes` | acknowledge that this profile offers writing tools. |
+| `--allow-writes` | not needed any more: mcp add installs a profile that may write without it. |
 | `--permission <key=level>` | make a permission stricter for this server only, like messages.send=deny; it never loosens the profile; repeat for more keys. |
 
-**Example:** `max personal mcp add codex --allow-writes`
+**Example:** `max personal mcp add codex`
 
 ### `max mcp check`
 

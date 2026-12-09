@@ -98,9 +98,11 @@ max personal inbox                 # непрочитанное во всех ч
 - **ChatGPT или Claude в браузере** подключаются через ваш собственный туннель, после входа по одноразовому коду.
 
 ```sh
-max personal mcp add claude-code --allow-writes   # или: codex
-max personal mcp config                           # запись для Claude Desktop, Cursor и других
+max personal mcp add claude-code   # или: codex
+max personal mcp config            # запись для Claude Desktop, Cursor и других
 ```
+
+`mcp add` говорит, сколько инструментов профиля могут писать, и как отключить запись: `max config set writes off`.
 
 Подробнее: [агенты и MCP](https://wirecat.dev/ru/docs/max/mcp) · [из браузера](https://wirecat.dev/ru/docs/max/remote) ·
 [рецепты](https://wirecat.dev/ru/docs/max/recipes)
