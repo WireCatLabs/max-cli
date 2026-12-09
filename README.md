@@ -70,6 +70,9 @@
 
 ## Быстрый старт
 
+В [WireCat Desktop](https://wirecat.dev/ru/download) добавьте MAX из списка инструментов и войдите по QR-коду из
+приложения MAX на телефоне или по токену из web.max.ru. Или в терминале:
+
 ```sh
 pnpm add -g @wirecat/max-cli       # или: npm install -g @wirecat/max-cli
 max personal setup                 # вход по QR-коду и навык для агента
@@ -80,7 +83,7 @@ max personal inbox                 # непрочитанное во всех ч
 `personal` это имя, которое вы выбираете для аккаунта, потом можно добавить `work` или любое другое. `setup` ставит и
 навык для агента. Войти можно и по SMS через web.max.ru, подробности в `max personal setup --help`.
 
-Нужен Node.js 22.16+ или 24+, либо Bun 1.3+. Попробовать без установки: `npx @wirecat/max-cli --help`.
+Нужен Node.js 22.16 или более поздний 22.x, или Node.js 24 и новее. Подойдет и Bun 1.3+. Попробовать без установки: `npx @wirecat/max-cli --help`.
 
 Подробнее: [установка](https://wirecat.dev/ru/docs/max/installation), с Windows и pnpm.
 
