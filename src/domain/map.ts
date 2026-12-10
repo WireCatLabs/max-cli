@@ -42,14 +42,31 @@ export interface NameLookup {
   viewerId?: Id
 }
 
-export const toChat = (raw: Payload): Chat => ({
-  id: asId(raw.id) ?? "",
-  title: text(raw.title),
-  kind: chatKind(raw.type),
-  unreadCount: count(raw.newMessages),
-  lastMessageAt: timestamp(raw.lastEventTime ?? asRecord(raw.lastMessage)?.time),
-  participantsCount: count(raw.participantsCount),
-})
+/**
+ * A dialog's id is MAX's own, never its partner's, so the partner travels as `partnerId` and the store records them as
+ * the dialog's member. `viewerId` is the owner's id, which MAX lists among a dialog's participants.
+ */
+export const toChat = (raw: Payload, viewerId?: Id): Chat => {
+  const kind = chatKind(raw.type)
+  const partnerId = kind === "dialog" ? partnerIn(raw, viewerId) : undefined
+  return {
+    id: asId(raw.id) ?? "",
+    title: text(raw.title),
+    kind,
+    unreadCount: count(raw.newMessages),
+    lastMessageAt: timestamp(raw.lastEventTime ?? asRecord(raw.lastMessage)?.time),
+    participantsCount: count(raw.participantsCount),
+    ...(partnerId === undefined ? {} : { partnerId }),
+  }
+}
+
+/** The one participant who is not the owner; none when MAX lists no one else, or more than one. */
+export const partnerIn = (raw: Payload, viewerId: Id | undefined): Id | undefined => {
+  const participants = asRecord(raw.participants)
+  if (participants === undefined) return undefined
+  const others = Object.keys(participants).filter((id) => id !== viewerId)
+  return others.length === 1 ? others[0] : undefined
+}
 
 /**
  * The owner's mute of one chat, from LOGIN's `config.chats[<id>].dontDisturbUntil`: -1 for good, 0 not muted, else

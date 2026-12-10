@@ -6,14 +6,14 @@ import {
   pickPerson as pickStoredPerson,
   type QuotedMessage,
 } from "@wirecat/cli-core"
-import { toChat, toContact } from "../domain/map.js"
+import { partnerIn, toChat, toContact } from "../domain/map.js"
 import type { wireClient } from "../generated/client.generated.js"
 import type { Payload } from "../protocol/frame.js"
 import type { MaxRecord } from "../record.js"
 import { isId } from "../resolve.js"
 import type { SessionStore } from "../session/store.js"
 import type { WarningCode } from "../wire-events.js"
-import { asArray, batched, CONTACT_INFO_BATCH, isPresent, needsName, reasonOf, record } from "./values.js"
+import { asArray, batched, CONTACT_INFO_BATCH, isPresent, needsName, reasonOf } from "./values.js"
 
 interface Dependencies {
   keep: (what: string, write: (record: MaxRecord) => Promise<void>) => Promise<void>
@@ -128,12 +128,7 @@ export const createPeople = (deps: Dependencies) => {
   }
 
   function partnerOf(chat: Payload): Id | undefined {
-    const participants = record(chat.participants)
-    if (!participants) return undefined
-
-    const viewerId = deps.store.viewerId()
-    const others = Object.keys(participants).filter((id) => id !== viewerId)
-    return others.length === 1 ? others[0] : undefined
+    return partnerIn(chat, deps.store.viewerId())
   }
 
   async function lookupPerson(reference: string): Promise<Contact> {

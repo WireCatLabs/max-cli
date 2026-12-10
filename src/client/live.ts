@@ -230,7 +230,9 @@ export const createLive = (deps: Dependencies) => {
     change: async (opcode: number, payload: Payload): Promise<MessageChange | undefined> => {
       const whole = record(payload.chat)
       if (opcode === CHAT_CHANGED || (opcode === NEW_MESSAGE && whole)) {
-        return whole && asId(whole.id) !== undefined ? { event: "chat", chat: toChat(whole) } : undefined
+        return whole && asId(whole.id) !== undefined
+          ? { event: "chat", chat: toChat(whole, deps.store.viewerId()) }
+          : undefined
       }
       const chatId = asId(payload.chatId)
       if (chatId === undefined) return undefined
