@@ -126,5 +126,6 @@ export const toChat = (chat: BotChat): Chat => ({
   unreadCount: null,
   lastMessageAt: iso(chat.last_event_time),
   participantsCount: chat.participants_count,
+  ...(chat.dialog_with_user ? { partnerId: chat.dialog_with_user.user_id } : {}),
   providerMetadata: { status: chat.status, isPublic: chat.is_public },
 })

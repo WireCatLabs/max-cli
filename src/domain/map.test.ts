@@ -30,6 +30,13 @@ describe("toChat", () => {
     expect(toChat({ ...chatWire, type: "CHANNEL" }).kind).toBe("channel")
   })
 
+  it("names a dialog's partner, the one participant who is not the owner, and no one in a group", () => {
+    const dialog = { ...chatWire, type: "DIALOG", participants: { 10000001: 0, 10000002: 0 } }
+    expect(toChat(dialog, "10000001").partnerId).toBe("10000002")
+    expect(toChat(dialog).partnerId).toBeUndefined()
+    expect(toChat({ ...dialog, type: "CHAT" }, "10000001").partnerId).toBeUndefined()
+  })
+
   it("says `unknown` rather than guessing at a type it has never seen", () => {
     expect(toChat({ ...chatWire, type: "SOMETHING_NEW" }).kind).toBe("unknown")
   })

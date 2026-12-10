@@ -1256,7 +1256,7 @@ people you have a one-to-one chat with
 
 ### `max contacts list`
 
-people you have a one-to-one chat with; name: matches the name, your local alias or the @username, notes: your private notes about them
+people you have a one-to-one chat with; name: matches the name, your local alias or the @username, notes: your private notes about them, kind: what the contact is (person, bot, service, organization; -kind:person for all the others)
 
 ```sh
 max contacts list [query] [options]

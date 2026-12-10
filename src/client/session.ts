@@ -158,7 +158,8 @@ export const createSession = (deps: Dependencies) => {
     if (closed) throw new CliError("network_error", "the client is closed")
     if (deps.resume) mergeChanged(deps.resume.chats)
     else await readRestOfChats()
-    await mergeLogin(viewerId)
+    // A profile with no id gives "", and its dialogs would name no partner: the id this profile logged in with before.
+    await mergeLogin(viewerId || state.viewerId)
     if (closed) throw new CliError("network_error", "the client is closed")
   }
 
@@ -231,14 +232,15 @@ export const createSession = (deps: Dependencies) => {
     for (const raw of chats) {
       const chat = toChat(raw)
       // A channel lists four of its hundred and seventy-eight thousand subscribers, so its
-      // `participants` is not a membership — storing it would be storing a wrong answer.
-      if (!chat.id || chat.kind === "channel") continue
+      // `participants` is not a membership — storing it would be storing a wrong answer. A dialog's
+      // member is its `partnerId`: its participants hold the owner too when the owner's id is unknown.
+      if (!chat.id || chat.kind === "channel" || chat.kind === "dialog") continue
       const participants = participantsOf(raw, viewerId)
       if (participants !== undefined) members.set(chat.id, participants)
     }
 
     const delta = {
-      chats: chats.map(toChat).filter((chat) => chat.id !== ""),
+      chats: chats.map((raw) => toChat(raw, viewerId)).filter((chat) => chat.id !== ""),
       people: asArray(snapshot().contacts)
         .map(toContact)
         .filter((contact) => contact.id !== ""),

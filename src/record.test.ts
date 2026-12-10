@@ -45,9 +45,14 @@ const setUp = () => {
     served = false,
     act: (client: MaxClient) => Promise<unknown> = (client) => client.chats.list(),
     chats = login.chats,
+    profile = login.profile,
   ) => {
     const max = mockMax({
-      answers: { [Opcode.SESSION_INIT]: {}, [Opcode.LOGIN]: { ...login, chats }, [Opcode.CONTACT_UPDATE]: {} },
+      answers: {
+        [Opcode.SESSION_INIT]: {},
+        [Opcode.LOGIN]: { ...login, chats, profile },
+        [Opcode.CONTACT_UPDATE]: {},
+      },
     })
     const record = maxRecord({ account: () => session.readState().viewerId, env })
     const Wire = served ? Served : Connection
@@ -65,7 +70,7 @@ const setUp = () => {
     }
     return max.sent.find((call) => call.opcode === Opcode.LOGIN)?.payload
   }
-  return { env, loginOnce }
+  return { env, loginOnce, session }
 }
 
 describe("the record", () => {
@@ -94,6 +99,35 @@ describe("the record", () => {
     expect((await store.roster.members(key, "111")).map((member) => member.name)).toEqual(["Someone Else"])
     expect((await store.sync.syncState(key, "login.marker"))?.value).toBe("1789776000000")
     expect((await store.chats.chats({ provider: "max", account: "99" }, {})).items).toEqual([])
+    await store.close()
+  })
+
+  it("records a dialog's partner, never the owner, so contacts find them", async () => {
+    const { env, loginOnce } = setUp()
+    const key = { provider: "max", account: ME }
+
+    await loginOnce()
+
+    const store = await openStore({ env })
+    expect((await store.roster.members(key, "222")).map((member) => member.id)).toEqual(["10000002"])
+    expect((await store.people.contacts(key, { order: "name", limit: 10 })).items.map(({ id }) => id)).toEqual([
+      "10000002",
+    ])
+    expect((await store.chats.chatsWith(key, "10000002")).map(({ id }) => id)).toContain("222")
+    await store.close()
+  })
+
+  it("records a dialog's partner at login when the login's profile has no id but the profile knows its own", async () => {
+    const { env, loginOnce, session } = setUp()
+    session.writeState({ ...session.readState(), viewerId: ME })
+
+    const nameOnly = { contact: { names: login.profile.contact.names } } as typeof login.profile
+    await loginOnce(false, (client) => client.connect(), login.chats, nameOnly)
+
+    const store = await openStore({ env })
+    expect((await store.roster.members({ provider: "max", account: ME }, "222")).map(({ id }) => id)).toEqual([
+      "10000002",
+    ])
     await store.close()
   })
 

@@ -63,7 +63,8 @@ export const createChatReads = (deps: Dependencies) => {
         if (mapped.kind !== "dialog") return mapped
 
         const partner = deps.partnerOf(chat)
-        const named = partner === undefined ? mapped : { ...mapped, providerMetadata: { partnerId: partner } }
+        const named =
+          partner === undefined ? mapped : { ...mapped, partnerId: partner, providerMetadata: { partnerId: partner } }
         if (mapped.title !== null) return named
         return { ...named, title: partner === undefined ? null : (people.get(partner)?.name ?? null) }
       })
