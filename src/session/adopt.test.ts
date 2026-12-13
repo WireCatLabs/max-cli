@@ -124,7 +124,7 @@ describe("where the token is kept (WC-SECR-4)", () => {
   it("reads no token before a sign-in when the keyring fails, and still says so to every other read", async () => {
     const { client, store } = setup(mockMax({ answers }), undefined, brokenKeyring())
     expect(store.tokenBeforeSignIn()).toBeUndefined()
-    expect(() => store.readToken()).toThrow(expect.objectContaining({ details: { reason: "keyring.unreachable" } }))
+    expect(() => store.readToken()).toThrow(expect.objectContaining({ details: { reason: "credentials.unreachable" } }))
     await client.close()
   })
 

@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto"
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import {
+  CREDENTIALS_UNREACHABLE,
   type CredentialSource,
   Credentials,
   isCliError,
@@ -114,7 +115,7 @@ export class SessionStore {
     try {
       return this.readToken()
     } catch (error) {
-      if (isCliError(error) && error.details.reason === "keyring.unreachable") return undefined
+      if (isCliError(error) && error.details.reason === CREDENTIALS_UNREACHABLE) return undefined
       throw error
     }
   }
