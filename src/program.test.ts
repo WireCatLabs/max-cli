@@ -269,9 +269,9 @@ describe("the program", () => {
   })
 
   it("promises only what `--trace` actually does", async () => {
-    // `commander` wraps the column, so the promise is checked in the piece that survives wrapping.
+    // `commander` wraps the column at a width that moves with the longest flag, so line breaks are ignored.
     const { stdout } = await runWith(["--help-all"])
-    expect(stdout).toContain("ids and timings")
+    expect(stdout.replace(/\s+/g, " ")).toContain("ids and timings")
     // It said "without anything that identifies you" until 2026-09-20, and the line names the chat.
     expect(stdout).not.toContain("without anything that identifies you")
   })
