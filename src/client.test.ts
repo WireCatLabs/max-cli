@@ -155,8 +155,8 @@ describe("MaxClient", () => {
       details: { reason: "credentials.unreachable" },
     })
     await expect(new MaxClient({ store, connection: connection() }).connect()).rejects.toMatchObject({
-      code: "configuration_error",
-      details: { reason: "keyring.unreachable" },
+      code: "provider_unavailable",
+      details: { reason: "credentials.unreachable" },
     })
   })
 

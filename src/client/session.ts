@@ -1,4 +1,4 @@
-import { CliError, isCliError } from "@wirecat/cli-base"
+import { CliError } from "@wirecat/cli-base"
 import type { Id } from "@wirecat/cli-core"
 import { toChat, toContact, toProfile } from "../domain/map.js"
 import type { Invoke, wireClient } from "../generated/client.generated.js"
@@ -63,15 +63,9 @@ export const createSession = (deps: Dependencies) => {
   async function performConnect({ token: candidate }: { token?: string } = {}): Promise<void> {
     if (deps.offline)
       throw new CliError("validation_error", "`--offline` reads through the shared store; it cannot connect to MAX")
-    let token: string | undefined
-    try {
-      token = candidate ?? deps.store.readToken()
-    } catch (error) {
-      // A background run retries later, when the keyring opens again (MAX-50).
-      if (deps.background && isCliError(error) && error.details.reason === "keyring.unreachable")
-        throw new CliError("provider_unavailable", error.message, { reason: "credentials.unreachable" })
-      throw error
-    }
+    // A keyring that does not answer throws cli-base's credentials.unreachable, which a background run retries later,
+    // when the keyring opens again (MAX-50).
+    const token = candidate ?? deps.store.readToken()
     if (!token) {
       const profile = deps.store.profile
       // A keyring that answers without the token leaves the state file as the only witness: a
