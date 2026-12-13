@@ -282,7 +282,7 @@ export const SHELL_OVERRIDES: Readonly<{
         {
           flags: "--credential-storage <storage>",
           description:
-            "where the token is kept: keyring (the default, which falls back to a private file by itself when no keyring works), or file, not recommended",
+            "where the token is kept: keyring only (a locked keyring is an error) or file only, not recommended; left out, the keyring with a private file behind it",
           takes_value: true,
           mandatory: false,
           choices: ["keyring", "file"],

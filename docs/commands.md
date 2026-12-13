@@ -40,9 +40,10 @@ max [профиль] [опции] <команда> <действие> [аргу�
 | `--timeout <duration>` | give up on the whole command after this — 30s, 2m, 500ms. |
 | `--offline` | answer from what was recorded and never connect; fails if nothing was. |
 | `--no-input` | never prompt or open interactive login; piped input remains available. |
+| `--credential-storage <storage>` | where sign-ins are kept: keyring only (a locked keyring is an error) or file only; left out, the keyring with a private file behind it; WIRECAT_CREDENTIAL_STORAGE says the same for every tool. |
 | `--max-input-bytes <bytes>` | maximum buffered input bytes (default: 16777216). |
 | `--max-output-bytes <bytes>` | maximum machine output bytes (default: 4194304; 0 disables). |
-| `--brief` | found messages as reference, title, time, sender and excerpt only. |
+| `--brief` | found messages as reference, title, time, sender and excerpt only; listed messages without provider fields. |
 | `--full` | found messages with their whole text and every provider field. |
 | `--compact` | one line per item for an agent: reference first, text last, paging and next steps as # lines. |
 | `--dry-run` | preview parsed arguments and permissions before running the action. |
@@ -73,7 +74,7 @@ max session start [method] [options]
 | Опция | Что делает |
 |---|---|
 | `--answer-stdin` | with --json and no terminal: print each question as a `needs` line on stderr and read its answer, one line, from stdin. |
-| `--credential-storage <storage>` | where the token is kept: keyring (the default, which falls back to a private file by itself when no keyring works), or file, not recommended. Одно из: `keyring`, `file`. По умолчанию: `keyring`. |
+| `--credential-storage <storage>` | where the token is kept: keyring only (a locked keyring is an error) or file only, not recommended; left out, the keyring with a private file behind it. Одно из: `keyring`, `file`. По умолчанию: `keyring`. |
 
 **Example:** `max personal session start`
 
@@ -232,7 +233,7 @@ max account remove [options]
 | `--delete-data` | delete what the store and the tool's own files hold of this account. |
 | `--dry-run` | list what it would remove and keep, and change nothing. |
 
-**Returns:** account removal — profile, data, dry_run, account, revoked, config_file, removed, kept; every field: max commands info account remove
+**Returns:** account removal — profile, data, dry_run, account, revoked, config_file, removed, kept, and 1 more; every field: max commands info account remove
 
 **Example:** `max personal account remove --keep-data --dry-run`, `max personal account remove --delete-data --yes`
 
@@ -328,7 +329,7 @@ the chats this account is in
 
 ### `max chats list`
 
-chats, newest first, archived ones included; the query is answered from the local store, so online, where the messenger filters nothing, it needs --offline
+chats, newest first, archived ones included; a bare word finds a chat by its title, as title: does. The messenger filters nothing, so a query is answered from the local store, online too, and meta.as_of says when the store last saved the whole chat list
 
 ```sh
 max chats list [query] [options]
@@ -1741,7 +1742,7 @@ max messages list <chat> [query] [options]
 | `--transcribe` | turn voice messages not heard yet into text — by the messenger where it can, else by a model on this machine; can take minutes. |
 | `--model <model>` | which downloaded speech model hears them, with --transcribe; `models list` shows them. |
 
-**Returns:** message — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 34 more; every field: max commands info messages list
+**Returns:** message — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 35 more; every field: max commands info messages list
 
 **Next usually:** `max messages links <chat> <message>`, `max messages transcribe <chat> <message>`, `max stats messages evidence <message>`
 
@@ -1760,7 +1761,7 @@ max messages show <chat> [message]
 | `chat` | обязательный | a chat: its id, or part of its title; or a msg: locator, with no message id after it. |
 | `message` | необязательный | the message id. |
 
-**Returns:** message — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 34 more; every field: max commands info messages show
+**Returns:** message — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 35 more; every field: max commands info messages show
 
 **Next usually:** `max messages links <chat> <message>`, `max messages transcribe <chat> <message>`, `max stats messages evidence <message>`
 
@@ -1789,7 +1790,7 @@ max messages context <chat> [message] [options]
 | `--before-n <n>` | how many before it. По умолчанию: `5`. |
 | `--after-n <n>` | how many after it. По умолчанию: `5`. |
 
-**Returns:** message context — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 46 more; every field: max commands info messages context
+**Returns:** message context — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 47 more; every field: max commands info messages context
 
 **Example:** `max personal messages context "Book club" 101 --before-n 3 --after-n 3`
 
@@ -1907,10 +1908,10 @@ max messages sync [chat] [options]
 | `--full-history` | read and keep this chat's history in full from now on, past the history limits (history_* settings). |
 | `--with-muted` | with --all: also read the chats the owner muted, as history_muted true does. |
 | `--background` | run as a job that outlives this command; `store jobs show` follows it. |
-| `--dry-run` | only estimate how many messages, requests and minutes a full fetch would still take — from the store, no request. |
+| `--dry-run` | only estimate how many messages, requests and minutes this fetch would still take — from the store, no request; --since-time and --last narrow it, --all sums every stored chat. |
 | `--query <query>` | store what `search messages <query>` finds on the messenger's server and shows unstored; not with a chat or --all. |
 
-**Returns:** message sync — chat, held, ranges, missing, requests, runs, seconds, fetched, and 23 more; every field: max commands info messages sync
+**Returns:** message sync — chat, held, ranges, missing, requests, runs, seconds, estimated, and 28 more; every field: max commands info messages sync
 
 **Example:** `max personal messages sync "Book club" --last 100`
 
@@ -2384,7 +2385,7 @@ max store export [chat] [options]
 | `--all` | with --output-dir: every stored chat of this account. |
 | `--encrypt` | compress and encrypt with a password, typed at a hidden prompt or piped on stdin; it is never kept — lose it and the file cannot be opened. |
 
-**Returns:** store export — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 39 more; every field: max commands info store export
+**Returns:** store export — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 40 more; every field: max commands info store export
 
 **Example:** `max personal store export "Book club" --output ./messages.jsonl`
 
@@ -3654,7 +3655,7 @@ max conversations show <conversation> [message]
 | `conversation` | обязательный | a conversation id from `conversations list`; or a chat: its id, or part of its title, with a message. |
 | `message` | необязательный | a message id in that chat: show the conversation it is in. |
 
-**Returns:** conversation details — id, chat, first_message, started_at, ended_at, messages_count, senders_count, built_at, and 46 more; every field: max commands info conversations show
+**Returns:** conversation details — id, chat, first_message, started_at, ended_at, messages_count, senders_count, built_at, and 47 more; every field: max commands info conversations show
 
 **Example:** `max personal conversations show "Book club" 101`
 
@@ -4597,7 +4598,7 @@ max search all <query> [options]
 | `--backend <archive\|server\|both>` | where to search: the local archive, the messenger's server (default: both; message discovery uses archive only), or both. |
 | `--server-time <duration>` | stop waiting for the server after this long (default: 5s). |
 
-**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 24 more; every field: max commands info search all
+**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 26 more; every field: max commands info search all
 
 **Example:** `max personal search all draft`
 
@@ -5852,7 +5853,7 @@ max watch [options]
 |---|---|
 | `--events` | also print edits, deletions, reactions, reads and chat changes; every line then names its event. |
 
-**Returns:** watch item — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 35 more; every field: max commands info watch
+**Returns:** watch item — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 36 more; every field: max commands info watch
 
 **Example:** `max personal watch --jsonl --timeout 30s`
 
@@ -6673,7 +6674,7 @@ max bot messages list <chat> [query] [options]
 |---|---|
 | `--limit <n>` | how many, the newest. |
 
-**Returns:** message — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 34 more; every field: max commands info bot messages list
+**Returns:** message — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 35 more; every field: max commands info bot messages list
 
 **Next usually:** `max messages links <chat> <message>`, `max messages transcribe <chat> <message>`, `max bot messages show <chat> <message>`
 
