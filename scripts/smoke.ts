@@ -83,9 +83,12 @@ check("`runs list` says on stderr why it is empty", empty.stderr.includes("nothi
 const recordedRun = maxHere("doctor", "--record", "--json")
 check("a recorded command exits cleanly", recordedRun.status === 0)
 check("a recorded command still prints its own answer", JSON.parse(recordedRun.stdout).item?.cli?.command === "max")
-// With no keyring, "no session" could hide a sign-in the keyring still holds (cli-base keyring.unreachable).
+// With no keyring, "no session" could hide a sign-in the keyring still holds (cli-base credentials.unreachable).
 const endWithoutKeyring = maxHere("session", "end", "--json")
-check("session end names a keyring that does not answer", endWithoutKeyring.stderr.includes('"keyring.unreachable"'))
+check(
+  "session end names a keyring that does not answer",
+  endWithoutKeyring.stderr.includes('"credentials.unreachable"'),
+)
 const failedRun = maxHere("chats", "list", "--no-serve", "--json")
 check("a command without a session fails", failedRun.status !== 0)
 
