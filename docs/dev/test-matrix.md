@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**935 ✅ · 251 ⛔ · 0 ❌** — 387 commands, 799 options.
+**935 ✅ · 254 ⛔ · 0 ❌** — 388 commands, 801 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -302,6 +302,9 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `store rebuild` |  | ✅ |  |
 | `store backup` |  | ✅ |  |
 | `store backup` | `--encrypt` | ✅ |  |
+| `store compact` |  | ⛔ | cli-core 3.22.2 src/cli/messenger/store-compact.test.ts compacts a synthetic store, with --dry-run and --keep-copy; MAX mounts the shared command unchanged |
+| `store compact` | `--dry-run` | ⛔ | cli-core 3.22.2 src/cli/messenger/store-compact.test.ts compacts a synthetic store, with --dry-run and --keep-copy; MAX mounts the shared command unchanged |
+| `store compact` | `--keep-copy` | ⛔ | cli-core 3.22.2 src/cli/messenger/store-compact.test.ts compacts a synthetic store, with --dry-run and --keep-copy; MAX mounts the shared command unchanged |
 | `store restore` |  | ✅ |  |
 | `store decrypt` |  | ✅ |  |
 | `store decrypt` | `--output` | ✅ |  |

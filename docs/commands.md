@@ -2435,7 +2435,7 @@ the store file: where it is, its size, its schema against the one this tool spea
 max store info
 ```
 
-**Returns:** store info — path, exists, schema, opens, error, bytes, journal_mode, pages, and 12 more; every field: max commands info store info
+**Returns:** store info — path, exists, schema, opens, error, bytes, journal_mode, pages, and 13 more; every field: max commands info store info
 
 **Example:** `max personal store info`
 
@@ -2504,6 +2504,25 @@ max store backup <file> [options]
 **Returns:** store backup — path, from, bytes, schema, rows, encrypted; every field: max commands info store backup
 
 **Example:** `max personal store backup ./backup.db`
+
+### `max store compact`
+
+copy the store into a new file without its free pages, with each table's pages together, check the copy and put it in place; needs about the store's used size free beside it, and nothing else may have the store open. Faster cold searches and a smaller file; loses nothing
+
+**Меняет что-то только на этом компьютере.**
+
+```sh
+max store compact [options]
+```
+
+| Опция | Что делает |
+|---|---|
+| `--dry-run` | say how much it would give back and whether it fits, and change nothing. |
+| `--keep-copy` | keep the store as it was beside the new one, as <store>.pre-compact. |
+
+**Returns:** store compact — path, exists, dry_run, bytes, page_size, pages, free_pages, free_percent, and 17 more; every field: max commands info store compact
+
+**Example:** `max personal store compact --dry-run`
 
 ### `max store restore`
 
