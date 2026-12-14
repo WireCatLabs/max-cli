@@ -4616,6 +4616,7 @@ max search all <query> [options]
 | `--timezone <zone>` | the IANA timezone for calendar date boundaries. |
 | `--backend <archive\|server\|both>` | where to search: the local archive, the messenger's server (default: both; message discovery uses archive only), or both. |
 | `--server-time <duration>` | stop waiting for the server after this long (default: 5s). |
+| `--no-rerank` | keep the messages in the order words and meaning found them: no reranker model reads the first 50 (search_reranker: off in the config file turns it off for good). |
 
 **Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 26 more; every field: max commands info search all
 

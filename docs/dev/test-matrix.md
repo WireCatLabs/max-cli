@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**935 ✅ · 254 ⛔ · 0 ❌** — 388 commands, 801 options.
+**935 ✅ · 255 ⛔ · 0 ❌** — 388 commands, 802 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -690,6 +690,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `search all` | `--timezone` | ✅ |  |
 | `search all` | `--backend` | ⛔ | cli-core src/cli/messenger/messenger.test.ts covers archive (never connects), server and both for search all |
 | `search all` | `--server-time` | ⛔ | cli-core src/cli/messenger/messenger.test.ts bounds the server step; search all passes it unchanged |
+| `search all` | `--no-rerank` | ⛔ | cli-core's search all; src/cli/messenger/search-envelope.test.ts and src/services/search-all-rerank.test.ts drive the flag, and max only passes it through |
 | `search messages` |  | ✅ |  |
 | `search messages` | `--sync-first` | ✅ |  |
 | `search messages` | `--max-chats` | ✅ |  |
