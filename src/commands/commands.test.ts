@@ -190,6 +190,7 @@ describe("max commands", () => {
       "store migrate",
       "store rebuild",
       "store backup",
+      "store compact",
       "store restore",
       "store decrypt",
       "store repair",

@@ -1576,6 +1576,19 @@
     {
       "path": [
         "store",
+        "compact"
+      ],
+      "summary": "give the store's free pages back to the disk and put its pages in order",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "messages",
+      "entity": "store_compact"
+    },
+    {
+      "path": [
+        "store",
         "restore"
       ],
       "summary": "restore a backup and keep the current store, or roll back a breaking upgrade",
