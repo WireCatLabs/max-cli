@@ -17,4 +17,11 @@ export const SEARCH_ALL_UNTESTED: Untested[] = [
     option: "--quick",
     reason: "cli-core's search all; its search-all-quick tests drive it, and the flag only narrows the shared search",
   },
+  {
+    command: "search all",
+    option: "--no-rerank",
+    reason:
+      "cli-core's search all; src/cli/messenger/search-envelope.test.ts and src/services/search-all-rerank.test.ts " +
+      "drive the flag, and max only passes it through",
+  },
 ]
