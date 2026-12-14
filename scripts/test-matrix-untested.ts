@@ -86,6 +86,12 @@ export const UNTESTED: Untested[] = [
     reason:
       "cli-core 0.633.0 src/cli/messenger/store-import.test.ts loads a synthetic seed and refuses the owner's real store; MAX mounts the shared command unchanged",
   },
+  ...[undefined, "--dry-run", "--keep-copy"].map((option) => ({
+    command: "store compact",
+    ...(option ? { option } : {}),
+    reason:
+      "cli-core 3.22.2 src/cli/messenger/store-compact.test.ts compacts a synthetic store, with --dry-run and --keep-copy; MAX mounts the shared command unchanged",
+  })),
   ...[["store jobs retry"], ["store jobs retry", "--failed"], ["store jobs clear"]].map(([command, option]) => ({
     command: command as string,
     ...(option ? { option } : {}),
