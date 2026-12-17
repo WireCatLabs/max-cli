@@ -12,6 +12,7 @@ import {
   serveCommand as sharedServeCommand,
   storePath,
   watchOutdated,
+  writesOnlyUnderOwnKey,
 } from "@wirecat/cli-core"
 import { Command, Option } from "commander"
 import { MAX_APP } from "../app.js"
@@ -33,7 +34,8 @@ import { serveStems } from "./serve-stems.js"
  * one is given `--idle`, so it does not outlive the work that started it.
  */
 const serveCommandDefinition = (): Command =>
-  annotate(new Command("serve"), { effects: REMOTE_WRITE, lifetime: "persistent" })
+  // A setup answered "no" to changes must still keep new messages; each auto reply is judged by replies.send.
+  writesOnlyUnderOwnKey(annotate(new Command("serve"), { effects: REMOTE_WRITE, lifetime: "persistent" }))
     .description("stay connected to MAX and stream new messages to `max watch`, until Ctrl-C")
     .option("--idle <duration>", "stop after this long with nobody using it — 15m, 1h is 60m")
     .option("--max-subscriber-buffer-bytes <bytes>", "buffer per watcher before disconnecting it; 0 is unlimited")
