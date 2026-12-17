@@ -6,6 +6,12 @@ import { serverStatus, stopServer } from "../server/server-connection.js"
 import { logPath, startInBackground } from "../server/start.js"
 import { SessionStore } from "../session/store.js"
 
+const isWaiting = (value: unknown): value is { reason: string; since: string } =>
+  typeof value === "object" &&
+  value !== null &&
+  typeof (value as { reason?: unknown }).reason === "string" &&
+  typeof (value as { since?: unknown }).since === "string"
+
 /**
  * The exit codes of a login MAX refused (`refusedLogin`). A unit that restarted on them would log in
  * again every 30 s, each one counted against the account.
@@ -32,6 +38,7 @@ export const maxServerOptions = (
           connected: status.connected === true,
           ...(typeof status.version === "string" ? { version: status.version } : {}),
           byCommand: status.byHand !== true,
+          ...(isWaiting(status.waiting) ? { waiting: status.waiting } : {}),
         }
       },
       launch: (args, extra) => {

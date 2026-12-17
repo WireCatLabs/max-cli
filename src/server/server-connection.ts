@@ -193,6 +193,12 @@ export class ServerConnection implements Wire {
           "stop it with `max server stop` and run the command again",
       )
     }
+    // serve waits for a locked keyring: the same reason, and so the same exit code, as the command's own read of it.
+    if (error?.code === "unavailable" && typeof error.details?.reason === "string") {
+      throw new CliError("provider_unavailable", error.message ?? "max serve is not connected", {
+        reason: error.details.reason,
+      })
+    }
     if (error) throw new Error(error.message ?? "max serve could not do it")
     return (answer.payload ?? {}) as Payload
   }

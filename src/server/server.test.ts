@@ -32,7 +32,7 @@ import { SessionStore } from "../session/store.js"
 import { mockMax } from "../testing/mock-max.js"
 import { VERSION } from "../version.js"
 import { fromLine, lineReader, toLine } from "./lines.js"
-import { answers, MaxServer, type ServerEvent } from "./server.js"
+import { answers, MaxServer, type ServerEvent, startingPath } from "./server.js"
 import { OPERATIONS_FINGERPRINT, ServerConnection, serverStatus, stopServer } from "./server-connection.js"
 import { serverEnvironment } from "./start.js"
 import { subscribe } from "./subscribe.js"
@@ -1552,6 +1552,140 @@ describe("max server on the shared commands", () => {
     await server.done
     expect(await answers(store.socketPath())).toBe(false)
   })
+})
+
+describe("a locked keyring", () => {
+  /** A profile that has logged in, whose keyring throws while `locked` is true. */
+  const lockable = (profile: string) => {
+    const inner = memoryKeyring()
+    const state = { locked: false }
+    const store = new SessionStore({
+      profile,
+      keyring: {
+        get: (service, account) => {
+          if (state.locked) throw new Error("the collection is locked")
+          return inner.get(service, account)
+        },
+        set: inner.set,
+        delete: inner.delete,
+      },
+    })
+    store.writeToken("a-token", "keyring")
+    store.writeState({ ...store.readState(), logins: 1 })
+    state.locked = true
+    return { store, state }
+  }
+
+  const waitingServer = (
+    store: SessionStore,
+    extra: { waitForKeyring?: boolean; env?: NodeJS.ProcessEnv; backoffMs?: number } = {},
+  ) => {
+    const max = scripted()
+    const notes: string[] = []
+    const waits: unknown[] = []
+    const opened: number[] = []
+    const server = new MaxServer({
+      store,
+      note: (line) => notes.push(line),
+      connection: (hooks) => new Connection({ ...hooks, live: true, createSocket: max.createSocket, timeoutMs: 200 }),
+      retryAfterMs: () => 0,
+      waitForKeyring: extra.waitForKeyring ?? true,
+      env: extra.env ?? { DBUS_SESSION_BUS_ADDRESS: "unix:path=/nowhere/bus" },
+      keyringBackoff: () => extra.backoffMs ?? 5,
+      onWaiting: (waiting) => waits.push(waiting),
+      onKeyringOpen: () => opened.push(1),
+    })
+    running.push(server)
+    return { server, notes, waits, opened, max }
+  }
+
+  it("stays up with its socket answering, says so once, and logs in by itself once the keyring opens", async () => {
+    const { store, state } = lockable("keyring-waits")
+    const { server, notes, waits, opened } = waitingServer(store)
+
+    const starting = server.start()
+    await waitUntil(() => waits.length === 1, "it started waiting")
+    expect(await serverStatus(store.socketPath())).toMatchObject({
+      connected: false,
+      waiting: { reason: "credentials.unreachable", since: expect.any(String) },
+    })
+    // A command is told at once, and why, rather than held until its own timeout.
+    expect(await ask(store, { id: 1, login: true })).toMatchObject({
+      error: { code: "unavailable", details: { reason: "credentials.unreachable" } },
+    })
+    await observeFor(30)
+
+    state.locked = false
+    await starting
+
+    expect(server.connected).toBe(true)
+    expect(waits).toHaveLength(1)
+    expect(opened).toHaveLength(1)
+    expect(notes.filter((line) => line.includes("the keyring is locked or out of reach"))).toHaveLength(1)
+    expect(notes.filter((line) => line.includes("the keyring answered again"))).toHaveLength(1)
+    expect(await serverStatus(store.socketPath())).not.toHaveProperty("waiting")
+  })
+
+  it("ends a wait at once when stopped, never having connected", async () => {
+    const { store } = lockable("keyring-stopped")
+    const { server, waits } = waitingServer(store, { backoffMs: BEYOND_TEST_LIMIT_MS })
+
+    const starting = server.start()
+    await waitUntil(() => waits.length === 1, "it started waiting")
+    const before = Date.now()
+    await server.stop()
+    await starting
+
+    expect(Date.now() - before).toBeLessThan(1000)
+    expect(server.connected).toBe(false)
+    expect(await answers(store.socketPath())).toBe(false)
+    expect(existsSync(startingPath(store))).toBe(false)
+  })
+
+  it("waits the same way when the keyring locks after it connected, and answers held requests at once", async () => {
+    const { store, state } = lockable("keyring-later")
+    state.locked = false
+    const { server, notes, waits, opened, max } = waitingServer(store)
+    await server.start()
+
+    state.locked = true
+    max.drop()
+    await waitUntil(() => waits.length === 1, "it started waiting")
+    expect(await ask(store, { id: 1, login: true })).toMatchObject({
+      error: { details: { reason: "credentials.unreachable" } },
+    })
+    await observeFor(30)
+    // The drop's own line, then none for each look at the locked keyring.
+    expect(notes.filter((line) => line.includes("connecting again in"))).toHaveLength(1)
+
+    state.locked = false
+    await waitUntil(() => server.connected && opened.length === 1, "it logged in again")
+    expect(waits).toHaveLength(1)
+    expect(notes.filter((line) => line.includes("the keyring is locked or out of reach"))).toHaveLength(1)
+  })
+
+  it("does not wait when a command started it: it ends with its command", async () => {
+    const { store } = lockable("keyring-by-command")
+    const { server, waits } = waitingServer(store, { waitForKeyring: false })
+
+    await expect(server.start()).rejects.toMatchObject({ details: { reason: "credentials.unreachable" } })
+    expect(waits).toHaveLength(0)
+  })
+
+  it.runIf(process.platform === "linux")(
+    "ends at once, saying why, with no session bus: no unlock would help",
+    async () => {
+      const { store } = lockable("keyring-no-bus")
+      const { server, waits } = waitingServer(store, { env: {} })
+
+      await expect(server.start()).rejects.toMatchObject({
+        code: "configuration_error",
+        details: { reason: "serve.no-session-bus" },
+      })
+      expect(waits).toHaveLength(0)
+      expect(await answers(store.socketPath())).toBe(false)
+    },
+  )
 })
 
 describe("P7 policy on the raw server socket", () => {
