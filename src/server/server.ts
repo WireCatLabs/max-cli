@@ -2,7 +2,14 @@ import { chmodSync, mkdirSync, rmSync } from "node:fs"
 import { connect, createServer, type Server, type Socket } from "node:net"
 import { dirname } from "node:path"
 import { CliError } from "@wirecat/cli-base"
-import type { MessageHit, SendGuard } from "@wirecat/cli-core"
+import {
+  isLockedKeyring,
+  type KeyringWaiting,
+  keyringOutOfReach,
+  keyringWait,
+  type MessageHit,
+  type SendGuard,
+} from "@wirecat/cli-core"
 import * as v from "valibot"
 import type { MessageChange } from "../client/shapes.js"
 import {
@@ -62,6 +69,19 @@ export interface MaxServerOptions extends SubscriberBudgets {
   events?: MaxClientOptions["events"]
   /** Tests hand in their own; otherwise built from the profile's configuration for every write. */
   guard?: () => SendGuard
+  /**
+   * **Stay up through a locked keyring** and log in once it opens, as cli-core's serve does: a unit that restarted on
+   * it hit its start limit and left serve down. Off for a server a command started, which ends with its command.
+   */
+  waitForKeyring?: boolean
+  /** Where it reads whether a session bus is there at all: with none, no unlock helps, and it ends instead. */
+  env?: NodeJS.ProcessEnv
+  /** Tests' hook into the pause between two looks at a locked keyring. */
+  keyringBackoff?: (attempt: number) => number
+  /** It started waiting for the keyring: what `server status` shows. */
+  onWaiting?: (waiting: KeyringWaiting) => void
+  /** It logged in after waiting for the keyring. */
+  onKeyringOpen?: () => void
 }
 
 /** The web client's keep-alive interval (web.max.ru bundle, 2026-09-24). A different one is a fingerprint. */
@@ -137,6 +157,11 @@ export class MaxServer {
   readonly #replies: ReturnType<typeof serverReplies>
   readonly #members: ReturnType<NonNullable<MaxServerOptions["members"]>> | undefined
   #finish: ((error?: Error) => void) | undefined
+  /** Ends a wait for the keyring at once when the server stops. */
+  readonly #resting = new AbortController()
+  readonly #keyring: ReturnType<typeof keyringWait>
+  /** Set while it waits for a locked keyring, until it logs in. */
+  #waiting: KeyringWaiting | undefined
   /** Settles when the server stops — cleanly, or with the error that stopped it. */
   readonly done: Promise<void>
 
@@ -167,6 +192,19 @@ export class MaxServer {
     this.done = new Promise((resolve, reject) => {
       this.#finish = (error) => (error ? reject(error) : resolve())
     })
+    const say = ({ text }: { text: string }) => options.note(text)
+    this.#keyring = keyringWait({
+      warn: say,
+      note: say,
+      stop: this.#resting.signal,
+      onWaiting: (waiting) => {
+        this.#waiting = waiting
+        // Requests held for a reconnect that turned into a wait of hours get their answer now.
+        this.#markUp()
+        options.onWaiting?.(waiting)
+      },
+      ...(options.keyringBackoff ? { backoff: options.keyringBackoff } : {}),
+    })
   }
 
   get connected(): boolean {
@@ -180,7 +218,20 @@ export class MaxServer {
     const sessionId = this.#now()
     try {
       await this.#listen()
-      await this.#connect()
+      for (;;) {
+        try {
+          await this.#connect()
+          break
+        } catch (error) {
+          if (!this.#waitsForKeyring(error)) throw error
+          // With no session bus an unlock never helps: say so and end, rather than wait for one.
+          const outOfReach = keyringOutOfReach("max", this.#options.env ?? process.env)
+          if (outOfReach) throw outOfReach
+          // The socket answers while it waits, so a command finds this server rather than starting another.
+          rmSync(startingPath(this.#options.store), { force: true })
+          if (!(await this.#keyring.wait(error))) break
+        }
+      }
     } catch (error) {
       await this.stop()
       throw error
@@ -206,6 +257,7 @@ export class MaxServer {
   async stop(error?: Error): Promise<void> {
     if (this.#stopped) return
     this.#stopped = true
+    this.#resting.abort()
     // Anyone still waiting for a connection gets "not connected" rather than waiting forever.
     this.#markUp()
     clearInterval(this.#ping)
@@ -301,6 +353,11 @@ export class MaxServer {
     }
     mine = client
     this.#client = client
+    if (this.#waiting) {
+      this.#waiting = undefined
+      this.#keyring.connected()
+      this.#options.onKeyringOpen?.()
+    }
     this.#members?.start()
     this.#markUp()
     this.#attempt = 0
@@ -387,15 +444,39 @@ export class MaxServer {
 
   #reconnectLater(error: Error): void {
     if (this.#stopped) return
+    // Said once and paced to the keyring, not a line a minute for as long as the screen stays locked.
+    if (this.#waitsForKeyring(error)) {
+      void this.#keyring.wait(error).then((go) => {
+        if (go) this.#connectAgain()
+      })
+      return
+    }
     const wait = (this.#options.retryAfterMs ?? backoff)(this.#attempt)
     this.#attempt += 1
     this.#options.note(`${error.message} — connecting again in ${Math.round(wait / 1000)}s`)
-    this.#retry = setTimeout(() => {
-      this.#connect().catch((failure: Error) => {
-        if (refusedLogin(failure)) this.stop(failure)
-        else this.#reconnectLater(failure)
-      })
-    }, wait)
+    this.#retry = setTimeout(() => this.#connectAgain(), wait)
+  }
+
+  #connectAgain(): void {
+    this.#connect().catch((failure: Error) => {
+      if (refusedLogin(failure)) this.stop(failure)
+      else this.#reconnectLater(failure)
+    })
+  }
+
+  #notConnected(): Record<string, unknown> {
+    if (!this.#waiting) return { code: "unavailable", message: "not connected" }
+    return {
+      code: "unavailable",
+      message:
+        `max serve waits for the keyring, locked or out of reach since ${this.#waiting.since}, and connects by itself ` +
+        "once it is unlocked (log in to the desktop session)",
+      details: { reason: this.#waiting.reason },
+    }
+  }
+
+  #waitsForKeyring(error: unknown): boolean {
+    return this.#options.waitForKeyring === true && isLockedKeyring(error)
   }
 
   #broadcast(event: ServerEvent): void {
@@ -492,6 +573,7 @@ export class MaxServer {
       version: VERSION,
       operations: OPERATIONS_FINGERPRINT,
       startedAt: this.#startedAt,
+      ...(this.#waiting ? { waiting: this.#waiting } : {}),
     }
     const { id } = request
     this.#lastUse = this.#now()
@@ -527,15 +609,10 @@ export class MaxServer {
       // A request that arrives while the server logs in, or logs in again, waits for it: the
       // command's own timeout is what gives up, not this. A login a deletion made stale is still
       // handed out — only a deleted last message can be wrong in it — while a fresh one is fetched.
-      await this.#up
+      // Waiting for the keyring can last hours: the command is told at once why.
+      if (!this.#waiting) await this.#up
       const client = this.#client
-      socket.write(
-        toLine(
-          client
-            ? { id, payload: client.live.snapshot() }
-            : { id, error: { code: "unavailable", message: "not connected" } },
-        ),
-      )
+      socket.write(toLine(client ? { id, payload: client.live.snapshot() } : { id, error: this.#notConnected() }))
     } else if (typeof request.opcode === "number") {
       const operationId = typeof request.operationId === "string" ? request.operationId : undefined
       socket.write(
@@ -552,13 +629,13 @@ export class MaxServer {
     operationId?: string,
     approvals?: unknown,
   ): Promise<Record<string, unknown>> {
-    await this.#up
+    if (!this.#waiting) await this.#up
     const client = this.#client
     const operation = forwardedOperation(opcode)
     if (!operation) {
       return { error: { code: "not_allowed", message: `opcode ${opcode} is not one the server passes on` } }
     }
-    if (!client) return { error: { code: "unavailable", message: "not connected" } }
+    if (!client) return { error: this.#notConnected() }
     const request = (payload ?? {}) as Payload
     // The shape the specification allows, checked here as `buildRequest` checks it in a command:
     // an id crosses the socket as a `bigint`, and the schema reads the string it was built from.

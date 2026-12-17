@@ -59,7 +59,20 @@ const serveCommandDefinition = (): Command =>
           format === "pretty"
             ? renderer.note(line)
             : streams.diagnostic(JSON.stringify({ time: new Date().toISOString(), note: line }))
+        const env = environmentOf(this).env ?? process.env
+        // Not how max finds its server — the socket is — but what the shared store commands look for.
+        const lock = lockPath(MAX_APP, store.profile, env)
+        const startedAt = new Date().toISOString()
+        const listening = () =>
+          holdLock(lock, { pid: process.pid, startedAt, listeningAt: new Date().toISOString(), version: VERSION })
+        const { keyringBackoff } = environmentOf(this)
         const server = new MaxServer({
+          // One a command started, or given --idle, ends when unused; waiting for hours would outlive that.
+          waitForKeyring: !startedByCommand && idleMs === undefined,
+          env,
+          onWaiting: (waiting) => holdLock(lock, { pid: process.pid, startedAt, version: VERSION, waiting }),
+          onKeyringOpen: listening,
+          ...(keyringBackoff ? { keyringBackoff } : {}),
           store,
           ...(maxSubscriberBufferBytes === undefined
             ? {}
@@ -86,12 +99,8 @@ const serveCommandDefinition = (): Command =>
         const stop = () => void server.stop()
         process.once("SIGINT", stop)
         process.once("SIGTERM", stop)
-        // Not how max finds its server — the socket is — but what the shared store commands look for.
-        const lock = lockPath(MAX_APP, store.profile, environmentOf(this).env ?? process.env)
-        const startedAt = new Date().toISOString()
         const stems = serveStems({ note })
         const packageRoot = ownPackageRoot(VERSION)
-        const env = environmentOf(this).env ?? process.env
         const outdated = watchOutdated({
           check: () => outdatedReason({ command: "max", running: VERSION, storePath: storePath(env), packageRoot }),
           // The unit restarts a serve that failed, and the restart is what loads the installed build.
@@ -100,8 +109,13 @@ const serveCommandDefinition = (): Command =>
         })
         try {
           await server.start()
+          // Stopped while it waited for the keyring: it never connected.
+          if (!server.connected) {
+            await server.done
+            return
+          }
           stems.start()
-          holdLock(lock, { pid: process.pid, startedAt, listeningAt: new Date().toISOString(), version: VERSION })
+          listening()
           renderer.note(
             `connected — \`max ${asFirstWord(settings.profile)}watch\` in another terminal shows new messages`,
           )
