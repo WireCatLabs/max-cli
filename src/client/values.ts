@@ -118,14 +118,40 @@ export const FIRST_TAB_SYNC: TabSync = { folders: 0, calls: 0, assets: {} }
 
 export const numberOr = (value: unknown, fallback: number): number => (typeof value === "number" ? value : fallback)
 
+/** How far down the account's chat list was read, and whether a chat may be missing from what was read. */
+export interface ChatsRead {
+  /** The event time to read on from, or `null` when MAX has no older chat. */
+  from: number | null
+  /** When a chat the list does not hold was active, `0` when that is not known, or `null` when none was. */
+  missedAt: number | null
+}
+
+/**
+ * Our own field on the login `max serve` hands to commands. Its chats alone do not say how far they were read: pushes
+ * change their times and add chats from further down.
+ */
+const CHATS_READ = "wirecatChatsRead"
+
+export const chatsReadOf = (login: Payload | undefined): ChatsRead | undefined => {
+  const read = record(login?.[CHATS_READ])
+  return read && { from: numberOrNull(read.from), missedAt: numberOrNull(read.missedAt) }
+}
+
+export const keepChatsRead = (login: Payload, read: ChatsRead): void => {
+  login[CHATS_READ] = read
+}
+
+const numberOrNull = (value: unknown): number | null => (typeof value === "number" ? value : null)
+
 export interface ResumeFrom {
   login: Resume
   chats: Payload[]
+  read: ChatsRead
 }
 
 export const eventTime = (chat: unknown): number => {
   const time = record(chat)?.lastEventTime
-  return typeof time === "number" ? time : 0
+  return typeof time === "number" || typeof time === "bigint" ? Number(time) : 0
 }
 
 export const REACTIONS_CHANGED = 155

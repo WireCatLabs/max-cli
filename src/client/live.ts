@@ -12,8 +12,10 @@ import {
   CHAT_CHANGED,
   CHAT_FACTS,
   CONFIG_CHANGED,
+  chatsReadOf,
   eventTime,
   isPresent,
+  keepChatsRead,
   LIVE_CHATS,
   NEW_MESSAGE,
   numberOr,
@@ -63,6 +65,13 @@ const storyOwner = (
 }
 
 export const createLive = (deps: Dependencies) => {
+  /** The list does not hold a chat that was active then, so until the next login it is not the whole list. */
+  const missed = (at: number): void => {
+    const login = deps.session()
+    const read = chatsReadOf(login)
+    if (read) keepChatsRead(login, { ...read, missedAt: read.missedAt === null ? at : Math.min(read.missedAt, at) })
+  }
+
   const resource = {
     ping: async (): Promise<void> => {
       await deps.connectOnce()
@@ -158,8 +167,11 @@ export const createLive = (deps: Dependencies) => {
       const configHash = record(login?.config)?.hash
       if (!login || typeof login.time !== "number" || typeof configHash !== "string") return undefined
       const chats = asArray(login.chats).map((chat) => record(chat) ?? {})
-      const chatsSync = Math.max(0, ...chats.map(eventTime))
-      return { login: { lastLogin: login.time, chatsSync, configHash }, chats }
+      const read = chatsReadOf(login) ?? { from: null, missedAt: 0 }
+      const newest = Math.max(0, ...chats.map(eventTime))
+      // MAX answers what changed after this, so it stops short of a chat the list does not hold yet.
+      const chatsSync = read.missedAt ? Math.min(newest, read.missedAt - 1) : newest
+      return { login: { lastLogin: login.time, chatsSync, configHash }, chats, read }
     },
     patch: (opcode: number, payload: Payload): boolean => {
       const chats = asArray(deps.session().chats)
@@ -169,7 +181,11 @@ export const createLive = (deps: Dependencies) => {
 
       if (opcode === NEW_MESSAGE) {
         const raw = record(payload.message)
-        if (!raw || !chat) return false
+        if (!raw) return false
+        if (!chat) {
+          missed(Number(raw.time) || 0)
+          return false
+        }
         // A rename arrives as a service message that carries the chat whole (measured 2026-10-08).
         const whole = record(payload.chat)
         if (whole && asId(whole.id) === chatId) Object.assign(chat, whole)
@@ -198,8 +214,10 @@ export const createLive = (deps: Dependencies) => {
         const at = chats.findIndex((candidate) => asId(candidate.id) === id)
         if (at >= 0) chats[at] = changed
         // Past this, a new login rebuilds the list rather than pushes growing it without end.
-        else if (chats.length >= LIVE_CHATS) return false
-        else chats.push(changed)
+        else if (chats.length >= LIVE_CHATS) {
+          missed(eventTime(changed))
+          return false
+        } else chats.push(changed)
         deps.session().chats = chats
         return true
       }

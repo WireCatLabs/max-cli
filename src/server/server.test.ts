@@ -27,6 +27,7 @@ import { run } from "../program.js"
 import { Connection } from "../protocol/connection.js"
 import { decodeHeader, HEADER_BYTES } from "../protocol/frame.js"
 import { decompressBlock } from "../protocol/lz4.js"
+import { maxRecord } from "../record.js"
 import { guardFor, recipientsPathFor, sendsPathFor } from "../sends.js"
 import { SessionStore } from "../session/store.js"
 import { mockMax } from "../testing/mock-max.js"
@@ -1070,6 +1071,123 @@ describe("a command through max serve", () => {
 
     expect(direct.sent.map((call) => call.opcode)).toEqual([Opcode.SESSION_INIT, Opcode.LOGIN])
     expect(direct.sent[1]?.payload).toMatchObject({ token: "a-new-token" })
+  })
+})
+
+describe("the chat list a command reads through the server", () => {
+  const T0 = 1789776000000
+  const account = { provider: "max", account: String(ME) }
+  const chat = (index: number, lastEventTime = T0 - index * 1000) => ({
+    id: 1000 + index,
+    title: `chat ${index}`,
+    type: "CHAT",
+    lastEventTime,
+  })
+  /** MAX's own list: the newest 15 with the login, 26 more for each marker, only what changed when it resumes. */
+  const listing = (chats: ReturnType<typeof chat>[]) => {
+    const newest = () => [...chats].sort((a, b) => b.lastEventTime - a.lastEventTime)
+    return scripted({
+      [Opcode.LOGIN]: ({ lastLogin, chatsSync }) => ({
+        profile: { contact: { id: ME } },
+        contacts: [],
+        time: T0,
+        config: { hash: "a-hash" },
+        chats: (lastLogin ? newest().filter((one) => one.lastEventTime > Number(chatsSync)) : newest()).slice(0, 15),
+      }),
+      [Opcode.CHATS_LIST]: ({ marker }) => ({
+        chats: newest()
+          .filter((one) => one.lastEventTime < Number(marker))
+          .slice(0, 26),
+      }),
+    })
+  }
+  const arrives = (max: ReturnType<typeof scripted>, one: ReturnType<typeof chat>, at: number, seq: number) => {
+    one.lastEventTime = at
+    const message = { id: BigInt(at) << 16n, time: at, sender: 10000002, text: "hi", attaches: [] }
+    max.push(128, { chatId: one.id, message }, seq)
+  }
+  /** What `chats list` answers, with every chat of the account already in the store. */
+  const listed = async (store: SessionStore, chats: ReturnType<typeof chat>[]) => {
+    const db = await openStore()
+    const record = maxRecord({ account: () => store.viewerId() })
+    const client = new MaxClient({
+      store,
+      record,
+      warn: () => {},
+      connection: new ServerConnection({ path: store.socketPath(), store, timeoutMs: 1000 }),
+    })
+    try {
+      await db.chats.saveChats(
+        account,
+        chats.map(({ id, title }) => ({
+          id: String(id),
+          title,
+          kind: "group" as const,
+          unreadCount: 0,
+          lastMessageAt: null,
+          participantsCount: null,
+        })),
+      )
+      const { hasMore } = await client.chats.list()
+      const ours = new Set(chats.map(({ id }) => String(id)))
+      const { left } = await db.chats.leftChats(account)
+      return { hasMore, left: left.map((one) => one.id).filter((id) => ours.has(id)) }
+    } finally {
+      await client.close()
+      await record.close()
+      await db.close()
+    }
+  }
+
+  it("stays a cut list after a push moved the last chat it holds to the top", async () => {
+    const chats = Array.from({ length: 80 }, (_, index) => chat(index))
+    const max = listing(chats)
+    const { store } = await serve("list-moved", max)
+    expect(await listed(store, chats)).toEqual({ hasMore: true, left: [] })
+
+    arrives(max, chats[40] as ReturnType<typeof chat>, T0 + 5000, 5)
+    await waitUntil(() => max.answered.some((call) => call.seq === 5), "the message")
+
+    expect(await listed(store, chats)).toEqual({ hasMore: true, left: [] })
+  })
+
+  it("stays a cut list after a push brought a chat from far down", async () => {
+    const chats = Array.from({ length: 80 }, (_, index) => chat(index))
+    const max = listing(chats)
+    const { store } = await serve("list-far", max)
+
+    max.push(135, { chat: chats[79] }, 5)
+    await expect
+      .poll(async () => JSON.stringify((await ask(store, { id: 1, login: true })).payload).includes("chat 79"))
+      .toBe(true)
+
+    expect(await listed(store, chats)).toEqual({ hasMore: true, left: [] })
+  })
+
+  it("marks no chat as left while a message came from a chat it does not hold, and learns of it at the next login", async () => {
+    const chats = Array.from({ length: 50 }, (_, index) => chat(index))
+    const max = listing(chats)
+    const { store } = await serve("list-unknown", max)
+    const [unknown, known] = [chats[45], chats[0]] as [ReturnType<typeof chat>, ReturnType<typeof chat>]
+
+    arrives(max, unknown, T0 + 5000, 5)
+    arrives(max, known, T0 + 6000, 6)
+    await waitUntil(() => max.answered.some((call) => call.seq === 6), "both messages")
+    expect((await listed(store, chats)).left).toEqual([])
+
+    max.drop()
+    await tabReads(max, 2)
+    const payload = (await ask(store, { id: 1, login: true })).payload as { chats: { id: number }[] }
+    expect(payload.chats.map((one) => one.id)).toContain(unknown.id)
+    expect(await listed(store, chats)).toEqual({ hasMore: false, left: [] })
+  })
+
+  it("still marks a chat the whole list leaves out as left", async () => {
+    const chats = Array.from({ length: 50 }, (_, index) => chat(index))
+    const { store } = await serve("list-whole", listing(chats))
+    const gone = chat(900)
+
+    expect(await listed(store, [...chats, gone])).toEqual({ hasMore: false, left: [String(gone.id)] })
   })
 })
 
