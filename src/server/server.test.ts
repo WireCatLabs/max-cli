@@ -129,6 +129,7 @@ const watching = (store: SessionStore) => {
   const events: ServerEvent[] = []
   const stop = new AbortController()
   const listening = subscribe(store.socketPath(), store.profile, (event) => events.push(event), stop.signal)
+  listening.catch(() => {})
   return { events, stop: () => stop.abort(), listening }
 }
 
@@ -187,6 +188,124 @@ it("reports a subscription buffer refusal to watch while leaving the server avai
   })
   expect(notes.some((note) => note.includes("output buffer budget"))).toBe(true)
   expect(server.connected).toBe(true)
+})
+
+describe("a connection to MAX that dies", () => {
+  const message = (index: number, sender = 10000002) => ({
+    chatId: 111,
+    message: { id: BigInt(`1167621603626946${index}`), time: 1789776000000 + index, sender, text: `m${index}` },
+  })
+  const texts = (events: ServerEvent[]) => events.flatMap((one) => (one.event === "message" ? [one.message.text] : []))
+  const logins = (max: ReturnType<typeof scripted>) => max.sent.filter((call) => call.opcode === Opcode.LOGIN).length
+
+  it("saves and hands on what MAX pushed right before it closed", async () => {
+    const { store, max } = await serve("dead-pushes")
+    const watch = watching(store)
+    await waitUntil(() => watch.events.length === 1, "watcher subscribed")
+
+    for (const index of [11, 12, 13]) max.push(128, message(index), index)
+    max.drop()
+
+    await waitUntil(() => texts(watch.events).length === 3, "every acknowledged message")
+    expect(texts(watch.events)).toEqual(["m11", "m12", "m13"])
+    const db = await openStore()
+    try {
+      const account = { provider: "max", account: String(ME) }
+      for (const index of [11, 12, 13])
+        expect((await db.messages.message(account, `1167621603626946${index}`))?.text).toBe(`m${index}`)
+    } finally {
+      await db.close()
+    }
+  })
+
+  it("hands on what waited for a sender's name when a new login replaced the connection", async () => {
+    const max = scripted({ [Opcode.CONTACT_INFO]: () => undefined })
+    const { store } = await serve("dead-replaced", max, { refreshEveryMs: 0, requestTimeoutMs: 1000 })
+    const watch = watching(store)
+    await waitUntil(() => watch.events.length === 1, "watcher subscribed")
+
+    max.push(128, message(21, 10000099), 21)
+    max.push(128, message(22), 22)
+    max.push(142, { chatId: 111, messageIds: [1] }, 23)
+
+    await waitUntil(() => logins(max) === 2, "a second login")
+    await waitUntil(() => texts(watch.events).length === 2, "both messages")
+    expect(texts(watch.events)).toEqual(["m21", "m22"])
+  })
+
+  it("logs in again when MAX closes the connection before the login is read whole", async () => {
+    const chats = Array.from({ length: 15 }, (_, index) => ({
+      id: 1000 + index,
+      type: "CHAT",
+      lastEventTime: 1789776000000 - index,
+    }))
+    let lists = 0
+    const max = scripted({
+      [Opcode.LOGIN]: (request) => ({
+        profile: { contact: { id: ME } },
+        // The first login is short, so the server starts; the second one has a list to read on.
+        chats: request.lastLogin === undefined && logins(max) === 1 ? chats.slice(0, 1) : chats,
+        contacts: [],
+      }),
+      [Opcode.CHATS_LIST]: () => {
+        lists += 1
+        if (lists > 1) return { chats: [] }
+        max.push(128, { ...message(31), chatId: 1000 }, 31)
+        max.drop()
+        return undefined
+      },
+    })
+    const { server, store, notes } = await serve("dead-login", max)
+    const watch = watching(store)
+    await waitUntil(() => watch.events.length === 1, "watcher subscribed")
+
+    max.drop()
+
+    await waitUntil(() => logins(max) === 3 && server.connected, "a third login")
+    await waitUntil(() => texts(watch.events).length === 1, "the message pushed during the second login")
+    expect(notes.filter((note) => note.includes("connecting again"))).toHaveLength(2)
+  })
+
+  it("logs in again when two pings in a row go unanswered, and not after one", async () => {
+    let pings = 0
+    const max = scripted({
+      [Opcode.PING]: () => {
+        pings += 1
+        return pings === 1 || pings === 3 || pings === 4 ? undefined : {}
+      },
+    })
+    const { store, notes } = await serve("dead-pings", max, { pingEveryMs: 60, requestTimeoutMs: 30 })
+    const watch = watching(store)
+    await waitUntil(() => pings === 3, "the third ping")
+    expect(logins(max)).toBe(1)
+
+    await waitUntil(() => logins(max) === 2, "a new login")
+    await waitUntil(() => watch.events.length === 3, "both states")
+    expect(watch.events.map((event) => event.event === "status" && event.connected)).toEqual([true, false, true])
+    expect(notes.join("\n")).toContain("did not answer")
+  })
+
+  it("notes a pushed frame that cannot be read", async () => {
+    const { max, notes } = await serve("dead-frame")
+    max.pushBytes(Uint8Array.from([10, 0, 0, 5, 0, 128, 0, 0, 0, 3, 0xc1, 0xc1, 0xc1]))
+    await waitUntil(() => notes.some((note) => note.startsWith("a pushed frame was dropped")), "a note")
+  })
+})
+
+it("`max watch` ends incomplete, with an error, when its server stops", async () => {
+  const { server, store } = await serve("watch-server-stops")
+  const streams = captureStreams()
+  const watch = run([store.profile, "watch", "--jsonl"], { streams, tty: false, store: () => store })
+  await waitUntil(() => streams.stderr.join("").includes("connected"), "watch connected")
+
+  await server.stop()
+
+  expect(await watch).toBe(exitCodeFor("provider_unavailable"))
+  expect(JSON.parse(streams.stdout.at(-1) ?? "")).toMatchObject({
+    type: "end",
+    complete: false,
+    issues: [{ code: "provider_unavailable", source: "watch" }],
+  })
 })
 
 describe("max serve", () => {

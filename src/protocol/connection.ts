@@ -277,12 +277,16 @@ export class Connection {
       // A body we cannot read still has a header naming the request it answers. Failing that
       // request with the reason beats letting it wait out its timeout as "MAX did not answer".
       const header = safeHeader(raw)
-      const answers = header && (header.cmd === Command.RESPONSE || header.cmd === Command.ERROR)
-      const waiting = answers ? this.#pending.get(header.seq) : undefined
-      if (!header || !waiting) return
+      const failure = error instanceof Error ? error : new Error(String(error))
+      if (!header || (header.cmd !== Command.RESPONSE && header.cmd !== Command.ERROR)) {
+        this.#onError?.(failure)
+        return
+      }
+      const waiting = this.#pending.get(header.seq)
+      if (!waiting) return
       clearTimeout(waiting.timer)
       this.#pending.delete(header.seq)
-      waiting.reject(error instanceof Error ? error : new Error(String(error)))
+      waiting.reject(failure)
       return
     }
 

@@ -5,7 +5,8 @@ import { fromLine, lineReader } from "./lines.js"
 import type { ServerEvent } from "./server.js"
 
 /**
- * Listens to a running `max serve` until it goes away or `signal` fires.
+ * Listens to a running `max serve` until `signal` fires. A server that goes away first is an error: messages keep
+ * arriving, and nobody hands them on.
  *
  * No server is an error that names the command to start one — starting it silently would leave a
  * long-lived connection nobody asked for.
@@ -58,6 +59,12 @@ export const subscribe = (
     })
     socket.once("close", () => {
       signal?.removeEventListener("abort", abort)
-      resolve()
+      if (signal?.aborted) resolve()
+      else
+        reject(
+          new CliError("provider_unavailable", "`max serve` stopped, so no more messages arrive here", {
+            retryable: true,
+          }),
+        )
     })
   })
