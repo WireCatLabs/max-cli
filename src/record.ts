@@ -4,10 +4,12 @@ import {
   type Contact,
   type Id,
   type Member,
+  type MessageEvent,
   type MessageStore,
   openStore,
   type PeopleLookup,
   type PersonFacts,
+  saveMessageEvent,
 } from "@wirecat/cli-core"
 
 const MARKER = "login.marker"
@@ -28,6 +30,7 @@ export interface LoginDelta {
 
 /** MAX login data and transcripts in `messages.db`; history is saved by the shared `stored` wrapper. */
 export interface MaxRecord {
+  keepEvent(event: MessageEvent): Promise<void>
   transcript(chatId: Id, messageId: Id): Promise<{ text: string; source: string } | undefined>
   keepTranscript(chatId: Id, messageId: Id, text: string, source: string): Promise<void>
   syncMarker(): Promise<number | undefined>
@@ -71,6 +74,12 @@ export const maxRecord = ({ account, env }: { account: () => Id | undefined; env
   }
 
   return {
+    keepEvent: async (event) => {
+      const key = keyOf()
+      if (!key) throw new Error("cannot keep a message before the MAX account is known")
+      await saveMessageEvent(await store(), key, event)
+    },
+
     transcript: async (chatId, messageId) => {
       const key = keyOf()
       return key ? (await store()).messages.transcript(key, chatId, messageId) : undefined

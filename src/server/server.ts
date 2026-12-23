@@ -7,11 +7,15 @@ import {
   type KeyringWaiting,
   keyringOutOfReach,
   keyringWait,
+  type MessageEvent,
   type MessageHit,
+  rememberAccount,
   type SendGuard,
 } from "@wirecat/cli-core"
 import * as v from "valibot"
+import { MAX_APP } from "../app.js"
 import type { MessageChange } from "../client/shapes.js"
+import { reasonOf } from "../client/values.js"
 import {
   FIRST_TAB_SYNC,
   isJoinRequest,
@@ -172,7 +176,10 @@ export class MaxServer {
     this.#startedAt = new Date(this.#lastUse).toISOString()
     this.#subscribers = new Subscribers(options, options.note)
     this.#members = options.members?.(() => (this.#stopped ? undefined : this.#client))
-    this.#record = maxRecord({ account: () => options.store.viewerId() })
+    this.#record = maxRecord({
+      account: () => options.store.viewerId(),
+      ...(options.env ? { env: options.env } : {}),
+    })
     this.#replies = serverReplies({
       profile: options.store.profile,
       since: Date.parse(this.#startedAt),
@@ -280,6 +287,8 @@ export class MaxServer {
       await this.#handing
       await this.#replies.settled()
       await this.#client?.close()
+      // MAX was told these arrived while the connection closed, and does not send them again.
+      await this.#handing
     } finally {
       this.#client = undefined
       await this.#replies.close()
@@ -351,6 +360,7 @@ export class MaxServer {
       await client.close()
       return
     }
+    this.#nameAccount()
     mine = client
     this.#client = client
     if (this.#waiting) {
@@ -387,6 +397,31 @@ export class MaxServer {
     }, wait)
   }
 
+  /** `store export` and `--offline` find a profile's messages by its account, which only a login names. */
+  #nameAccount(): void {
+    const { profile } = this.#options.store
+    const viewer = this.#options.store.viewerId()
+    if (viewer === undefined) return
+    try {
+      rememberAccount(MAX_APP, profile, viewer, this.#options.env ?? process.env)
+    } catch (error) {
+      this.#options.note(`the profile's account was not saved: ${reasonOf(error)}`)
+    }
+  }
+
+  async #keep(event: MessageEvent): Promise<void> {
+    try {
+      assertReadable(resolveSettings({ profile: this.#options.store.profile }), "messages.watch")
+    } catch {
+      return
+    }
+    try {
+      await this.#record.keepEvent(event)
+    } catch (error) {
+      this.#options.note(`a pushed ${event.event} was not saved to the local copy: ${reasonOf(error)}`)
+    }
+  }
+
   #pushed(client: MaxClient, opcode: number, payload: Record<string, unknown>): void {
     const whole = objectOf(payload.chat)
     const news = whole.id === undefined || client.live.news(whole)
@@ -396,10 +431,12 @@ export class MaxServer {
       try {
         const message = await client.live.message(opcode, payload)
         if (message) {
+          await this.#keep({ event: "message", message })
           this.#replies.arrived(message)
           this.#broadcast({ event: "message", message })
         }
         const change = await client.live.change(opcode, payload)
+        if (change && change.event !== "chat" && change.event !== "read") await this.#keep(change)
         if (change && (change.event !== "chat" || news)) this.#broadcast({ event: "change", change })
       } catch (error) {
         this.#options.note(`a pushed message could not be read: ${(error as Error).message}`)
