@@ -56,6 +56,13 @@ const LOGGED_IDS: Record<string, string> = {
   commentId: "comment",
 }
 
+/** `SimpleQueryResult` and `ModifyMembersResult` with `success: false`. */
+interface Unsuccessful {
+  message?: unknown
+  failed_user_ids?: (string | number)[] | null
+  failed_user_details?: { error_code?: string; user_ids?: (string | number)[] }[] | null
+}
+
 const TLS_FAILURES = new Set([
   "UNABLE_TO_GET_ISSUER_CERT_LOCALLY",
   "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
@@ -234,11 +241,13 @@ export class BotTransport {
 
   /** MAX also refuses inside a 200: `SimpleQueryResult` says `success: false` and why. */
   #unsuccessful(operation: ManifestOperation, answer: unknown): CliError {
-    const { message, failed_user_ids } = plainJson(answer) as { message?: unknown; failed_user_ids?: unknown }
+    const said = plainJson(answer) as Unsuccessful
     // MAX may refuse some of the people only, and the rest are changed then.
-    const people = Array.isArray(failed_user_ids) ? failed_user_ids.map(String) : []
+    const why = (said.failed_user_details ?? []).map((one) => `${(one.user_ids ?? []).join(", ")} (${one.error_code})`)
+    const explained = new Set((said.failed_user_details ?? []).flatMap((one) => (one.user_ids ?? []).map(String)))
+    const people = [...why, ...(said.failed_user_ids ?? []).map(String).filter((id) => !explained.has(id))]
     const left = people.length > 0 ? ` — not done for ${people.join(", ")}` : ""
-    return new CliError("provider_error", `MAX refused ${operation.id}${this.#reason(message)}${left}`, {
+    return new CliError("provider_error", `MAX refused ${operation.id}${this.#reason(said.message)}${left}`, {
       operation: operation.id,
       status: 200,
       retryable: false,

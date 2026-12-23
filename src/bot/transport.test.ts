@@ -212,12 +212,22 @@ describe("BotTransport", () => {
     },
   )
 
-  it("names the people a refused change of members left out", async () => {
-    handler = answer(200, `{"success": false, "failed_user_ids": [9007199254740993], "failed_user_details": null}`)
+  it.each([
+    [`"failed_user_ids": [9007199254740993], "failed_user_details": null`, "9007199254740993"],
+    [
+      `"failed_user_ids": null, "failed_user_details": [{"error_code": "add.participant.privacy", "user_ids": [5, 6]}]`,
+      "5, 6 (add.participant.privacy)",
+    ],
+    [
+      `"failed_user_ids": [5, 7], "failed_user_details": [{"error_code": "add.participant.not.found", "user_ids": [5]}]`,
+      "5 (add.participant.not.found), 7",
+    ],
+  ])("names the people a refused change of members left out: %s", async (failed, named) => {
+    handler = answer(200, `{"success": false, ${failed}}`)
     const error = await failure(
-      transport().call(operation("addMembers"), { path: { chatId: "-100" }, body: `{"user_ids": [9007199254740993]}` }),
+      transport().call(operation("addMembers"), { path: { chatId: "-100" }, body: `{"user_ids": [5]}` }),
     )
-    expect(error.message).toBe("MAX refused addMembers — not done for 9007199254740993")
+    expect(error.message).toBe(`MAX refused addMembers — not done for ${named}`)
   })
 
   it("stops when the caller cancels", async () => {
