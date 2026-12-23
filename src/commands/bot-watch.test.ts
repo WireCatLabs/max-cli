@@ -4,6 +4,7 @@ import type { AddressInfo } from "node:net"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { captureStreams, type KeyringStore, memoryKeyring } from "@wirecat/cli-base"
+import { botCopy } from "@wirecat/cli-core"
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
 import { BotTokenStore } from "../bot/auth.js"
 import { JoinLog } from "../bot/joins.js"
@@ -106,6 +107,29 @@ describe("max bot watch", () => {
 
     const kept = JSON.parse((await max(["bot", "search", "messages", "hello bot", "--json"])).stdout).items
     expect(kept).toMatchObject([{ id: "mid.1" }])
+  })
+
+  it("**records an update that is not a message**, and skips it when MAX gives it again", async () => {
+    new BotTokenStore({ profile: "starts", keyring }).write(TOKEN)
+    const started = (seen: number, at = 1758888891000) => `{"update_type": "bot_started", "timestamp": ${at},
+      "chat_id": 555, "user": {"user_id": 43, "first_name": "Bo", "is_bot": false, "last_activity_time": ${seen}}}`
+    const unknown = `{"update_type": "something_new", "timestamp": 1758888892000, "chat_id": -100}`
+    script = [
+      `{"marker": 10, "updates": [${started(1)}, ${unknown}]}`,
+      `{"marker": 11, "updates": [${started(2)}, ${unknown}, ${started(2, 1758888893000)}]}`,
+    ]
+    const { code, stdout } = await max(["starts", "bot", "watch", "--events", "--jsonl"])
+
+    expect(code).toBe(0)
+    const lines = stdout.trim().split("\n")
+    expect(lines.map((line) => JSON.parse(line).event)).toEqual(["started", "other", "started"])
+    const copy = botCopy("max-bot")
+    const recorded = await copy.read(async (store) => store.botUpdates.recent(copy.accountOf(BIG)))
+    expect(recorded.filter(({ kind }) => kind === "bot_started")).toMatchObject([
+      { payload: { event: "started", chatId: "555", person: { id: "43" } }, error: null },
+      { payload: { event: "started", chatId: "555", person: { id: "43" } }, error: null },
+    ])
+    expect(recorded.every(({ handledAt }) => handledAt !== null)).toBe(true)
   })
 
   it("asks MAX only for the --types given", async () => {
