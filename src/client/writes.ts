@@ -7,7 +7,7 @@ import type { MaxRecord } from "../record.js"
 import { isId } from "../resolve.js"
 import type { RequestOf } from "../spec/index.js"
 import type { chatsUpdateMembers } from "../spec/operations/chats.js"
-import { asCliError, type ChatChange, type ContactWire, record } from "./values.js"
+import { type ChatChange, type ContactWire, failureOf, record } from "./values.js"
 
 interface Dependencies {
   readonly offline: boolean
@@ -40,7 +40,7 @@ export const createWrites = (deps: Dependencies) => {
     try {
       await action()
     } catch (error) {
-      const failure = asCliError(error)
+      const failure = failureOf(error)
       if (failure.code !== "timeout" && failure.code !== "network_error") throw error
       throw new CliError(
         "outcome_unknown",

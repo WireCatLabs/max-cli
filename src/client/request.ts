@@ -3,7 +3,7 @@ import type { Wire } from "../protocol/connection.js"
 import type { Payload } from "../protocol/frame.js"
 import { buildRequest, checkResponse, type Operation, type RequestOf } from "../spec/index.js"
 import { countsIn, idsOf, type WarningCode } from "../wire-events.js"
-import { asCliError } from "./values.js"
+import { asCliError, unanswered } from "./values.js"
 
 interface Dependencies {
   readonly monotonicNow: () => number
@@ -29,6 +29,7 @@ export const createRequest = (deps: Dependencies) => {
 
     let seq = 0
     let bytes: number | undefined
+    let left = false
 
     let answer: Payload
     try {
@@ -38,6 +39,7 @@ export const createRequest = (deps: Dependencies) => {
           bytes = wire.bytes
           return
         }
+        left = true
         emit({ event: "request", ...about, seq, bytes: wire.bytes, ...idsOf(request) })
       })
     } catch (error) {
@@ -56,6 +58,8 @@ export const createRequest = (deps: Dependencies) => {
           ? { providerError: failure.details.provider_error }
           : {}),
       })
+      const silent = failure.code === "timeout" || failure.code === "network_error"
+      if (operation.guard && left && silent) throw unanswered(operation.name, failure)
       throw failure
     }
 

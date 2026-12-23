@@ -14,7 +14,7 @@ import { asFirstWord } from "../profile.js"
 import { asId, type Payload } from "../protocol/frame.js"
 import type { SessionStore } from "../session/store.js"
 import type { WarningCode } from "../wire-events.js"
-import { asArray, asCliError, ownNames, type ProfileChange, reasonOf, record } from "./values.js"
+import { asArray, asCliError, keepProfile, ownNames, type ProfileChange, reasonOf, record } from "./values.js"
 
 interface Dependencies {
   connectOnce: () => Promise<void>
@@ -76,6 +76,7 @@ export const createAccount = (deps: Dependencies) => {
           ...(change.description === undefined ? {} : { description: change.description }),
           ...(photoToken === undefined ? {} : { photoToken, avatarType: "USER_AVATAR" as const }),
         })
+        keepProfile(deps.session(), answer)
         return toProfile(record(answer.profile) ?? {})
       }),
     sessions: async (): Promise<AccountSession[]> => {

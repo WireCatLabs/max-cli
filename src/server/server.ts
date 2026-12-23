@@ -15,7 +15,7 @@ import {
 import * as v from "valibot"
 import { MAX_APP } from "../app.js"
 import type { MessageChange } from "../client/shapes.js"
-import { reasonOf } from "../client/values.js"
+import { keepProfile, reasonOf } from "../client/values.js"
 import {
   FIRST_TAB_SYNC,
   isJoinRequest,
@@ -738,10 +738,9 @@ export class MaxServer {
       const chatId = entry.chatId ?? asId(reply.chatId) ?? asId(objectOf(reply.chat).id) ?? null
       guard.record({ ...entry, chatId, ...(messageId ? { messageId } : {}), outcome: "sent" })
     } else if (error.code === "refused") {
-      // MAX's "not yet" while an upload is processed: the command asks again, and that is one message.
-      if (!error.message?.includes("attachment.not.ready")) {
-        guard.record({ ...entry, outcome: "failed", errorCode: "provider_error" })
-      }
+      // MAX's "not yet" while an upload is processed is recorded too: the command asks again as a new request, and a
+      // place this one still held would count against it.
+      guard.record({ ...entry, outcome: "failed", errorCode: "provider_error" })
     } else {
       guard.record({ ...entry, outcome: "outcome_unknown", errorCode: "timeout" })
     }
@@ -766,6 +765,7 @@ export class MaxServer {
         this.#pushed(client, CHAT_CHANGED, { chat: answer.chat })
       // The same for a contact we renamed: commands keep the login's contacts in the shared store.
       if (objectOf(answer.contact).id !== undefined) client.live.contact(objectOf(answer.contact))
+      if (opcode === Opcode.PROFILE) keepProfile(client.live.snapshot(), answer)
       // Nor our own settings change, which other sessions hear as 134 (measured 2026-10-08): without
       // this, `account privacy show` after `set` read the setting from before it.
       if (opcode === Opcode.CONFIG) {
