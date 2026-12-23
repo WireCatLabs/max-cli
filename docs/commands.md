@@ -7171,7 +7171,7 @@ comments under a channel post — each command takes the post's message id (mid.
 
 #### `max bot comments list`
 
-the comments under a post, newest last
+the comments under a post, newest last — --cursor takes the `page.next_cursor` the last page gave
 
 ```sh
 max bot comments list <message> [query] [options]
@@ -7185,6 +7185,7 @@ max bot comments list <message> [query] [options]
 | Опция | Что делает |
 |---|---|
 | `--limit <n>` | how many, up to 100. |
+| `--cursor <cursor>` | continue from here, to older comments. |
 
 **Returns:** max bot comment — id, text, timestamp, body; every field: max commands info bot comments list
 

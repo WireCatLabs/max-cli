@@ -22,6 +22,7 @@ let botUrl: string
 const requests: { method?: string; url?: string; body: string; headers: Record<string, unknown> }[] = []
 let subscriptions: string[] = []
 let notReady = 0
+let inclusive = false
 
 const answer = (method: string, url: string, body: string): [number, string] => {
   if (url === "/me") return [200, BOT]
@@ -47,6 +48,13 @@ const answer = (method: string, url: string, body: string): [number, string] => 
   }
   if (url === "/messages/mid.9") return [200, POST]
   if (url === "/messages/mid.9/comments/c1" && method === "GET") return [200, `{"id": "c1", "text": "first"}`]
+  if (method === "GET" && url.startsWith("/messages/mid.5/comments?")) {
+    const query = new URL(url, botUrl).searchParams
+    const before = Number(query.get("before") ?? Number.POSITIVE_INFINITY)
+    const comments = [50, 40, 40, 20, 10].map((timestamp, at) => ({ timestamp, body: { mid: `mid.c${at}`, text: "" } }))
+    const page = comments.filter(({ timestamp }) => timestamp < before || (inclusive && timestamp === before))
+    return [200, JSON.stringify({ messages: page.slice(0, Number(query.get("count"))) })]
+  }
   if (url.startsWith("/messages/mid.9/comments")) {
     return method === "GET" ? [200, `{"messages": [{"id": "c1", "text": "first"}]}`] : [200, `{"success": true}`]
   }
@@ -104,6 +112,7 @@ beforeEach(() => {
   requests.length = 0
   subscriptions = []
   notReady = 0
+  inclusive = false
   for (const name of ["default", "team"]) new BotTokenStore({ profile: name, keyring }).write(TOKEN)
 })
 
@@ -450,10 +459,46 @@ describe("max bot comments and callbacks", () => {
   it("asks for --limit comments, and refuses more than MAX gives at once", async () => {
     const listed = await max(["bot", "comments", "list", "mid.9", "--limit", "5", "--json"])
     expect(listed.code).toBe(0)
-    expect(JSON.parse(listed.stdout).page).toEqual({ mode: "page", limit: 5, has_more: false })
+    expect(JSON.parse(listed.stdout).page).toEqual({ mode: "cursor", limit: 5, has_more: false })
     expect(requests.at(-1)?.url).toBe("/messages/mid.9/comments?count=5")
     requests.length = 0
     expect((await max(["bot", "comments", "list", "mid.9", "--limit", "101", "--json"])).code).toBe(2)
+    expect(requests).toHaveLength(0)
+  })
+
+  it("**says there are older comments and gives the step to them**", async () => {
+    const first = JSON.parse((await max(["bot", "comments", "list", "mid.5", "--limit", "3", "--json"])).stdout)
+    expect(first.items.map(({ id }: { id: string }) => id)).toEqual(["mid.c1", "mid.c2", "mid.c0"])
+    expect(first.page).toEqual({ mode: "cursor", limit: 3, has_more: true, next_cursor: "40" })
+    expect(first.next[0]).toMatchObject({
+      step: "page.next",
+      command: "bot comments list",
+      args: { message: "mid.5", cursor: "40", limit: 3 },
+    })
+
+    const last = await max(["bot", "comments", "list", "mid.5", "--limit", "3", "--cursor", "40", "--json"])
+    expect(JSON.parse(last.stdout).items.map(({ id }: { id: string }) => id)).toEqual(["mid.c4", "mid.c3"])
+    expect(JSON.parse(last.stdout).page).toEqual({ mode: "cursor", limit: 3, has_more: false })
+  })
+
+  it.each([false, true])("reaches the oldest comment one at a time, with `before` inclusive: %s", async (takesIn) => {
+    inclusive = takesIn
+    const seen: string[] = []
+    let cursor: string | undefined
+    for (let page = 0; page < 10; page++) {
+      const argv = ["bot", "comments", "list", "mid.5", "--limit", "1", ...(cursor ? ["--cursor", cursor] : [])]
+      const { items, page: at } = JSON.parse((await max([...argv, "--json"])).stdout)
+      seen.push(...items.map(({ id }: { id: string }) => id))
+      cursor = at.next_cursor
+      if (!at.has_more) break
+    }
+    expect(cursor).toBeUndefined()
+    expect(seen.at(-1)).toBe("mid.c4")
+  })
+
+  it("refuses a --cursor that is not one, or beside an id query, before asking MAX", async () => {
+    expect((await max(["bot", "comments", "list", "mid.5", "--cursor", "soon", "--json"])).code).toBe(2)
+    expect((await max(["bot", "comments", "list", "mid.5", "id:mid.c1", "--cursor", "40", "--json"])).code).toBe(2)
     expect(requests).toHaveLength(0)
   })
 
