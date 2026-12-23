@@ -6,7 +6,7 @@ import { type Markup, parseMarkdown } from "../markdown.js"
 import type { Payload } from "../protocol/frame.js"
 import type { SessionStore } from "../session/store.js"
 import type { Upload } from "./types.js"
-import { asCliError, record, viewer } from "./values.js"
+import { asCliError, failureOf, record, viewer } from "./values.js"
 
 const NOT_READY_WAIT_MS = 1000
 
@@ -57,7 +57,7 @@ export const createDelivery = (deps: Dependencies) => {
     try {
       answer = await untilAttachmentsReady(() => deps.wire.messages.send(request))
     } catch (error) {
-      const failure = asCliError(error)
+      const failure = failureOf(error)
       // MAX refused this, the one write of the delivery, so nothing went out and repeating it is safe.
       if (failure.code === "rate_limited")
         throw new CliError(failure.code, failure.message, { ...failure.details, sent: false })

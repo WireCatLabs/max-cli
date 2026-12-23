@@ -94,15 +94,17 @@ export class ServerConnection implements Wire {
       return this.#login
     }
 
-    watch?.({ phase: "sent", seq: this.#id + 1, opcode, bytes: 0 })
     // The write this frame belongs to, so the server's journal line carries the id the command answers with.
     const operationId = currentOperation()
-    const answer = await this.#ask({
-      opcode,
-      payload,
-      approvals: permissionApprovals(operationId),
-      ...(operationId === undefined ? {} : { operationId }),
-    })
+    const answer = await this.#ask(
+      {
+        opcode,
+        payload,
+        approvals: permissionApprovals(operationId),
+        ...(operationId === undefined ? {} : { operationId }),
+      },
+      (seq) => watch?.({ phase: "sent", seq, opcode, bytes: 0 }),
+    )
     watch?.({ phase: "received", seq: this.#id, opcode, bytes: 0 })
     return answer
   }
@@ -161,7 +163,7 @@ export class ServerConnection implements Wire {
     return this.#own.invoke(opcode, payload, watch)
   }
 
-  async #ask(request: Record<string, unknown>): Promise<Payload> {
+  async #ask(request: Record<string, unknown>, onSent?: (id: number) => void): Promise<Payload> {
     const socket = await this.#connected()
     this.#id += 1
     const id = this.#id
@@ -173,6 +175,7 @@ export class ServerConnection implements Wire {
       }, waitMs)
       this.#pending.set(id, { resolve, reject, timer })
       socket.write(toLine({ id, ...request }))
+      onSent?.(id)
     })
 
     const error = answer.error as

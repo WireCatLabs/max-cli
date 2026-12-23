@@ -1074,6 +1074,34 @@ describe("a command through max serve", () => {
     expect(config).toMatchObject({ hash: "after", chats: { "111": { dontDisturbUntil: -1 } } })
   })
 
+  it("shows the owner's own new name to the next command, which does not write the old one back", async () => {
+    const named = (firstName: unknown, lastName: unknown) => ({
+      contact: { id: ME, names: [{ name: `${firstName} ${lastName}`, firstName, lastName, type: "ONEME" }] },
+    })
+    const max = scripted({
+      [Opcode.LOGIN]: { profile: named("Old", "Family"), chats: [], contacts: [] },
+      [Opcode.PROFILE]: ({ firstName, lastName }) => ({ profile: named(firstName, lastName) }),
+    })
+    const { store } = await serve("c-own-name", max)
+    const each = async <T>(act: (client: MaxClient) => Promise<T>) => {
+      const { client } = commandClient(store)
+      try {
+        return await act(client)
+      } finally {
+        await client.close()
+      }
+    }
+
+    await each((client) => client.account.update({ firstName: "New" }))
+    expect((await each((client) => client.account.me())).name).toBe("New Family")
+    await each((client) => client.account.update({ lastName: "Other" }))
+
+    expect(max.sent.filter((call) => call.opcode === Opcode.PROFILE).map((call) => call.payload)).toEqual([
+      { firstName: "New", lastName: "Family" },
+      { firstName: "New", lastName: "Other" },
+    ])
+  })
+
   it("shows the owner's own name for a contact to the next command: MAX does not push a rename back", async () => {
     const dialog = { id: 222, type: "DIALOG", participants: { [ME]: 0, 10000002: 0 }, lastEventTime: 1789776000000 }
     const renamed = { id: 10000002, names: [{ name: "Neighbour", type: "CUSTOM" }] }
@@ -1443,6 +1471,50 @@ describe("the send guard, in the server", () => {
     expect(unknown).toMatchObject({ outcome: "outcome_unknown" })
     expect(sent).toMatchObject({ outcome: "sent", sendId: unknown?.sendId })
     expect(sends).toBe(3)
+  })
+
+  it("counts one message while MAX still processes its file, however often the command asks", async () => {
+    let asked = 0
+    const max = scripted({}, { [Opcode.MSG_SEND]: () => (++asked < 6 ? "attachment.not.ready" : undefined) })
+    const { store } = await serve("g-not-ready", max)
+    expect(await cli(["g-not-ready", "config", "set", "sends_per_hour", "1"])).toBe(0)
+    const client = new MaxClient({
+      store,
+      sleep: async () => {},
+      connection: new ServerConnection({ path: store.socketPath(), store, timeoutMs: 1000 }),
+    })
+
+    expect((await client.messages.send("111", "with a file")).id).toBe("116762160362694599")
+    await client.close()
+
+    expect(asked).toBe(6)
+    expect(journal("g-not-ready").map((entry) => entry.outcome)).toEqual([...Array(5).fill("failed"), "sent"])
+  })
+
+  it("a write MAX did not answer is unknown to the command, as in the server's journal", async () => {
+    const { store } = await serve("g-silent", scripted({ [Opcode.MSG_REACTION]: () => undefined }))
+    const context = contextFor({ profile: "g-silent" }, { store: () => store, streams: captureStreams() })
+    const client = context.createClient()
+
+    await expect(client.messages.react("111", "116762160362694583", "👍")).rejects.toMatchObject({
+      code: "outcome_unknown",
+    })
+    await client.close()
+
+    expect(journal("g-silent")).toMatchObject([{ kind: "reaction", outcome: "outcome_unknown" }])
+  })
+
+  it("a write that finds no server to connect to is not reported as sent", async () => {
+    const store = new SessionStore({ profile: "g-gone", keyring: memoryKeyring() })
+    const phases: string[] = []
+
+    await expect(
+      new ServerConnection({ path: store.socketPath(), store }).invoke(Opcode.MSG_REACTION, {}, ({ phase }) => {
+        phases.push(phase)
+      }),
+    ).rejects.toThrow()
+
+    expect(phases).toEqual([])
   })
 
   it("counts a cid that was already sent as a new send, in its own chat or another", async () => {

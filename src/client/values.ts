@@ -240,6 +240,27 @@ export const asCliError = (error: unknown): CliError => {
   return new CliError("network_error", message)
 }
 
+/** A write that left and got no answer: MAX may have done it. What kept the answer away stays as the cause. */
+export const unanswered = (operation: string, failure: CliError): CliError => {
+  const unknown = new CliError(
+    "outcome_unknown",
+    `${operation} may or may not have happened (${failure.message}) — check in MAX before repeating it`,
+    { retryable: false },
+  )
+  unknown.cause = failure
+  return unknown
+}
+
+/** Why a request failed; for a write whose outcome is unknown, what kept its answer away. */
+export const failureOf = (error: unknown): CliError =>
+  error instanceof CliError && error.cause instanceof CliError ? error.cause : asCliError(error)
+
+/** MAX answers a profile change with the profile, and pushes it nowhere: a login held on would keep the old one. */
+export const keepProfile = (login: Payload, answer: Payload): void => {
+  const profile = record(answer.profile)
+  if (profile) login.profile = { ...record(login.profile), ...profile }
+}
+
 export const asRefusal = (error: ProtocolError): CliError => {
   const text = error.message.toLowerCase()
   // First: "too many auth attempts" is a limit, not a bad token. The words are claims —
