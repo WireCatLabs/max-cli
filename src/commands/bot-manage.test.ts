@@ -45,6 +45,9 @@ const answer = (method: string, url: string, body: string): [number, string] => 
     }
     return [200, sent(url.includes("user_id") ? "777" : "-100")]
   }
+  if (method === "POST" && url === "/messages/mid.9/comments") return [200, sent("-100")]
+  if (method === "POST" && url === "/messages/mid.4/comments") return [200, "{}"]
+  if (url === "/messages/mid.4") return [200, POST]
   if (url === "/messages/mid.9") return [200, POST]
   if (url === "/messages/mid.9/comments/c1" && method === "GET") return [200, `{"id": "c1", "text": "first"}`]
   if (url.startsWith("/messages/mid.9/comments")) {
@@ -462,6 +465,13 @@ describe("max bot comments and callbacks", () => {
     expect(code).toBe(0)
     expect(JSON.parse(stdout).item).toEqual({ id: "c1", text: "first" })
     expect(requests.at(-1)).toMatchObject({ method: "GET", url: "/messages/mid.9/comments/c1" })
+  })
+
+  it("calls a comment MAX answers without the comment an unknown outcome", async () => {
+    const { code, stderr } = await max(["bot", "comments", "send", "mid.4", "hi", "--json"])
+    expect(code).not.toBe(0)
+    expect(JSON.parse(stderr).error.code).toBe("outcome_unknown")
+    expect((await journal()).at(-1)).toMatchObject({ kind: "message", outcome: "outcome_unknown" })
   })
 
   it("sends and edits a comment with its --format", async () => {

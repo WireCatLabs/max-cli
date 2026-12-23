@@ -34,6 +34,17 @@ const PAGE = 100
 const oldestFirst = (read: Map<string, Message>): Message[] =>
   [...read.values()].sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp))
 
+/** The message a send's answer holds; without one, nothing says that it reached the chat. */
+export const sentIn = (answer: unknown, operation: string): unknown => {
+  const message = (answer as { message?: { body?: { mid?: unknown } } } | null)?.message
+  if (typeof message?.body?.mid === "string") return message
+  throw new CliError(
+    "outcome_unknown",
+    "MAX answered a send without the message it sent; it may or may not be in the chat — check before repeating it",
+    { operation, retryable: false },
+  )
+}
+
 const operation = (id: string) => {
   const found = botOperations.find((candidate) => candidate.id === id)
   if (!found) throw new CliError("configuration_error", `the generated manifest has no operation ${id}`)
@@ -204,15 +215,7 @@ export const maxBotAdapter = ({
     return { id: bot.user_id, name: bot.first_name, username: bot.username ?? null }
   }
   const sentMessage = (answer: unknown): Message => {
-    const message = (answer as { message?: { body?: { mid?: unknown } } } | null)?.message
-    if (typeof message?.body?.mid !== "string") {
-      throw new CliError(
-        "outcome_unknown",
-        "MAX answered a send without the message it sent; it may or may not be in the chat — check before repeating it",
-        { operation: "sendMessage", retryable: false },
-      )
-    }
-    return { ...api.decodeMessage(message, self), outgoing: true }
+    return { ...api.decodeMessage(sentIn(answer, "sendMessage"), self), outgoing: true }
   }
   const eventOf = (raw: unknown): BotEvent => {
     const update = plainJson(raw) as Raw
