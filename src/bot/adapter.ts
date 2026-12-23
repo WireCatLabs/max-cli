@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto"
-import { CliError, isCliError, type SleepLike } from "@wirecat/cli-base"
+import { CliError, type SleepLike } from "@wirecat/cli-base"
 import type { FetchLike } from "@wirecat/cli-base/http"
 import {
   type AdminRight,
@@ -161,7 +161,7 @@ const withPersonHint = (error: unknown, chat: BotChatRef): unknown => {
 
 /** One message of several was not deleted: say which already were, keeping the failure's code. */
 const partlyDeleted = (error: unknown, failed: string, deleted: readonly string[], count: number): unknown => {
-  if (deleted.length === 0 || !isCliError(error)) return error
+  if (deleted.length === 0 || !(error instanceof CliError)) return error
   // `sent: false` speaks for the last request alone; the ones before it went.
   const { sent: _, ...details } = error.details
   return new CliError(
