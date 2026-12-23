@@ -234,14 +234,14 @@ export class BotTransport {
 
   /** MAX also refuses inside a 200: `SimpleQueryResult` says `success: false` and why. */
   #unsuccessful(operation: ManifestOperation, answer: unknown): CliError {
-    const { success: _, message, ...rest } = plainJson(answer) as Record<string, unknown>
-    // For some members only, MAX names them: the others may have been changed.
-    const failed = Object.fromEntries(Object.entries(rest).filter(([name]) => name.startsWith("failed_user")))
-    return new CliError("provider_error", `MAX refused ${operation.id}${this.#reason(message)}`, {
+    const { message, failed_user_ids } = plainJson(answer) as { message?: unknown; failed_user_ids?: unknown }
+    // MAX may refuse some of the people only, and the rest are changed then.
+    const people = Array.isArray(failed_user_ids) ? failed_user_ids.map(String) : []
+    const left = people.length > 0 ? ` — not done for ${people.join(", ")}` : ""
+    return new CliError("provider_error", `MAX refused ${operation.id}${this.#reason(message)}${left}`, {
       operation: operation.id,
       status: 200,
       retryable: false,
-      ...failed,
     })
   }
 

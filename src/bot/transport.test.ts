@@ -217,7 +217,7 @@ describe("BotTransport", () => {
     const error = await failure(
       transport().call(operation("addMembers"), { path: { chatId: "-100" }, body: `{"user_ids": [9007199254740993]}` }),
     )
-    expect(error).toMatchObject({ code: "provider_error", details: { failed_user_ids: ["9007199254740993"] } })
+    expect(error.message).toBe("MAX refused addMembers — not done for 9007199254740993")
   })
 
   it("stops when the caller cancels", async () => {
