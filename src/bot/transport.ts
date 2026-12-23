@@ -70,7 +70,9 @@ const TLS_FAILURES = new Set([
   "CERT_HAS_EXPIRED",
 ])
 
-const GATEWAY_FAILURES = new Set([502, 503, 504])
+/** `getUploadUrl` is a POST that only asks for an address: without its answer nothing changed, and it may be repeated. */
+const changesNothing = (operation: ManifestOperation): boolean =>
+  operation.effect === "read" || operation.id === "getUploadUrl"
 
 const causeCode = (error: unknown): string | undefined => {
   const cause = (error as { cause?: { code?: unknown } })?.cause
@@ -115,7 +117,7 @@ export class BotTransport {
       throw new CliError("configuration_error", `${operation.id} is not an HTTP operation`)
     }
     const url = this.#url(operation.binding.path, input)
-    const reads = operation.effect === "read"
+    const reads = changesNothing(operation)
     const timeoutMs = this.#timeoutFor(operation, input)
 
     const ids = idsIn(input)
@@ -193,8 +195,14 @@ export class BotTransport {
     timeoutMs: number,
     deadline: AbortSignal,
   ): Promise<{ answer: unknown; status: number; bytes: number }> {
+    if (this.#cancelled()) {
+      throw new CliError("cancelled", `${operation.id} was cancelled before it went`, {
+        operation: operation.id,
+        sent: false,
+      })
+    }
     const signals = [deadline, ...(this.#signal ? [this.#signal] : [])]
-    const reads = operation.effect === "read"
+    const reads = changesNothing(operation)
     let response: Response
     let raw: unknown
     const send: FetchLike = (input, init) =>
@@ -222,7 +230,12 @@ export class BotTransport {
       throw this.#transportFailure(operation, raw ?? error, reads, timeoutMs)
     }
 
-    const text = await response.text()
+    let text: string
+    try {
+      text = await response.text()
+    } catch (error) {
+      throw this.#transportFailure(operation, error, reads, timeoutMs)
+    }
     if (!response.ok) throw this.#refusal(operation, response, text, reads)
     const answered = { status: response.status, bytes: Buffer.byteLength(text) }
     if (text.trim() === "") return { answer: null, ...answered }
@@ -230,10 +243,14 @@ export class BotTransport {
     try {
       answer = parse(text)
     } catch {
-      throw new CliError("invalid_response", `MAX answered ${operation.id} with something that is not JSON`, {
-        operation: operation.id,
-        status: response.status,
-      })
+      const said = `MAX answered ${operation.id} with something that is not JSON`
+      const details = { operation: operation.id, status: response.status }
+      if (reads) throw new CliError("invalid_response", said, details)
+      throw new CliError(
+        "outcome_unknown",
+        `${said}; it may or may not have carried it out — check before repeating it`,
+        { ...details, retryable: false },
+      )
     }
     if ((answer as { success?: unknown } | null)?.success === false) throw this.#unsuccessful(operation, answer)
     return { answer, ...answered }
@@ -254,6 +271,13 @@ export class BotTransport {
     })
   }
 
+  /** Stopped by the owner or a caller, not by the command's own deadline. */
+  #cancelled(): boolean {
+    return (
+      this.#signal?.aborted === true && (this.#signal.reason as { name?: string } | undefined)?.name !== "TimeoutError"
+    )
+  }
+
   #reason(said: unknown): string {
     if (typeof said !== "string" || said === "") return ""
     return `: ${singleLine(said).replaceAll(this.#token, "<token>").slice(0, 300)}`
@@ -271,15 +295,16 @@ export class BotTransport {
       )
     }
     if (this.#signal?.aborted) {
-      const deadline = (this.#signal.reason as { name?: string } | undefined)?.name === "TimeoutError"
-      if (!deadline) return new CliError("cancelled", `${operation.id} was cancelled`, { operation: operation.id })
+      const cancelled = this.#cancelled()
       if (!reads) {
         return new CliError(
           "outcome_unknown",
-          `the command's time ran out while ${operation.id} was in flight; MAX may or may not have carried it out`,
+          `${cancelled ? "the command was cancelled" : "the command's time ran out"} while ${operation.id} was in ` +
+            "flight; MAX may or may not have carried it out",
           { operation: operation.id, retryable: false },
         )
       }
+      if (cancelled) return new CliError("cancelled", `${operation.id} was cancelled`, { operation: operation.id })
       return new CliError("timeout", `the command's time ran out during ${operation.id}`, {
         operation: operation.id,
         retryable: false,
@@ -310,11 +335,11 @@ export class BotTransport {
       said = typeof body?.message === "string" ? body.message : typeof body?.error === "string" ? body.error : undefined
     } catch {}
     const reason = this.#reason(said)
-    // A gateway answers for MAX without saying whether MAX got the write, so it is no refusal.
-    if (!reads && GATEWAY_FAILURES.has(response.status)) {
+    // A server failure, MAX's own or a gateway's, may come after the write was made: only a refusal says it was not.
+    if (!reads && response.status >= 500) {
       return new CliError(
         "outcome_unknown",
-        `${operation.id} got ${response.status} from a gateway in front of MAX${reason}; MAX may or may not have ` +
+        `${operation.id} got ${response.status} from MAX or a gateway in front of it${reason}; MAX may or may not have ` +
           "carried it out — check before repeating it",
         {
           operation: operation.id,
