@@ -1,6 +1,6 @@
 import { CliError } from "@wirecat/cli-base"
 import type { Chat, Id, Message, MessageHit, Page, Poll } from "@wirecat/cli-core"
-import { namesFrom, toMessage, toPoll, toReactions } from "../domain/map.js"
+import { namesFrom, toChat, toMessage, toPoll, toReactions } from "../domain/map.js"
 import type { wireClient } from "../generated/client.generated.js"
 import { asId, type Payload } from "../protocol/frame.js"
 import type { SessionStore } from "../session/store.js"
@@ -105,7 +105,17 @@ export const createHistory = (deps: Dependencies) => {
   }
 
   async function chatTitle(chatId: Id): Promise<string | null> {
-    return (await deps.chatsList()).items.find((candidate) => candidate.id === chatId)?.title ?? null
+    const titleIn = (chats: Chat[]) => chats.find((candidate) => candidate.id === chatId)?.title ?? null
+    try {
+      return titleIn((await deps.chatsList()).items)
+    } catch (error) {
+      // A pushed message is already acknowledged, so it goes on without a name when its connection has closed.
+      deps.warnAbout(
+        "names_unread",
+        `a chat may be shown without its name: it could not be looked up (${reasonOf(error)})`,
+      )
+      return titleIn(asArray(deps.session().chats).map((chat) => toChat(chat)))
+    }
   }
 
   async function poll(

@@ -111,6 +111,9 @@ const MAX_REQUEST_LENGTH = 1024 * 1024
 /** A login MAX counts; after one, the next background login waits at least this long. */
 const REFRESH_EVERY_MS = 60_000
 
+/** One lost ping is a hiccup, and each new login is one MAX counts; two in a row are a dead connection. */
+const PINGS_UNANSWERED = 2
+
 /**
  * **One logged-in connection per profile, kept open** (`MAX-16`), and a Unix socket beside the
  * profile's state for local readers.
@@ -318,6 +321,7 @@ export class MaxServer {
     if (this.#stopped) return
     const { store, timeoutMs, events } = this.#options
     let mine: MaxClient | undefined
+    let dropped = undefined as Error | undefined
     const early: [number, Record<string, unknown>][] = []
     const connection = (
       this.#options.connection ??
@@ -328,6 +332,7 @@ export class MaxServer {
         else early.push([frame.opcode, frame.payload ?? {}])
       },
       onClose: (error) => {
+        dropped = error
         if (mine && mine === this.#client) this.#lost(error)
       },
       onError: (error) => this.#options.note(`a pushed frame was dropped: ${error.message}`),
@@ -347,6 +352,11 @@ export class MaxServer {
     this.#connecting.add(client)
     try {
       await client.connect()
+      if (dropped) {
+        // The login was answered, then MAX closed the connection. What it pushed in between is already acknowledged.
+        for (const [opcode, payload] of early) this.#pushed(client, opcode, payload)
+        throw new CliError("network_error", dropped.message)
+      }
     } catch (error) {
       // A socket left open after a refused login keeps the process alive after it said it failed.
       await client.close()
@@ -370,11 +380,22 @@ export class MaxServer {
     }
     this.#members?.start()
     this.#markUp()
-    this.#attempt = 0
     this.#lastRefresh = this.#now()
     clearInterval(this.#ping)
+    let unanswered = 0
     this.#ping = setInterval(() => {
-      client.live.ping().catch(() => {})
+      client.live.ping().then(
+        () => {
+          unanswered = 0
+          // Only now: a connection that dies right after each login must not log in again every second.
+          this.#attempt = 0
+        },
+        (error: CliError) => {
+          unanswered = error.code === "timeout" ? unanswered + 1 : 0
+          const dead = error.code === "network_error" || unanswered >= PINGS_UNANSWERED
+          if (dead && client === this.#client) this.#lost(error)
+        },
+      )
     }, this.#options.pingEveryMs ?? PING_EVERY_MS)
     if (replaced) await replaced.close().catch(() => {})
     else this.#broadcast({ event: "status", connected: true, at: new Date(this.#now()).toISOString() })
