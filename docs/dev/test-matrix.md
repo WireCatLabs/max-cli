@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**935 ✅ · 255 ⛔ · 0 ❌** — 388 commands, 802 options.
+**936 ✅ · 255 ⛔ · 0 ❌** — 388 commands, 803 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -1052,6 +1052,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `bot me` |  | ✅ |  |
 | `bot comments list` |  | ✅ |  |
 | `bot comments list` | `--limit` | ✅ |  |
+| `bot comments list` | `--cursor` | ✅ |  |
 | `bot comments get` |  | ✅ |  |
 | `bot comments send` |  | ✅ |  |
 | `bot comments send` | `--format` | ✅ |  |

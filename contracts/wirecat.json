@@ -4483,7 +4483,7 @@
         "comments",
         "list"
       ],
-      "summary": "the comments under a post, newest last",
+      "summary": "the comments under a post, newest last — --cursor takes the `page.next_cursor` the last page gave",
       "effects": {
         "remote": "read",
         "local": "read"

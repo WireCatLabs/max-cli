@@ -8,6 +8,7 @@ import {
   REMOTE_READ,
   REMOTE_WRITE,
   renderAnswer,
+  typedQuery,
   withQuery,
 } from "@wirecat/cli-core"
 import { Command, Option } from "commander"
@@ -24,6 +25,26 @@ const format = () => new Option("--format <format>", "how the text is marked up"
 const commentBody = (id: string, text: string, format?: string) =>
   checked(id, JSON.stringify({ text: textOf(text), ...(format ? { format } : {}) }))
 
+const timeOf = (row: Record<string, unknown>): number => Number(row.timestamp ?? Number.NaN)
+
+/**
+ * Where the next page starts: MAX gives no marker here and pages by time. Below the last cursor in any case, since the
+ * schema does not say whether `before` takes in a comment of that very moment.
+ */
+const olderThan = (rows: readonly Record<string, unknown>[], cursor: string | undefined): string | undefined => {
+  const times = rows.map(timeOf).filter(Number.isFinite)
+  if (times.length === 0) return undefined
+  const oldest = times.reduce((least, time) => Math.min(least, time))
+  return String(cursor === undefined ? oldest : Math.min(oldest, Number(cursor) - 1))
+}
+
+const timeCursor = (value: string): string => {
+  if (!/^\d+$/.test(value)) {
+    throw new CliError("validation_error", `--cursor takes the page.next_cursor the last page gave, not "${value}"`)
+  }
+  return value
+}
+
 export const commentsCommand = (): Command => {
   const command = new Command("comments").description(
     "comments under a channel post — each command takes the post's message id (mid.…) first",
@@ -34,16 +55,24 @@ export const commentsCommand = (): Command => {
     "max_bot_comment",
     botComment,
   )
-    .description("the comments under a post, newest last")
+    .description("the comments under a post, newest last — --cursor takes the `page.next_cursor` the last page gave")
     .option("--limit <n>", "how many, up to 100", wholeNumber("--limit"))
+    .option("--cursor <cursor>", "continue from here, to older comments", timeCursor)
     .action(async function (this: Command, message: string, words: string[]) {
       const selected = commentId(words)
+      const cursor = this.opts<{ cursor?: string }>().cursor
+      if (selected !== undefined && cursor !== undefined)
+        throw new CliError("validation_error", "an id query selects one comment directly; omit --cursor")
       const context = botContext(this)
       const limit = context.settings.limit
       if (limit > 100) throw new CliError("validation_error", "MAX gives at most 100 at a time — --limit 100")
       const answer = await context.authenticated().call(operation("getComments"), {
         path: { messageId: message },
-        query: { count: String(limit), ...(selected === undefined ? {} : { comment_ids: selected }) },
+        query: {
+          count: String(limit),
+          ...(selected === undefined ? {} : { comment_ids: selected }),
+          ...(cursor === undefined ? {} : { before: cursor }),
+        },
       })
       const rows = (plainJson(answer) as { messages?: Record<string, unknown>[] } | null)?.messages ?? []
       const items = rows.map((row) => {
@@ -51,7 +80,19 @@ export const commentsCommand = (): Command => {
         const id = row.id ?? body?.mid
         return { ...row, ...(id === undefined ? {} : { id: String(id) }) }
       })
-      renderAnswer(this, context, listOf("bot comments list", { items, limit, has_more: false }))
+      const next = selected === undefined && rows.length >= limit ? olderThan(rows, cursor) : undefined
+      renderAnswer(
+        this,
+        context,
+        listOf("bot comments list", {
+          items: items.sort((a, b) => timeOf(a) - timeOf(b)),
+          limit,
+          has_more: next !== undefined,
+          paging: "cursor",
+          ...(next === undefined ? {} : { cursor: next }),
+          args: { message, ...(typedQuery(words) ? { query: typedQuery(words) } : {}) },
+        }),
+      )
     })
 
   annotate(command.command("get <message> <comment>"), { effects: REMOTE_READ, offline: false })
