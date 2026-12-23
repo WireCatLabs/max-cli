@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process"
 import { chmodSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { createServer, type Server } from "node:net"
 import { dirname, join } from "node:path"
@@ -1649,11 +1650,26 @@ describe("max server", () => {
 
   it("stop: stops one started by hand, and says so", async () => {
     const { server } = await serve("x-stop")
-    const { code, out } = await max(["x-stop", "server", "stop", "--json"])
+    // The server runs inside the test, and `stop` waits until serve's process is gone: a child stands in for it.
+    const child = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "ignore" })
+    const pid = vi.spyOn(process, "pid", "get").mockReturnValue(child.pid as number)
+    void server.done.then(() => child.kill())
+    const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 20))
+    try {
+      const streams = captureStreams()
+      const code = await run(["x-stop", "server", "stop", "--json"], {
+        streams,
+        tty: false,
+        system: { ...system, pause },
+      })
 
-    expect(code).toBe(0)
-    expect(JSON.parse(out).item).toMatchObject({ profile: "x-stop", stopped: true, by: "hand" })
-    await expect(server.done).resolves.toBeUndefined()
+      expect(code, streams.stderr.join("")).toBe(0)
+      expect(JSON.parse(streams.stdout.join("")).item).toMatchObject({ profile: "x-stop", stopped: true, by: "hand" })
+      await expect(server.done).resolves.toBeUndefined()
+    } finally {
+      pid.mockRestore()
+      child.kill()
+    }
   })
 
   it("install writes a unit that runs serve by hand and does not restart after a refused login; logs and uninstall", async () => {
