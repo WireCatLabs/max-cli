@@ -27,7 +27,8 @@ beforeAll(async () => {
   placeEngines(process.env, ["sherpa-onnx", "ogg-opus-decoder"])
   server = createServer((_request, response) => {
     audioFetched++
-    response.writeHead(200, { "content-type": "audio/ogg" })
+    // A kept connection that closes between two tests fails the next download with "fetch failed", as seen on macOS.
+    response.writeHead(200, { "content-type": "audio/ogg", connection: "close" })
     response.end(tone)
   })
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve))
