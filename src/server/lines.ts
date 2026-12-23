@@ -1,3 +1,4 @@
+import { StringDecoder } from "node:string_decoder"
 import { isInteger, isSafeNumber, parse, stringify } from "lossless-json"
 
 /**
@@ -50,11 +51,13 @@ export const lineReader = (
   onLine: (line: string) => void,
   { maxLength = Number.POSITIVE_INFINITY, onTooLong = () => {} }: { maxLength?: number; onTooLong?: () => void } = {},
 ) => {
+  // A chunk can end in the middle of a character.
+  const decoder = new StringDecoder("utf8")
   let buffered = ""
   let stopped = false
   return (data: Buffer | string) => {
     if (stopped) return
-    buffered += String(data)
+    buffered += decoder.write(data)
     let end = buffered.indexOf("\n")
     while (end >= 0) {
       const line = buffered.slice(0, end)

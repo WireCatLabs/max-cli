@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { fromLine, toLine } from "./lines.js"
+import { fromLine, lineReader, toLine } from "./lines.js"
 
 describe("a line on max serve's socket", () => {
   it("**carries bytes as bytes** — a voice message's waveform sent through the server", () => {
@@ -16,5 +16,17 @@ describe("a line on max serve's socket", () => {
     const back = fromLine(toLine({ messageId: 116762160362694583n, count: 3 }))
 
     expect(back).toEqual({ messageId: 116762160362694583n, count: 3 })
+  })
+
+  it("reads the same text wherever the socket cuts it, in the middle of a character too", () => {
+    const sent = [{ text: "Привет, как дела? 👋🏽" }, { text: "Ещё одно — «ёлка»" }]
+    const bytes = Buffer.from(sent.map(toLine).join(""))
+
+    for (let size = 1; size <= 5; size += 1) {
+      const got: unknown[] = []
+      const read = lineReader((line) => got.push(fromLine(line)))
+      for (let at = 0; at < bytes.length; at += size) read(bytes.subarray(at, at + size))
+      expect(got, `chunks of ${size}`).toEqual(sent)
+    }
   })
 })
