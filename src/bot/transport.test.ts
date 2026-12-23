@@ -200,6 +200,36 @@ describe("BotTransport", () => {
     expect((await failure(transport().call(operation("getMyInfo")))).code).toBe("invalid_response")
   })
 
+  it.each(botOperations.filter(({ effect }) => effect !== "read").map(({ id }) => id))(
+    "**calls %s refused when MAX answers 200 with success: false**",
+    async (id) => {
+      handler = answer(200, `{"success": false, "message": "not enough rights for ${TOKEN}"}`)
+      const path = { chatId: "-100", messageId: "mid.9", userId: "5" }
+      const error = await failure(transport().call(operation(id), { path }))
+      expect(error).toMatchObject({ code: "provider_error", details: { operation: id, status: 200, retryable: false } })
+      expect(error.message).toBe(`MAX refused ${id}: not enough rights for <token>`)
+      expect(seen).toHaveLength(1)
+    },
+  )
+
+  it.each([
+    [`"failed_user_ids": [9007199254740993], "failed_user_details": null`, "9007199254740993"],
+    [
+      `"failed_user_ids": null, "failed_user_details": [{"error_code": "add.participant.privacy", "user_ids": [5, 6]}]`,
+      "5, 6 (add.participant.privacy)",
+    ],
+    [
+      `"failed_user_ids": [5, 7], "failed_user_details": [{"error_code": "add.participant.not.found", "user_ids": [5]}]`,
+      "5 (add.participant.not.found), 7",
+    ],
+  ])("names the people a refused change of members left out: %s", async (failed, named) => {
+    handler = answer(200, `{"success": false, ${failed}}`)
+    const error = await failure(
+      transport().call(operation("addMembers"), { path: { chatId: "-100" }, body: `{"user_ids": [5]}` }),
+    )
+    expect(error.message).toBe(`MAX refused addMembers — not done for ${named}`)
+  })
+
   it("stops when the caller cancels", async () => {
     handler = () => {}
     const controller = new AbortController()
