@@ -200,6 +200,26 @@ describe("BotTransport", () => {
     expect((await failure(transport().call(operation("getMyInfo")))).code).toBe("invalid_response")
   })
 
+  it.each(botOperations.filter(({ effect }) => effect !== "read").map(({ id }) => id))(
+    "**calls %s refused when MAX answers 200 with success: false**",
+    async (id) => {
+      handler = answer(200, `{"success": false, "message": "not enough rights for ${TOKEN}"}`)
+      const path = { chatId: "-100", messageId: "mid.9", userId: "5" }
+      const error = await failure(transport().call(operation(id), { path }))
+      expect(error).toMatchObject({ code: "provider_error", details: { operation: id, status: 200, retryable: false } })
+      expect(error.message).toBe(`MAX refused ${id}: not enough rights for <token>`)
+      expect(seen).toHaveLength(1)
+    },
+  )
+
+  it("names the people a refused change of members left out", async () => {
+    handler = answer(200, `{"success": false, "failed_user_ids": [9007199254740993], "failed_user_details": null}`)
+    const error = await failure(
+      transport().call(operation("addMembers"), { path: { chatId: "-100" }, body: `{"user_ids": [9007199254740993]}` }),
+    )
+    expect(error).toMatchObject({ code: "provider_error", details: { failed_user_ids: ["9007199254740993"] } })
+  })
+
   it("stops when the caller cancels", async () => {
     handler = () => {}
     const controller = new AbortController()

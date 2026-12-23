@@ -219,14 +219,35 @@ export class BotTransport {
     if (!response.ok) throw this.#refusal(operation, response, text, reads)
     const answered = { status: response.status, bytes: Buffer.byteLength(text) }
     if (text.trim() === "") return { answer: null, ...answered }
+    let answer: unknown
     try {
-      return { answer: parse(text), ...answered }
+      answer = parse(text)
     } catch {
       throw new CliError("invalid_response", `MAX answered ${operation.id} with something that is not JSON`, {
         operation: operation.id,
         status: response.status,
       })
     }
+    if ((answer as { success?: unknown } | null)?.success === false) throw this.#unsuccessful(operation, answer)
+    return { answer, ...answered }
+  }
+
+  /** MAX also refuses inside a 200: `SimpleQueryResult` says `success: false` and why. */
+  #unsuccessful(operation: ManifestOperation, answer: unknown): CliError {
+    const { success: _, message, ...rest } = plainJson(answer) as Record<string, unknown>
+    // For some members only, MAX names them: the others may have been changed.
+    const failed = Object.fromEntries(Object.entries(rest).filter(([name]) => name.startsWith("failed_user")))
+    return new CliError("provider_error", `MAX refused ${operation.id}${this.#reason(message)}`, {
+      operation: operation.id,
+      status: 200,
+      retryable: false,
+      ...failed,
+    })
+  }
+
+  #reason(said: unknown): string {
+    if (typeof said !== "string" || said === "") return ""
+    return `: ${singleLine(said).replaceAll(this.#token, "<token>").slice(0, 300)}`
   }
 
   #transportFailure(operation: ManifestOperation, error: unknown, reads: boolean, timeoutMs: number): CliError {
@@ -279,7 +300,7 @@ export class BotTransport {
       if (typeof body?.code === "string") maxCode = body.code
       said = typeof body?.message === "string" ? body.message : typeof body?.error === "string" ? body.error : undefined
     } catch {}
-    const reason = said ? `: ${singleLine(said).replaceAll(this.#token, "<token>").slice(0, 300)}` : ""
+    const reason = this.#reason(said)
     // A gateway answers for MAX without saying whether MAX got the write, so it is no refusal.
     if (!reads && GATEWAY_FAILURES.has(response.status)) {
       return new CliError(

@@ -25,6 +25,7 @@ const EXISTING = `{"sender": ${BOT}, "recipient": {"chat_id": -100, "chat_type":
 let server: Server
 let botUrl: string
 const requests: { method?: string; url?: string; body: string }[] = []
+let refuses = false
 
 beforeAll(async () => {
   server = createServer((request, response) => {
@@ -49,6 +50,7 @@ beforeAll(async () => {
         return reply(sent(url.includes("user_id") ? "777" : "-100", (JSON.parse(body) as { text: string }).text))
       }
       if (request.method === "GET" && url === "/messages/mid.9") return reply(EXISTING)
+      if (request.method !== "GET" && refuses) return reply(`{"success": false, "message": "not enough rights"}`)
       if (request.method === "PUT" || request.method === "DELETE") return reply(`{"success": true}`)
       response.writeHead(404, { "content-type": "application/json" })
       response.end(`{"code": "not.found", "message": "nothing"}`)
@@ -63,6 +65,7 @@ let keyring: KeyringStore
 beforeEach(() => {
   keyring = memoryKeyring()
   requests.length = 0
+  refuses = false
   for (const name of ["default", "team", "quiet"]) new BotTokenStore({ profile: name, keyring }).write(TOKEN)
 })
 
@@ -219,6 +222,29 @@ describe("max bot messages send", () => {
 })
 
 describe("max bot messages edit and delete", () => {
+  it.each([
+    ["delete", ["messages", "delete", "-100", "mid.9", "--allow-dangerous"]],
+    ["edit", ["messages", "edit", "-100", "mid.9", "new text"]],
+    ["pin", ["messages", "pin", "-100", "mid.9"]],
+    ["chat", ["chats", "members", "remove", "-100", "5"]],
+  ])("**fails a write of kind %s MAX refuses inside a 200**, and keeps the local copy", async (kind, argv) => {
+    await max(["bot", "messages", "send", "-100", "hello there", "--json"])
+    refuses = true
+    const { code, stdout, stderr } = await max(["bot", ...argv, "--json"])
+
+    expect(code).not.toBe(0)
+    expect(stdout).toBe("")
+    expect(JSON.parse(stderr).error).toMatchObject({
+      code: "provider_error",
+      message: expect.stringContaining("not enough rights"),
+      retry: { safe: false },
+    })
+    const journal = JSON.parse((await max(["bot", "sends", "list", "--json"])).stdout).items
+    expect(journal.at(-1)).toMatchObject({ kind, outcome: "failed", error_code: "provider_error" })
+    const kept = JSON.parse((await max(["bot", "search", "messages", "hello there", "--json"])).stdout).items
+    expect(kept).toMatchObject([{ id: "mid.9", text: "hello there" }])
+  })
+
   it("finds the message's chat, checks it against the list, then changes it", async () => {
     await max(["bot", "messages", "send", "-100", "hello there", "--json"])
     expect((await max(["bot", "messages", "edit", "-100", "mid.9", "new text", "--json"])).code).toBe(0)
