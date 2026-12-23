@@ -255,6 +255,20 @@ describe("max bot messages edit and delete", () => {
     expect(kept).toMatchObject([{ id: "mid.9", text: "hello there" }])
   })
 
+  it("puts buttons under a message, changes them and takes them off", async () => {
+    const attached = () => JSON.parse(requests.at(-1)?.body ?? "{}").attachments
+    const keyboard = (text: string, payload: string) => [
+      { type: "inline_keyboard", payload: { buttons: [[{ type: "callback", text, payload }]] } },
+    ]
+    expect((await max(["bot", "messages", "send", "-100", "Ready?", "--button", "Yes=yes-1", "--json"])).code).toBe(0)
+    expect(attached()).toEqual(keyboard("Yes", "yes-1"))
+    const edit = ["bot", "messages", "edit", "-100", "mid.9", "Ready?"]
+    expect((await max([...edit, "--button", "No=no-1", "--json"])).code).toBe(0)
+    expect(attached()).toEqual(keyboard("No", "no-1"))
+    expect((await max([...edit, "--no-buttons", "--json"])).code).toBe(0)
+    expect(attached()).toEqual([])
+  })
+
   it("finds the message's chat, checks it against the list, then changes it", async () => {
     await max(["bot", "messages", "send", "-100", "hello there", "--json"])
     expect((await max(["bot", "messages", "edit", "-100", "mid.9", "new text", "--json"])).code).toBe(0)

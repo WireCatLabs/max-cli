@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**936 ✅ · 255 ⛔ · 0 ❌** — 388 commands, 803 options.
+**939 ✅ · 252 ⛔ · 0 ❌** — 388 commands, 803 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -984,7 +984,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `bot messages send` | `--silent` | ✅ |  |
 | `bot messages send` | `--md` | ✅ |  |
 | `bot messages send` | `--html` | ✅ |  |
-| `bot messages send` | `--button` | ⛔ | cli-core src/cli/bot/messages.test.ts drives the shared bot commands' inline buttons |
+| `bot messages send` | `--button` | ✅ |  |
 | `bot messages send` | `--file` | ✅ |  |
 | `bot messages send` | `--photo` | ✅ |  |
 | `bot messages send` | `--as-file` | ✅ |  |
@@ -996,8 +996,8 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `bot messages edit` |  | ✅ |  |
 | `bot messages edit` | `--md` | ✅ |  |
 | `bot messages edit` | `--html` | ✅ |  |
-| `bot messages edit` | `--button` | ⛔ | cli-core src/cli/bot/messages.test.ts drives the shared bot commands' inline buttons |
-| `bot messages edit` | `--no-buttons` | ⛔ | cli-core src/cli/bot/messages.test.ts drives the shared bot commands' inline buttons |
+| `bot messages edit` | `--button` | ✅ |  |
+| `bot messages edit` | `--no-buttons` | ✅ |  |
 | `bot messages delete` |  | ✅ |  |
 | `bot messages delete` | `--allow-dangerous` | ✅ |  |
 | `bot messages pin` |  | ✅ |  |
