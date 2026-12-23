@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import { CliError, type SleepLike } from "@wirecat/cli-base"
 import type { FetchLike } from "@wirecat/cli-base/http"
 import {
@@ -108,6 +109,16 @@ const isoOf = (timestamp: unknown): string | undefined => {
   return typeof ms === "number" && Number.isFinite(ms) ? new Date(ms).toISOString() : undefined
 }
 
+/**
+ * MAX gives an update no id, so it is a hash of the update: the same one read again gets the same id. A person's
+ * `last_activity_time` is left out, because it moves between two reads of one update.
+ */
+const updateOf = (update: Raw): NonNullable<BotEvent["update"]> => {
+  const type = String(update.update_type || "unknown")
+  const content = JSON.stringify(update, (key, value) => (key === "last_activity_time" ? undefined : value))
+  return { id: `${type}:${createHash("sha256").update(content).digest("hex")}`, kind: type }
+}
+
 const MARKS: Record<Markup["type"], string> = { bold: "**", italic: "_", strike: "~~", code: "`" }
 
 /**
@@ -187,6 +198,9 @@ export const maxBotAdapter = ({
   }
   const eventOf = (raw: unknown): BotEvent => {
     const update = plainJson(raw) as Raw
+    return { ...decoded(raw, update), update: updateOf(update) }
+  }
+  const decoded = (raw: unknown, update: Raw): BotEvent => {
     const type = String(update.update_type ?? "unknown")
     const inner = (raw as { message?: unknown } | null)?.message
     const message = inner ? { ...api.decodeMessage(inner, self), chatTitle: null } : undefined
