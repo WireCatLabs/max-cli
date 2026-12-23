@@ -15,6 +15,7 @@ import {
   uploadBlob,
 } from "@wirecat/cli-core"
 import { formatMarkdown, toHtml } from "../format-markdown.js"
+import { keyboardOf, withButtons } from "./buttons.js"
 import { type BotApiClient, botOperations } from "./client.js"
 import { checkBody } from "./input.js"
 import { plainJson } from "./transport.js"
@@ -274,8 +275,9 @@ export const maxBotAdapter = ({
     formatMarkdown: async (text) => formatMarkdown(text),
     close: async () => {},
 
-    send: async (chat, text, { replyTo, silent, markup, formatting, html, attachments = [] }) => {
+    send: async (chat, text, { replyTo, silent, markup, formatting, html, attachments = [], buttons = [] }) => {
       if (attachments.length > 1) throw new CliError("validation_error", "a MAX bot sends one file at a time")
+      const keyboard = keyboardOf(buttons)
       const content = formatting
         ? toHtml(text, formatting)
         : markup && markup.length > 0
@@ -303,9 +305,10 @@ export const maxBotAdapter = ({
           ...(timeoutMs === undefined ? {} : { timeoutMs }),
         })
       }
+      const attached = [...(attachment ? [attachment] : []), ...keyboard]
       const sent = body("sendMessage", {
         ...(content ? { text: content } : {}),
-        ...(attachment ? { attachments: [attachment] } : {}),
+        ...(attached.length > 0 ? { attachments: attached } : {}),
         ...format(markup, html || formatting !== undefined),
         ...(silent ? { notify: false } : {}),
         ...(replyTo ? { link: { type: "reply", mid: replyTo } } : {}),
@@ -320,19 +323,29 @@ export const maxBotAdapter = ({
       return sentMessage(answer)
     },
 
-    edit: async (chat, messageId, text, { markup, formatting, html }) => {
+    edit: async (chat, messageId, text, { markup, formatting, html, buttons }) => {
       const before = await inChat(chat, messageId)
+      const changed = buttons && withButtons(before, buttons)
       const content = formatting
         ? toHtml(text, formatting)
         : markup && markup.length > 0
           ? toMarkdown(text, markup)
           : text
-      const edited = body("editMessage", { text: content, ...format(markup, html || formatting !== undefined) })
+      const edited = body("editMessage", {
+        text: content,
+        ...(changed ? { attachments: changed.request } : {}),
+        ...format(markup, html || formatting !== undefined),
+      })
       await api.call(operation("editMessage"), {
         query: { message_id: messageId },
         ...(edited ? { body: edited } : {}),
       })
-      return { ...before, text, editedAt: new Date().toISOString() }
+      return {
+        ...before,
+        ...(changed ? { attachments: changed.attachments } : {}),
+        text,
+        editedAt: new Date().toISOString(),
+      }
     },
 
     delete: async (chat, messageIds) => {
