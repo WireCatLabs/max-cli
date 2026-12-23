@@ -4618,7 +4618,7 @@ max search all <query> [options]
 | `--server-time <duration>` | stop waiting for the server after this long (default: 5s). |
 | `--no-rerank` | keep the messages in the order words and meaning found them: no reranker model reads the first 50 (search_reranker: off in the config file turns it off for good). |
 
-**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 26 more; every field: max commands info search all
+**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 29 more; every field: max commands info search all
 
 **Example:** `max personal search all draft`
 
@@ -4684,7 +4684,7 @@ max search notes <query> [options]
 | `--exact` | words as written only; meaning is not searched. |
 | `--timezone <zone>` | the IANA timezone for calendar date boundaries. |
 
-**Returns:** note hit — ref, source, folder_id, path, title, updated_at, kind, provider, and 7 more; every field: max commands info search notes
+**Returns:** note hit — ref, source, folder_id, path, title, updated_at, kind, provider, and 9 more; every field: max commands info search notes
 
 **Example:** `max personal search notes draft --limit 10`
 

@@ -1947,7 +1947,8 @@ describe("auto-replies in max serve", () => {
 
   it("`max replies` reads the rules, dry-runs them without connecting, and resumes after a pause", async () => {
     rules("ar-commands", [FRIEND])
-    rememberAccount(MAX_APP, "ar-commands", String(ME), process.env)
+    // An account of its own: serve saved what the tests above pushed to ME.
+    rememberAccount(MAX_APP, "ar-commands", "10000009", process.env)
     const json = async (...argv: string[]) => {
       const streams = captureStreams()
       const code = await run(["ar-commands", ...argv, "--json"], { streams, tty: false })
