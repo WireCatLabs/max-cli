@@ -309,6 +309,7 @@ describe("max bot messages edit and delete", () => {
     expect(JSON.parse(stderr).error).toMatchObject({
       code: "provider_error",
       message: expect.stringContaining("deleted 1 of 2 messages (mid.9), then stopped at mid.8"),
+      details: { deleted: ["mid.9"] },
     })
   })
 
