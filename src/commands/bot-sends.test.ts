@@ -50,6 +50,11 @@ beforeAll(async () => {
         return reply(sent(url.includes("user_id") ? "777" : "-100", (JSON.parse(body) as { text: string }).text))
       }
       if (request.method === "GET" && url === "/messages/mid.9") return reply(EXISTING)
+      if (request.method === "GET" && url === "/messages/mid.8") return reply(EXISTING.replace("mid.9", "mid.8"))
+      if (request.method === "GET" && url === "/messages/mid.7") return reply(EXISTING.replace("-100", "-200"))
+      if (request.method === "DELETE" && url.endsWith("mid.8")) {
+        return reply(`{"success": false, "message": "too old"}`)
+      }
       if (request.method !== "GET" && refuses) return reply(`{"success": false, "message": "not enough rights"}`)
       if (request.method === "PUT" || request.method === "DELETE") return reply(`{"success": true}`)
       response.writeHead(404, { "content-type": "application/json" })
@@ -113,10 +118,15 @@ describe("max bot messages send", () => {
     expect(stderr).toContain("use user:42")
   })
 
-  it("says so when MAX answers a send without the message it sent", async () => {
+  it("calls a send MAX answers without the message it sent an unknown outcome", async () => {
     const { code, stderr } = await max(["bot", "messages", "send", "-777", "hi", "--json"])
     expect(code).not.toBe(0)
-    expect(stderr).toContain("without the message it sent")
+    expect(JSON.parse(stderr).error).toMatchObject({
+      code: "outcome_unknown",
+      message: expect.stringContaining("without the message it sent"),
+    })
+    const journal = JSON.parse((await max(["bot", "sends", "list", "--json"])).stdout).items
+    expect(journal.at(-1)).toMatchObject({ chat_id: "-777", outcome: "outcome_unknown" })
   })
 
   it("writes a direct message to a person by user:<id>", async () => {
@@ -270,6 +280,22 @@ describe("max bot messages edit and delete", () => {
     expect(code).toBe(2)
     expect(JSON.parse(stderr).error.message).toContain("a message id is mid.")
     expect(requests).toHaveLength(0)
+  })
+
+  it("**deletes nothing when one of the messages is in another chat**", async () => {
+    const { code } = await max(["bot", "messages", "delete", "-100", "mid.9", "mid.7", "--allow-dangerous", "--json"])
+    expect(code).toBe(6)
+    expect(requests.filter((request) => request.method === "DELETE")).toHaveLength(0)
+  })
+
+  it("**says which messages were deleted** when MAX refuses a later one", async () => {
+    const argv = ["bot", "messages", "delete", "-100", "mid.9", "mid.8", "--allow-dangerous", "--json"]
+    const { code, stderr } = await max(argv)
+    expect(code).not.toBe(0)
+    expect(JSON.parse(stderr).error).toMatchObject({
+      code: "provider_error",
+      message: expect.stringContaining("deleted 1 of 2 messages (mid.9), then stopped at mid.8"),
+    })
   })
 
   it("refuses a delete when any of its messages is not a MAX message id, deleting none", async () => {

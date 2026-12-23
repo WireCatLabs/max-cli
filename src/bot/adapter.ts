@@ -34,6 +34,17 @@ const PAGE = 100
 const oldestFirst = (read: Map<string, Message>): Message[] =>
   [...read.values()].sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp))
 
+/** The message a send's answer holds; without one, nothing says that it reached the chat. */
+export const sentIn = (answer: unknown, operation: string): unknown => {
+  const message = (answer as { message?: { body?: { mid?: unknown } } } | null)?.message
+  if (typeof message?.body?.mid === "string") return message
+  throw new CliError(
+    "outcome_unknown",
+    "MAX answered a send without the message it sent; it may or may not be in the chat — check before repeating it",
+    { operation, retryable: false },
+  )
+}
+
 const operation = (id: string) => {
   const found = botOperations.find((candidate) => candidate.id === id)
   if (!found) throw new CliError("configuration_error", `the generated manifest has no operation ${id}`)
@@ -159,6 +170,18 @@ const withPersonHint = (error: unknown, chat: BotChatRef): unknown => {
   )
 }
 
+/** One message of several was not deleted: say which already were, keeping the failure's code. */
+const partlyDeleted = (error: unknown, failed: string, deleted: readonly string[], count: number): unknown => {
+  if (deleted.length === 0 || !(error instanceof CliError)) return error
+  // `sent: false` speaks for the last request alone; the ones before it went.
+  const { sent: _, ...details } = error.details
+  return new CliError(
+    error.code,
+    `deleted ${deleted.length} of ${count} messages (${deleted.join(", ")}), then stopped at ${failed}: ${error.message}`,
+    { ...details, deleted: [...deleted] },
+  )
+}
+
 /** A chat id is a path or query parameter; `user:<id>` writes to the dialog with that person. */
 const queryOf = (chat: BotChatRef): Record<string, string> =>
   chat.startsWith("user:") ? { user_id: chat.slice("user:".length) } : { chat_id: chat }
@@ -192,9 +215,7 @@ export const maxBotAdapter = ({
     return { id: bot.user_id, name: bot.first_name, username: bot.username ?? null }
   }
   const sentMessage = (answer: unknown): Message => {
-    const message = (answer as { message?: unknown } | null)?.message
-    if (!message) throw new CliError("invalid_response", "MAX answered a send without the message it sent")
-    return { ...api.decodeMessage(message, self), outgoing: true }
+    return { ...api.decodeMessage(sentIn(answer, "sendMessage"), self), outgoing: true }
   }
   const eventOf = (raw: unknown): BotEvent => {
     const update = plainJson(raw) as Raw
@@ -315,9 +336,16 @@ export const maxBotAdapter = ({
     },
 
     delete: async (chat, messageIds) => {
+      // Every id is checked before the first goes, so a wrong one stops nothing half way.
+      for (const messageId of messageIds) await inChat(chat, messageId)
+      const deleted: string[] = []
       for (const messageId of messageIds) {
-        await inChat(chat, messageId)
-        await api.call(operation("deleteMessage"), { query: { message_id: messageId } })
+        try {
+          await api.call(operation("deleteMessage"), { query: { message_id: messageId } })
+        } catch (error) {
+          throw partlyDeleted(error, messageId, deleted, messageIds.length)
+        }
+        deleted.push(messageId)
       }
     },
 

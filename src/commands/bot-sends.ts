@@ -121,7 +121,13 @@ const chatOfCall = async (context: Context, input: CallInput): Promise<string | 
 }
 
 /** Every bot write, from any command: readOnly and allow, then the recipient list and the journal. */
-export const guardedCall = async (context: Context, target: ManifestOperation, input: CallInput): Promise<unknown> => {
+export const guardedCall = async (
+  context: Context,
+  target: ManifestOperation,
+  input: CallInput,
+  /** Throws on an answer that does not show the write done, before it is journaled as sent. */
+  confirm: (answer: unknown) => void = () => {},
+): Promise<unknown> => {
   const lock = context.settings.readOnlyLock
   if (target.effect !== "read" && lock) throw readOnlyRefusal(lock, "send, react, change chats or change the account")
   const client = context.authenticated()
@@ -138,5 +144,9 @@ export const guardedCall = async (context: Context, target: ManifestOperation, i
   const chatId = await chatOfCall(context, input)
   // The guard names every account change; the bot's own `allow` check has already run in assertAllowed.
   const action = kind === "account" ? { action: "profile" as const } : {}
-  return guarded(context, { chatId, kind, ...action }, async () => ({ result: await client.call(target, input) }))
+  return guarded(context, { chatId, kind, ...action }, async () => {
+    const result = await client.call(target, input)
+    confirm(result)
+    return { result }
+  })
 }

@@ -115,6 +115,37 @@ describe("BotTransport", () => {
     })
   })
 
+  it("calls a write MAX itself failed on an unknown outcome", async () => {
+    handler = answer(500, `{"code": "internal.error", "message": "try later"}`)
+    const error = await failure(transport().call(operation("sendMessage"), { body: "{}" }))
+    expect(error).toMatchObject({ code: "outcome_unknown", details: { status: 500, max_code: "internal.error" } })
+    expect(seen).toHaveLength(1)
+  })
+
+  it("calls a write whose 200 is not JSON an unknown outcome", async () => {
+    handler = answer(200, "<html>ok</html>")
+    const error = await failure(transport().call(operation("sendMessage"), { body: "{}" }))
+    expect(error).toMatchObject({ code: "outcome_unknown", details: { status: 200, retryable: false } })
+    expect(seen).toHaveLength(1)
+  })
+
+  it("calls a write whose answer is cut off an unknown outcome, and a read's a network error", async () => {
+    handler = (_, response) => {
+      response.writeHead(200, { "content-type": "application/json", "content-length": "500" })
+      response.write(`{"message": {`, () => response.destroy())
+    }
+    expect((await failure(transport().call(operation("sendMessage"), { body: "{}" }))).code).toBe("outcome_unknown")
+    expect(seen).toHaveLength(1)
+    expect((await failure(transport().call(operation("getMyInfo")))).code).toBe("network_error")
+  })
+
+  it("asks again for an upload address MAX did not give: nothing was sent", async () => {
+    handler = answer(503, "")
+    const error = await failure(transport().call(operation("getUploadUrl"), { query: { type: "file" } }))
+    expect(error.code).toBe("provider_unavailable")
+    expect(seen).toHaveLength(3)
+  })
+
   it.each([502, 504])("calls a write answered %i an unknown outcome", async (status) => {
     handler = answer(status, "<html>gateway</html>")
     const error = await failure(transport().call(operation("sendMessage"), { body: "{}" }))
@@ -228,6 +259,18 @@ describe("BotTransport", () => {
       transport().call(operation("addMembers"), { path: { chatId: "-100" }, body: `{"user_ids": [5]}` }),
     )
     expect(error.message).toBe(`MAX refused addMembers — not done for ${named}`)
+  })
+
+  it("calls a write the caller cancels in flight an unknown outcome, and one not yet sent cancelled", async () => {
+    const controller = new AbortController()
+    handler = () => controller.abort()
+    const stopped = transport({ signal: controller.signal })
+    expect((await failure(stopped.call(operation("sendMessage"), { body: "{}" }))).code).toBe("outcome_unknown")
+    expect(await failure(stopped.call(operation("sendMessage"), { body: "{}" }))).toMatchObject({
+      code: "cancelled",
+      details: { sent: false },
+    })
+    expect(seen).toHaveLength(1)
   })
 
   it("stops when the caller cancels", async () => {

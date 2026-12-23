@@ -11,6 +11,7 @@ import {
   withQuery,
 } from "@wirecat/cli-core"
 import { Command, Option } from "commander"
+import { sentIn } from "../bot/adapter.js"
 import { plainJson } from "../bot/transport.js"
 import { botContext } from "./bot-context.js"
 import { checked } from "./bot-members.js"
@@ -68,10 +69,15 @@ export const commentsCommand = (): Command => {
     .addOption(format())
     .action(async function (this: Command, message: string, text: string) {
       const context = botContext(this)
-      const answer = await guardedCall(context, operation("sendComment"), {
-        path: { messageId: message },
-        body: commentBody("sendComment", text, this.opts<{ format?: string }>().format),
-      })
+      const answer = await guardedCall(
+        context,
+        operation("sendComment"),
+        {
+          path: { messageId: message },
+          body: commentBody("sendComment", text, this.opts<{ format?: string }>().format),
+        },
+        (sent) => sentIn(sent, "sendComment"),
+      )
       renderAnswer(this, context, itemOf(plainJson(answer)))
     })
 
