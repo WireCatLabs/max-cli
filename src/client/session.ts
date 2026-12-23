@@ -16,7 +16,9 @@ import {
   asCliError,
   asMarker,
   CHATS_PAGE_SEEN,
+  chatsReadOf,
   eventTime,
+  keepChatsRead,
   type ResumeFrom,
   reasonOf,
   record,
@@ -40,8 +42,6 @@ interface Dependencies {
 
 export const createSession = (deps: Dependencies) => {
   let login: Payload | undefined
-  let chatsCut: boolean = false
-  let chatsComplete: boolean = false
   let merged: SyncSummary | undefined
 
   let connecting: Promise<void> | undefined
@@ -150,7 +150,7 @@ export const createSession = (deps: Dependencies) => {
     const { token: _, ...withoutToken } = login
     login = withoutToken
     if (closed) throw new CliError("network_error", "the client is closed")
-    if (deps.resume) mergeChanged(deps.resume.chats)
+    if (deps.resume) mergeChanged(deps.resume)
     else await readRestOfChats()
     // A profile with no id gives "", and its dialogs would name no partner: the id this profile logged in with before.
     await mergeLogin(viewerId || state.viewerId)
@@ -163,37 +163,41 @@ export const createSession = (deps: Dependencies) => {
     else if (!login) await connect()
   }
 
-  function mergeChanged(before: Payload[]): void {
+  function mergeChanged({ chats: before, read }: ResumeFrom): void {
     const session = snapshot()
     const changed = asArray(session.chats)
     const ids = new Set(changed.map((chat) => asId(record(chat)?.id)))
     const kept = before.filter((chat) => !ids.has(asId(chat.id)))
     session.chats = [...changed, ...kept].sort((a, b) => eventTime(b) - eventTime(a))
+    // Whether MAX names every changed chat past the number a login asks for was never measured.
+    const unsure = changed.length >= LOGIN_CHATS || read.missedAt === 0
+    keepChatsRead(session, { from: read.from, missedAt: unsure ? 0 : null })
   }
 
   async function readRestOfChats(): Promise<void> {
-    chatsCut = false
-    chatsComplete = false
     const session = snapshot()
     const chats = asArray(session.chats)
-    const marker = record(chats.at(-1))?.lastEventTime
-    if (chats.length < LOGIN_CHATS) {
-      chatsComplete = true
-      return
+    const served = deps.server?.journals === true
+    // A serve of an older version does not say how far its list goes: nothing is taken for missing then.
+    const { from, missedAt } = (served ? chatsReadOf(session) : undefined) ?? {
+      from: chats.length < LOGIN_CHATS ? null : oldestEvent(chats),
+      missedAt: served ? 0 : null,
     }
-    if (typeof marker !== "number" && typeof marker !== "bigint") return
+    keepChatsRead(session, { from, missedAt })
+    if (from === null) return
 
     try {
-      const answer = await deps.wire.chats.list({ marker: Number(marker) })
-      const known = new Set(chats.map((chat) => asId(record(chat)?.id)))
-      const rest = asArray(answer.chats).filter((chat) => !known.has(asId(record(chat)?.id)))
-      session.chats = [...chats, ...rest]
-      chatsCut = rest.length >= CHATS_PAGE_SEEN
-      chatsComplete = !chatsCut
+      const page = asArray((await deps.wire.chats.list({ marker: from })).chats)
+      const known = new Set(chats.map((chat) => asId(chat.id)))
+      session.chats = [...chats, ...page.filter((chat) => !known.has(asId(chat.id)))]
+      keepChatsRead(session, { from: page.length < CHATS_PAGE_SEEN ? null : oldestEvent(page), missedAt })
     } catch (error) {
-      chatsCut = true
       deps.warnAbout("chats_partial", `only the newest ${chats.length} chats were read: ${reasonOf(error)}`)
     }
+  }
+
+  function oldestEvent(chats: Payload[]): number {
+    return Math.min(...chats.map(eventTime))
   }
 
   function keepRotatedToken(sent: string): void {
@@ -341,10 +345,12 @@ export const createSession = (deps: Dependencies) => {
       login = value
     },
     get chatsCut() {
-      return chatsCut
+      const read = chatsReadOf(login)
+      return read !== undefined && read.from !== null
     },
     get chatsComplete() {
-      return chatsComplete
+      const read = chatsReadOf(login)
+      return read?.from === null && read.missedAt === null
     },
     get merged() {
       return merged

@@ -199,6 +199,7 @@ describe("MaxClient", () => {
     const resume = {
       login: { lastLogin: 1_789_776_500_000, chatsSync: 1_789_776_000_000, configHash: "a-hash" },
       chats: before,
+      read: { from: null, missedAt: null },
     }
 
     it("sends the previous login's time, config hash and newest chat, and merges the chats that changed", async () => {
